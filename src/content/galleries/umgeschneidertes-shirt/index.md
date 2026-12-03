@@ -1,40 +1,32 @@
 ---
-# Titel der Galerie
-title: "umgeschneidertes shirt"
-# URL-Teil: /galerien/umgeschneidertes-shirt/
+title: umgeschneidertes shirt
 slug: umgeschneidertes-shirt
-date: 2026-12-03
-# location: "Ort"
-# Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "wilde umdesingung"
-# Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
-# color: pink
-# public = in der Übersicht · unlisted = nur per Direktlink, noindex
+date: 2026-07-18
+description: wilde umdesingung
 visibility: public
-# Aufnahmedaten (Kamera, Blende …) anzeigen
+portfolio:
+  zeigen: true
+  startseite: true
+  vorschau: /alben/DSCF7462.jpg
 showExif: true
-# Titelbild (Dateiname aus der Liste unten). Ohne Angabe: das erste Bild
-# cover: bild-01.jpg
-
-# --- Download (optional, siehe README) ---
-# downloadUrl: https://…
-# downloadSize: 1,2 GB
-# downloadFormat: ZIP · JPG
-# downloadNote: Link gültig bis 31.12.2026 – Passwort bekommst du separat.
-
-# Bilder: werden von "npm run optimize" automatisch ergänzt.
-# Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/umgeschneidertes-shirt/images/dscf7462.jpg
-    alt: "Foto aus „umgeschneidertes shirt“"
+    alt: Foto aus „umgeschneidertes shirt“
+    hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7469.jpg
-    alt: "Foto aus „umgeschneidertes shirt“"
+    alt: Foto aus „umgeschneidertes shirt“
+    hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7472.jpg
-    alt: "Foto aus „umgeschneidertes shirt“"
+    alt: Foto aus „umgeschneidertes shirt“
+    hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7526.jpg
-    alt: "Foto aus „umgeschneidertes shirt“"
+    alt: Foto aus „umgeschneidertes shirt“
+    hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7535.jpg
-    alt: "Foto aus „umgeschneidertes shirt“"
+    alt: Foto aus „umgeschneidertes shirt“
+    hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7602.jpg
-    alt: "Foto aus „umgeschneidertes shirt“"
+    alt: Foto aus „umgeschneidertes shirt“
+    hero: false
+albumRequest: false
 ---
