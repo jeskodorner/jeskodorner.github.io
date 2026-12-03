@@ -1,7 +1,7 @@
 ---
 title: Fußballtikot | Yael und Hilda
 slug: fussballtikot-yael-und-hilda
-date: 2026-10-17
+date: 2026-09-17
 location: Berlin
 description: Kindertrikot von Yael zerschnitten und neu zusammengenäht
 visibility: public
