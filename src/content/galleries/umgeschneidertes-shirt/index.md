@@ -7,7 +7,7 @@ visibility: public
 portfolio:
   zeigen: true
   startseite: true
-  vorschau: /alben/DSCF7462.jpg
+  vorschau: /alben/umgeschneidertes-shirt/images/dscf7462.jpg
 showExif: true
 images:
   - file: /alben/umgeschneidertes-shirt/images/dscf7462.jpg
