@@ -14,6 +14,9 @@ import LoopVideo from '../../components/LoopVideo.astro';
 import Picture from '../../components/Picture.astro';
 import Icon from '../../components/Icon.astro';
 import NeighbourNav from '../../components/NeighbourNav.astro';
+import EmailLink from '../../components/EmailLink.astro';
+import JustifyNow from '../../components/JustifyNow.astro';
+import { responsive } from '../../lib/images';
 import { useTranslations } from '../../i18n';
 import { tidyTitle } from '../../lib/text';
 import { cardImage } from '../../lib/og';
@@ -46,6 +49,27 @@ const playerSizes = '(min-width: 1000px) 56vw, 92vw';
 // Seitenverhältnis des Players (YouTube 16:9, eigenes Video wie die Datei) – für die Größe am Handy
 const vid = d.video ? videoInfo(d.video) : undefined;
 const ratio = vid ? vid.width / vid.height : 16 / 9;
+const isTrailer = Boolean(d.youtube) && d.youtubeArt === 'trailer';
+// Ohne Video und ohne YouTube steht das Plakat (Hochformat) an der Stelle des Players, sonst das Standbild
+const posterOnly = !d.video && !d.youtube && Boolean(d.poster);
+// Fotos vom Dreh: Daten für die Großansicht (wie in den Alben, src/scripts/lightbox.ts)
+const bts = await Promise.all(
+  d.bts.map(async (b, i) => {
+    const set = await responsive(b.bild);
+    return {
+      ...b,
+      r: b.bild.width / b.bild.height,
+      attrs: {
+        'data-pswp-src': set.largest.url,
+        'data-pswp-width': set.largest.width,
+        'data-pswp-height': set.largest.height,
+        'data-pswp-srcset': set.webp,
+        'data-index': i,
+      },
+      href: set.largest.url,
+    };
+  }),
+);
 ---
 
 <BaseLayout title={d.title} description={filmTeaser(film) || t.film.intro} image={cardImage(`film/${film.id}`, d.stillAlt ?? d.coverAlt)}>
@@ -62,17 +86,29 @@ const ratio = vid ? vid.width / vid.height : 16 / 9;
           <div class="prose text">
             <Content />
           </div>
+          {/* Film auf Anfrage (seit 06.12.2026): Knopf öffnet eine E-Mail mit Betreff */}
+          {
+            d.anfrage && (
+              <p class="actions">
+                <EmailLink class="btn btn--solid" text={t.film.request} subject={t.film.requestSubject(d.title)} />
+              </p>
+            )
+          }
         </header>
 
-        <div class="player" style={`--ratio:${ratio.toFixed(4)}`}>
+        <div class:list={['player', { 'player--poster': posterOnly }]} style={`--ratio:${(posterOnly && d.poster ? d.poster.width / d.poster.height : ratio).toFixed(4)}`}>
+          {isTrailer && <p class="label player-label">{t.film.trailer}</p>}
           {
             d.video && d.still ? (
               <LoopVideo file={d.video} poster={d.still} alt={`Film „${d.title}“, ohne Ton, läuft in Schleife`} class="still" />
             ) : d.youtube ? (
-              <YouTube id={d.youtube} title={d.title} still={d.still} stillAlt={d.stillAlt} color={d.color} eager sizes={playerSizes} />
+              <YouTube id={d.youtube} title={isTrailer ? `${d.title} (${t.film.trailer})` : d.title} still={d.still} stillAlt={d.stillAlt} color={d.color} eager sizes={playerSizes} />
             ) : (
               <>
-                {d.still && (
+                {posterOnly && d.poster && (
+                  <Picture src={d.poster} alt={d.posterAlt ?? ''} sizes="(min-width: 1000px) 30vw, 70vw" loading="eager" fetchpriority="high" class="still poster" />
+                )}
+                {!posterOnly && d.still && (
                   <Picture src={d.still} alt={d.stillAlt ?? ''} sizes={playerSizes} loading="eager" fetchpriority="high" class="still" />
                 )}
                 {d.link && (
@@ -87,6 +123,25 @@ const ratio = vid ? vid.width / vid.height : 16 / 9;
         </div>
       </div>
     </div>
+
+    {/* Fotos vom Dreh: gleich hohe Reihen wie in den Alben, Klick öffnet die Großansicht */}
+    {
+      bts.length > 0 && (
+        <section class="container container--wide bts" aria-labelledby="bts-title">
+          <h2 id="bts-title" class="display display-3">{t.film.bts}</h2>
+          <ul class="tiles" role="list" data-gallery data-justify data-count={bts.length} data-title={`${d.title} – ${t.film.bts}`}>
+            {bts.map((b, i) => (
+              <li style={`--r:${b.r.toFixed(4)}`}>
+                <a class="ph tile" href={b.href} {...b.attrs}>
+                  <Picture src={b.bild} alt={b.alt} sizes={`(min-width: 700px) ${Math.round(b.r * 260)}px, 50vw`} loading={i < 4 ? 'eager' : 'lazy'} maxWidth={1200} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <JustifyNow />
+        </section>
+      )
+    }
   </article>
 
   <NeighbourNav
@@ -100,7 +155,14 @@ const ratio = vid ? vid.width / vid.height : 16 / 9;
 
 <script>
   import { initBackLinks } from '../../scripts/back-link';
+  import { initLightbox } from '../../scripts/lightbox';
+  import { initJustify } from '../../scripts/justify';
   initBackLinks();
+  // Fotos vom Dreh (falls vorhanden): Reihen verteilen und Großansicht
+  if (document.querySelector('[data-gallery]')) {
+    initJustify();
+    initLightbox();
+  }
 </script>
 
 <style>
@@ -156,5 +218,25 @@ const ratio = vid ? vid.width / vid.height : 16 / 9;
   }
   .player > .watch {
     width: auto;
+  }
+  /* Film auf Anfrage */
+  .actions {
+    margin-top: clamp(1rem, 2vw, 1.5rem);
+  }
+  /* „Trailer“ über dem Player */
+  .player-label {
+    color: var(--ink-soft);
+    margin-bottom: -0.75rem;
+  }
+  /* Nur Plakat (Hochformat): nicht so breit wie ein Player, sondern so hoch wie der Bildschirm erlaubt */
+  .player--poster > :global(.poster) {
+    width: min(100%, (100svh - var(--header-h) - 6rem) * var(--ratio));
+  }
+  /* Fotos vom Dreh */
+  .bts {
+    margin-top: var(--section);
+  }
+  .bts h2 {
+    margin-bottom: clamp(1rem, 2vw, 1.5rem);
   }
 </style>

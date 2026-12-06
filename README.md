@@ -202,6 +202,12 @@ Die Formulare stehen in `.pages.yml`. Jede Speicherung ist ein Commit auf `main`
 - **Alben**: Titel, Texte, Bildbeschreibungen, Ausschnitt (`focus`) usw. ändern. Jedes Foto ist dort mit Vorschau zu
   sehen (seit 23.11.2026 steht in `images` der Pfad `/alben/<ordner>/images/<datei>` statt nur des Dateinamens –
   die Website nimmt beides, `scripts/optimize.mjs` schreibt neue Fotos mit Pfad).
+- **Filme** (CMS → Filme, seit 06.12.2026 alles kombinierbar): YouTube-Link als ganzer Film oder „nur ein Trailer“
+  (dann steht „Trailer“ über dem Player); Haken „Film auf Anfrage“ (Knopf „Film anfragen“ öffnet eine E-Mail mit
+  dem Filmtitel im Betreff); Filmplakat im Hochformat (steht in der Übersicht, ohne YouTube auch groß auf der Seite);
+  „Fotos vom Dreh“ (Liste mit Bildbeschreibung, unter dem Film in Reihen mit Großansicht). Die Film-Übersicht zeigt
+  jedes Vorschaubild in seinem eigenen Format in gleich hohen Reihen (vorher alles auf 16:9 beschnitten), darunter
+  kurz „Trailer · Film auf Anfrage · Fotos vom Dreh“.
 - **Groß in der Galerie zeigen** (Haken im Album, seit 06.12.2026): Das Album steht in der Galerie-Übersicht vorne in
   einer eigenen Reihe mit großen Titelbildern (höchstens 2/3 der Bildschirmhöhe), danach alle übrigen.
 - **Hintergründe** (seit 06.12.2026, `src/styles/backdrop.css`): weiche Flecken in Erdtönen auf White Chocolate, mit

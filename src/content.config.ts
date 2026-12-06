@@ -189,6 +189,25 @@ const films = defineCollection({
             })
             .transform((v) => youtubeId(v)!),
         ),
+        /** Was hinter dem YouTube-Link steckt: der ganze Film oder nur ein Trailer (seit 06.12.2026) */
+        youtubeArt: z.preprocess(empty, z.enum(['film', 'trailer']).default('film')),
+        /** Der Film kann angefragt werden: Knopf „Film anfragen“ (E-Mail) auf der Seite des Films */
+        anfrage: opt(z.boolean()),
+        /** Filmplakat im Hochformat (Übersicht und Seite des Films) */
+        poster: opt(image()),
+        posterAlt: opt(z.string().trim()),
+        /** Fotos vom Dreh („Hinter den Kulissen“) unter dem Film, mit Großansicht */
+        bts: z.preprocess(
+          empty,
+          z
+            .array(
+              z.object({
+                bild: image(),
+                alt: z.string({ error: 'Bildbeschreibung fehlt (bts → alt).' }).trim().min(3, { error: 'Bildbeschreibung zu kurz (bts → alt).' }),
+              }),
+            )
+            .default([]),
+        ),
         /** Standbild im Player auf der Seite des Films (vor dem Klick auf „Abspielen“). Ohne Standbild: farbige
          *  Fläche mit Titel */
         still: opt(image()),
@@ -227,6 +246,13 @@ const films = defineCollection({
             code: 'custom',
             path: ['still'],
             message: 'Zum Video fehlt ein Standbild (still) – es steht in der Übersicht und solange das Video lädt.',
+          });
+        }
+        if (f.poster && (!f.posterAlt || f.posterAlt.length < 3)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['posterAlt'],
+            message: 'Alt-Text für das Filmplakat fehlt (posterAlt).',
           });
         }
         if (f.cover && (!f.coverAlt || f.coverAlt.length < 3)) {

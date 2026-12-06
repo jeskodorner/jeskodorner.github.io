@@ -223,20 +223,56 @@ content:
       fields: [title, year]
     fields:
       - { name: title, label: Titel, type: string, required: true }
-      - name: youtube
-        label: YouTube-Link
-        type: string
-        description: Link oder ID genügt, z. B. https://youtu.be/abc123XYZ_-
       - { name: year, label: Jahr, type: number }
-      - name: still
-        label: Standbild
+      - { name: format, label: Art (z. B. Kurzfilm, Musikvideo), type: string }
+      # --- Was zeigt die Seite? (alles kombinierbar)
+      - name: youtube
+        label: YouTube-Link (optional)
+        type: string
+        description: Link oder ID genügt, z. B. https://youtu.be/abc123XYZ_- – leer lassen, wenn es nur Plakat und/oder Fotos vom Dreh gibt.
+      - name: youtubeArt
+        label: Das YouTube-Video ist …
+        type: select
+        default: film
+        options:
+          values:
+            - { name: film, label: der ganze Film }
+            - { name: trailer, label: nur ein Trailer }
+      - name: anfrage
+        label: Film auf Anfrage
+        type: boolean
+        description: Zeigt den Knopf „Film anfragen“ (öffnet eine E-Mail an dich mit dem Filmtitel im Betreff).
+      - name: poster
+        label: Filmplakat (Hochformat, optional)
         type: image
+        description: Steht in der Film-Übersicht statt des Standbilds. Gibt es kein YouTube-Video, steht es auch groß auf der Seite des Films.
+        options:
+          media: filmbilder
+      - { name: posterAlt, label: Beschreibung des Filmplakats, type: string }
+      - name: bts
+        label: Fotos vom Dreh („Hinter den Kulissen“, optional)
+        type: object
+        list: true
+        description: Stehen unter dem Film in Reihen wie in den Alben, mit Großansicht.
+        fields:
+          - name: bild
+            label: Foto
+            type: image
+            options:
+              media: filmbilder
+          - { name: alt, label: Bildbeschreibung, type: string, required: true }
+      # --- Standbild und Übersicht
+      - name: still
+        label: Standbild (Querformat)
+        type: image
+        description: Steht im Player, bevor man auf „Abspielen“ klickt.
         options:
           media: filmbilder
       - { name: stillAlt, label: Beschreibung des Standbilds, type: string }
       - name: cover
         label: Eigenes Vorschaubild für die Übersicht (optional)
         type: image
+        description: Nur nötig, wenn weder Plakat noch Standbild passen.
         options:
           media: filmbilder
       - { name: coverAlt, label: Beschreibung des Vorschaubilds, type: string }
@@ -247,7 +283,6 @@ content:
       - { name: order, label: Reihenfolge (kleiner = weiter vorne), type: number }
       - { name: color, type: string, hidden: true }
       - { name: roles, type: string, list: true, hidden: true }
-      - { name: format, type: string, hidden: true }
       - { name: runtime, type: string, hidden: true }
       - { name: director, type: string, hidden: true }
       - { name: festivals, type: string, list: true, hidden: true }

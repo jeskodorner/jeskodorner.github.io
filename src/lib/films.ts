@@ -15,13 +15,25 @@ export async function getFilms(): Promise<Film[]> {
 
 export const filmUrl = (f: Film) => `/film/${f.id}/`;
 
-/** Vorschaubild für die Übersicht: eigenes Vorschaubild (`cover`), sonst das Standbild */
+/** Vorschaubild für die Übersicht: Filmplakat (`poster`, Hochformat), sonst eigenes Vorschaubild (`cover`), sonst das
+ *  Standbild – jedes in seinem eigenen Format */
 export const filmPreview = (f: Film) =>
-  f.data.cover
-    ? { src: f.data.cover, alt: f.data.coverAlt ?? '' }
-    : f.data.still
-      ? { src: f.data.still, alt: f.data.stillAlt ?? '' }
-      : undefined;
+  f.data.poster
+    ? { src: f.data.poster, alt: f.data.posterAlt ?? '' }
+    : f.data.cover
+      ? { src: f.data.cover, alt: f.data.coverAlt ?? '' }
+      : f.data.still
+        ? { src: f.data.still, alt: f.data.stillAlt ?? '' }
+        : undefined;
+
+/** Kurze Hinweise für die Übersicht, z. B. „Trailer · Film auf Anfrage“ */
+export function filmTags(f: Film): string[] {
+  const tags: string[] = [];
+  if (f.data.youtube && f.data.youtubeArt === 'trailer') tags.push('Trailer');
+  if (f.data.anfrage) tags.push('Film auf Anfrage');
+  if (f.data.bts.length) tags.push('Fotos vom Dreh');
+  return tags;
+}
 
 /** Kurztext für die Übersicht: `summary`, sonst der erste Absatz des Textes (ohne Markdown-Zeichen) */
 export function filmTeaser(f: Film): string {
