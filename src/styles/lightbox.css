@@ -188,21 +188,31 @@ html:has(.pswp--open) {
   background: var(--hover);
   color: var(--on-hover);
 }
-/* Handy (seit 23.11.2026): Pfeile 44 px (Mindestgröße zum Tippen) und ohne Beschriftung – „VORHERIGES BILD NÄCHSTES
-   BILD“ stand so dicht nebeneinander, dass es wie ein Satz las */
-@media (max-width: 599.98px) {
-  .jd-step-circle {
-    width: 44px;
-    height: 44px;
-  }
-  .pswp__jd-nav .jd-step-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* Pfeile links und rechts neben dem Foto (seit 06.12.2026, wie in den meisten Bildbetrachtern; vorher als Zeile
+   „← Vorheriges Bild / Nächstes Bild →“ über dem Foto). Nur die Pfeile, 48 px, die Beschriftung bleibt für
+   Screenreader. Lage setzt scripts/lightbox.ts. */
+.pswp__jd-nav.is-sides {
+  display: block;
+}
+.pswp__jd-nav.is-sides .jd-step {
+  position: absolute;
+}
+.pswp__jd-nav.is-sides .jd-step-circle {
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.35);
+}
+.pswp__jd-nav.is-sides .jd-step-icn {
+  width: 22px;
+  height: 22px;
+}
+.pswp__jd-nav .jd-step-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .jd-step-icn {
   width: 18px;

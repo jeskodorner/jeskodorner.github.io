@@ -37,7 +37,6 @@ const WIDE = 900;
 const PANEL_W = 340;
 /** Höhe der Leiste oben und der Zeile mit „Vorheriges/Nächstes Bild“ (wie in lightbox.css) */
 const BAR_H = 64;
-const NAV_H = 48;
 /** Handy quer: niedriger als das und breiter als hoch (wie die Media-Query in lightbox.css) */
 const SHORT_H = 520;
 /** Breite der Knopf-Spalte bzw. Pfeil-Ecke im Querformat (wie in lightbox.css) */
@@ -132,11 +131,15 @@ export function initLightbox(opts: LightboxOptions = {}) {
       // Querformat: oben und unten nur ein schmaler Rand, links Pfeil-Ecke, rechts Knopf-Spalte (+ Details)
       return { top: 8, bottom: 8, left: SIDE_W, right: SIDE_W + (open ? shortPanelW(viewport.x) + 8 : 0) };
     }
-    const top = BAR_H + (count > 1 ? NAV_H : 0) + 12;
+    // Pfeile links und rechts neben dem Foto (seit 06.12.2026; vorher in einer Zeile darüber): am Laptop und Tablet
+    // bekommen sie einen eigenen Streifen, am Handy liegen sie am Rand über dem Foto
+    const top = BAR_H + 12;
+    const arrows = count > 1;
     if (viewport.x >= WIDE) {
-      return { top, bottom: 40, left: 56, right: open ? PANEL_W + 40 : 56 };
+      const side = arrows ? 96 : 56;
+      return { top, bottom: 40, left: side, right: open ? PANEL_W + 40 : side };
     }
-    const side = viewport.x < 600 ? 16 : 32;
+    const side = viewport.x < 600 ? 16 : arrows ? 80 : 32;
     return { top, bottom: open ? sheetH + 16 : 24, left: side, right: side };
   };
 
@@ -254,15 +257,18 @@ export function initLightbox(opts: LightboxOptions = {}) {
         };
         row.append(step('prev'), step('next'));
 
-        // Direkt über die Oberkante des Fotos setzen, so breit wie das Foto (mindestens Platz für beide Beschriftungen).
-        // Gerechnet wird mit der Ruhelage des Fotos, nicht mit der Animation – so steht die Zeile sofort richtig.
+        // Links und rechts neben das Foto, auf halber Bildhöhe. Gerechnet wird mit der Ruhelage des Fotos, nicht mit der
+        // Animation – so stehen die Pfeile sofort richtig.
+        const [prevBtn, nextBtn] = [...row.children] as HTMLElement[];
         const place = () => {
           const s = pswp.currSlide;
           if (!s || !s.width || !s.panAreaSize) return;
-          // Querformat: Pfeile stehen fest unten in den Ecken (CSS), keine Zeile über dem Foto
+          // Handy quer: Pfeile stehen fest unten in den Ecken (CSS)
           if (isShort(pswp.viewportSize)) {
             row.removeAttribute('style');
-            row.classList.remove('is-tight');
+            prevBtn?.removeAttribute('style');
+            nextBtn?.removeAttribute('style');
+            row.classList.remove('is-sides');
             row.classList.toggle('is-hidden', s.currZoomLevel > s.zoomLevels.initial * 1.01);
             return;
           }
@@ -273,13 +279,20 @@ export function initLightbox(opts: LightboxOptions = {}) {
           const imgLeft = Math.round((s.panAreaSize.x - w) / 2) + pad.left;
           const imgTop = Math.round((s.panAreaSize.y - h) / 2) + pad.top;
           const vw = pswp.viewportSize.x;
-          const width = Math.min(Math.max(w, 330), vw - 32);
-          const left = Math.min(Math.max(imgLeft + w / 2 - width / 2, 16), vw - 16 - width);
-          row.style.left = `${left}px`;
-          row.style.width = `${width}px`;
-          row.style.top = `${imgTop - NAV_H}px`;
-          row.classList.toggle('is-tight', width < 330);
-          // Beim Hineinzoomen ausblenden, die Zeile würde sonst auf dem Foto liegen
+          const btn = (prevBtn?.offsetWidth || 48);
+          const gap = vw >= 600 ? 20 : 8;
+          row.classList.add('is-sides');
+          row.style.cssText = 'top:0;left:0;width:100%;height:0';
+          const topPx = `${Math.round(imgTop + h / 2 - btn / 2)}px`;
+          if (prevBtn) {
+            prevBtn.style.left = `${Math.max(8, Math.round(imgLeft - btn - gap))}px`;
+            prevBtn.style.top = topPx;
+          }
+          if (nextBtn) {
+            nextBtn.style.left = `${Math.min(vw - btn - 8, Math.round(imgLeft + w + gap))}px`;
+            nextBtn.style.top = topPx;
+          }
+          // Beim Hineinzoomen ausblenden, die Pfeile würden sonst auf dem Foto liegen
           row.classList.toggle('is-hidden', s.currZoomLevel > z * 1.01);
         };
         pswp.on('change', place);
