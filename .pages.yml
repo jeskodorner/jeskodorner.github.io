@@ -208,6 +208,10 @@ content:
       - { name: downloadFormat, label: "Kundengalerie: Download-Format", type: string }
       - { name: downloadNote, label: "Kundengalerie: Hinweis zum Download", type: string }
       - { name: albumRequest, label: Kasten „Ganzes Album anfordern“ zeigen, type: boolean }
+      - name: gross
+        label: Groß in der Galerie zeigen
+        type: boolean
+        description: Das Album steht in der Galerie-Übersicht vorne in einer eigenen Reihe mit großen Titelbildern.
 
   # ---------------------------------------------------------------- Filme
   - name: filme

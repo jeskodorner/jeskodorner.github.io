@@ -107,6 +107,8 @@ const galleries = defineCollection({
        * Mit downloadUrl erscheint zusätzlich „Album öffnen“ – das Passwort setzt du beim Anbieter, nie hier.
        */
       albumRequest: opt(z.boolean()),
+      /** In der Galerie-Übersicht groß und vorne (CMS: „Groß in der Galerie zeigen“, seit 06.12.2026) */
+      gross: opt(z.boolean()),
       /** Eigener Teilen-Text; {title} und {url} werden ersetzt */
       shareText: opt(z.string()),
       /** Portfolio (seit 22.11.2026 im Album statt in startseite.md): Schalter „Im Portfolio anzeigen“, Vorschaufoto

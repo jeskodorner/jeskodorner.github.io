@@ -63,6 +63,8 @@ export interface Gallery {
   download?: { url: string; size?: string; format?: string; note?: string };
   /** Kasten „Ganzes Album anfordern“ zeigen */
   albumRequest: boolean;
+  /** In der Galerie-Übersicht groß und vorne */
+  featured: boolean;
   shareText: string;
   entry: CollectionEntry<'galleries'>;
 }
@@ -180,6 +182,7 @@ async function load(): Promise<Gallery[]> {
         : undefined,
       // Kasten „Ganzes Album anfordern“: seit 22.11.2026 standardmäßig aus, nur wo eingeschaltet (z. B. CC DS-Kurs)
       albumRequest: d.albumRequest ?? false,
+      featured: d.gross ?? false,
       shareText: d.shareText ?? site.shareText,
       entry,
     } satisfies Gallery;

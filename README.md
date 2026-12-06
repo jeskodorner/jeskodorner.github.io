@@ -202,6 +202,11 @@ Die Formulare stehen in `.pages.yml`. Jede Speicherung ist ein Commit auf `main`
 - **Alben**: Titel, Texte, Bildbeschreibungen, Ausschnitt (`focus`) usw. ändern. Jedes Foto ist dort mit Vorschau zu
   sehen (seit 23.11.2026 steht in `images` der Pfad `/alben/<ordner>/images/<datei>` statt nur des Dateinamens –
   die Website nimmt beides, `scripts/optimize.mjs` schreibt neue Fotos mit Pfad).
+- **Groß in der Galerie zeigen** (Haken im Album, seit 06.12.2026): Das Album steht in der Galerie-Übersicht vorne in
+  einer eigenen Reihe mit großen Titelbildern (höchstens 2/3 der Bildschirmhöhe), danach alle übrigen.
+- **Hintergründe** (seit 06.12.2026, `src/styles/backdrop.css`): weiche Flecken in Erdtönen auf White Chocolate, mit
+  feinem Korn und Parallax beim Scrollen. 1 „Dunst“ für Galerie, Alben und Rechtliches; 2 „Acid“ für Film und Kontakt;
+  3 „Glut“ für Portfolio, Mappen und Über mich (Zuordnung in BaseLayout.astro). Ausprobieren: `?bg=1|2|3`, `?bg=0`.
 - **Zeilenumbrüche in Titeln** (seit 06.12.2026): Titel füllen die Zeile und brechen nur um, wenn sie voll ist. Einen
   eigenen Umbruch setzt man im CMS mit Enter im Feld „Titel“ (Album) oder „Name der Mappe“, z. B. „Matvey –“ ⏎
   „Love Exercise“ – er gilt in den großen Überschriften (Album, Mappe, Portfolio, Galerie, Vorher/Nächste); im

@@ -10,7 +10,16 @@ import { useTranslations, formatMonth } from '../../i18n';
 import { tidyTitle, titleHtml } from '../../lib/text';
 
 const t = useTranslations();
-const galleries = await getPublicGalleries();
+const all = await getPublicGalleries();
+// „Groß in der Galerie zeigen“ (CMS, seit 06.12.2026): diese Alben vorne in eigenen Reihen mit großen Titelbildern,
+// danach alle übrigen wie bisher (jeweils nach Datum, das neueste zuerst)
+const featured = all.filter((g) => g.featured);
+const rest = all.filter((g) => !g.featured);
+const galleries = [...featured, ...rest];
+const groups = [
+  { list: featured, big: true },
+  { list: rest, big: false },
+].filter((gr) => gr.list.length);
 const og = cardImage('galerie', galleries[0]?.cover.alt);
 // erstes Titelbild schon im Kopf ankündigen (gleiche Größenangabe und Höchstbreite wie in der Kachel)
 const c0 = galleries[0]?.cover.src;
@@ -27,34 +36,36 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
 
   <!-- Alle Galerien wie in Lightroom in gleich hohen, randvollen Reihen; ein Klick öffnet das Album -->
   <div class="container container--wide">
-    <ul class="cards" role="list" data-justify>
-      {
-        galleries.map((g, i) => {
-          const r = g.cover.src.width / g.cover.src.height;
-          return (
-            <li class:list={['card-item', `c-${g.color}`]} id={`album-${g.slug}`} style={`--r:${r.toFixed(4)}`}>
-              <a class="card" href={g.url} data-index={i + 1}>
-                <span class="card-frame">
-                  <Picture
-                    src={g.cover.src}
-                    alt={g.cover.alt}
-                    sizes={cardSizes(r)}
-                    color={g.cover.color}
-                    loading={i < 4 ? 'eager' : 'lazy'}
-                    fetchpriority={i === 0 ? 'high' : undefined}
-                    maxWidth={1200}
-                  />
-                </span>
-                <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
-                {/* Unter dem Titel nur Monat und Jahr (die Anzahl der Fotos stand bis 20.11.2026 davor); geschütztes
-                    Leerzeichen: nie zwischen Monat und Jahr umbrechen */}
-                <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>
-              </a>
-            </li>
-          );
-        })
-      }
-    </ul>
+    {
+      groups.map(({ list, big }) => (
+        <ul class:list={['cards', { 'cards--big': big }]} role="list" data-justify>
+          {list.map((g) => {
+            const i = galleries.indexOf(g);
+            const r = g.cover.src.width / g.cover.src.height;
+            return (
+              <li class:list={['card-item', `c-${g.color}`]} id={`album-${g.slug}`} style={`--r:${r.toFixed(4)}`}>
+                <a class="card" href={g.url} data-index={i + 1}>
+                  <span class="card-frame">
+                    <Picture
+                      src={g.cover.src}
+                      alt={g.cover.alt}
+                      sizes={big ? `(min-width: 700px) ${Math.round(r * 560)}px, 100vw` : cardSizes(r)}
+                      color={g.cover.color}
+                      loading={i < 4 ? 'eager' : 'lazy'}
+                      fetchpriority={i === 0 ? 'high' : undefined}
+                      maxWidth={big ? 1800 : 1200}
+                    />
+                  </span>
+                  <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
+                  {/* Unter dem Titel nur Monat und Jahr; geschütztes Leerzeichen: nie zwischen Monat und Jahr umbrechen */}
+                  <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ))
+    }
     {/* Reihen sofort verteilen, noch vor dem ersten Bild */}
     <JustifyNow />
   </div>
@@ -127,6 +138,16 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     display: flex;
     flex-wrap: wrap;
     gap: clamp(1.1rem, 2vw, 1.9rem) clamp(0.45rem, 0.8vw, 0.8rem);
+  }
+  /* „Groß in der Galerie zeigen“: deutlich höhere Reihen, Titel größer; Abstand zu den übrigen Reihen */
+  .cards--big {
+    --row: clamp(220px, 60px + 30vw, 560px);
+    --row-max: min(66svh, 620px);
+    --min-w: clamp(200px, 60vw, 320px);
+    margin-bottom: clamp(1.75rem, 3vw, 3rem);
+  }
+  .cards--big .card-title {
+    font-size: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
   }
   .cards::after {
     content: '';

@@ -55,6 +55,10 @@
     var n = units.length;
     var avail = width - 1; // Rundungsreserve, damit nichts umbricht
     var maxH = Math.max(target * MAX_GROW, window.innerHeight * MAX_VIEWPORT);
+    // Optionale Obergrenze aus CSS (--row-max), z. B. für die großen Alben in der Galerie: eine einzelne Kachel würde
+    // sonst über die ganze Breite gezogen
+    var rowMax = measure(list, 'var(--row-max, 0px)');
+    if (rowMax > 0) maxH = Math.min(maxH, rowMax);
     var minH = target * MIN_SHRINK;
 
     // best[i] = kleinste Abweichung, um die ersten i Fotos auf volle Reihen zu verteilen
