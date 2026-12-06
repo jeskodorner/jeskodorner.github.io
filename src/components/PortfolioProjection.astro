@@ -1,0 +1,193 @@
+---
+/**
+ * Portfolio „Projektion“ (Variante D, 06.12.2026 zur Auswahl): Jede Mappe ist eine Tafel in Dark Blue über die ganze
+ * Höhe, das Foto darauf unbeschnitten wie projiziert. Beim Scrollen schiebt sich die nächste Tafel von unten über die
+ * vorige; die vorige weicht dabei zurück (wird kleiner und dunkler) – wie ein Stapel Bilder, die nacheinander
+ * aufgelegt werden. Das Foto der neuen Tafel setzt sich beim Hereinkommen aus einer leichten Vergrößerung.
+ * Technik: Tafeln sind „sticky“ und stapeln sich von selbst; wie weit eine Tafel verdeckt ist, rechnet ein kleines
+ * Skript (--p, 0 bis 1). Ohne JavaScript oder mit „Bewegung reduzieren“ stapeln sie sich ohne Zurückweichen.
+ */
+import type { WorkItem } from '../lib/showroom';
+import Picture from './Picture.astro';
+import Icon from './Icon.astro';
+import { titleHtml } from '../lib/text';
+import { mappeUrl } from '../lib/mappe';
+
+export interface Props {
+  items: WorkItem[];
+}
+const { items } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<ol class="proj" role="list" data-proj>
+  {
+    items.map((it, i) => {
+      const r = it.image.src.width / it.image.src.height;
+      return (
+        <li class="board" id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}; --i:${i}`}>
+          <a class="board-inner" href={mappeUrl(it.gallery)}>
+            <span class="board-num" aria-hidden="true">{pad(i + 1)}</span>
+            <span class="board-frame">
+              <Picture
+                src={it.image.src}
+                alt={it.image.alt}
+                sizes={r < 1 ? '(min-width: 900px) 36vw, 70vw' : '(min-width: 900px) 62vw, 90vw'}
+                color={it.image.color}
+                lqip={it.image.lqip}
+                loading={i < 2 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+                maxWidth={2000}
+                class="board-img"
+              />
+            </span>
+            <span class="board-foot">
+              <span class="board-text">
+                <span class="display board-title" set:html={titleHtml(it.name ?? it.album)} />
+                {it.meta && <span class="label board-meta">{it.meta}</span>}
+              </span>
+              <span class="label board-cta">
+                Mappe ansehen <Icon name="arrow-right" class="arrow" />
+              </span>
+            </span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ol>
+
+<script>
+  // Wie weit ist jede Tafel von der nächsten verdeckt? (0 = frei, 1 = ganz verdeckt) → --p für das Zurückweichen;
+  // wie weit ist sie selbst schon hereingekommen? → --in für das Foto
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const root of document.querySelectorAll<HTMLElement>('[data-proj]')) {
+    if (reduce) continue;
+    const boards = [...root.children] as HTMLElement[];
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const top = parseFloat(getComputedStyle(root).getPropertyValue('--stick')) || 0;
+      const h = window.innerHeight - top;
+      boards.forEach((b, i) => {
+        const own = b.getBoundingClientRect().top;
+        b.style.setProperty('--in', String(Math.min(1, Math.max(0, 1 - (own - top) / h)).toFixed(3)));
+        const next = boards[i + 1];
+        const p = next ? Math.min(1, Math.max(0, 1 - (next.getBoundingClientRect().top - top) / h)) : 0;
+        b.style.setProperty('--p', p.toFixed(3));
+      });
+    };
+    const onScroll = () => (raf ||= requestAnimationFrame(update));
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    update();
+  }
+</script>
+
+<style>
+  .proj {
+    --stick: var(--header-h);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .board {
+    position: sticky;
+    top: var(--stick);
+    height: calc(100svh - var(--stick));
+    padding: clamp(0.5rem, 1.2vw, 1rem) var(--gutter);
+    /* Sprungziel #werk-n */
+    scroll-margin-top: var(--stick);
+  }
+  .board-inner {
+    --p: 0;
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    padding: clamp(1rem, 2.5vw, 2.25rem);
+    border-radius: var(--radius);
+    background: var(--blue);
+    color: var(--on-blue);
+    text-decoration: none;
+    box-shadow: 0 -18px 40px -24px rgb(0 0 0 / 0.45);
+    transform-origin: 50% 0;
+    /* zurückweichen, während die nächste Tafel darüberfährt */
+    scale: calc(1 - 0.07 * var(--p));
+    filter: brightness(calc(1 - 0.45 * var(--p)));
+    will-change: scale, filter;
+  }
+  .board-num {
+    font-family: var(--font-display);
+    font-weight: var(--display-wght);
+    font-variant-numeric: oldstyle-nums;
+    font-size: clamp(1.4rem, 1rem + 1.2vw, 2.4rem);
+    line-height: 1;
+    opacity: 0.7;
+  }
+  .board-frame {
+    align-self: center;
+    justify-self: center;
+    /* unbeschnitten: so groß wie möglich in der Fläche, Format bleibt */
+    height: min(100%, (100vw - 2 * var(--gutter) - 5rem) / var(--r));
+    aspect-ratio: var(--r);
+    max-height: 100%;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+  }
+  .board-frame :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* setzt sich beim Hereinkommen aus 10 % Vergrößerung */
+    scale: calc(1.1 - 0.1 * var(--in, 1));
+    transition: scale 0.1s linear;
+  }
+  .board-foot {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-top: clamp(0.75rem, 2vh, 1.5rem);
+  }
+  .board-text {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .board-title {
+    font-size: clamp(1.8rem, 1rem + 3vw, 4.5rem);
+    line-height: 1.02;
+  }
+  .board-meta,
+  .board-cta {
+    opacity: 0.75;
+  }
+  .board-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .board-inner:hover .board-cta {
+      opacity: 1;
+      background: var(--hover);
+      color: var(--on-hover);
+    }
+    .board-inner:hover .board-title {
+      text-decoration: underline;
+      text-decoration-color: var(--hover-line);
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.12em;
+    }
+  }
+  @media (max-width: 699.98px) {
+    .board-cta {
+      display: none;
+    }
+    .board-frame {
+      height: min(100%, (100vw - 2 * var(--gutter) - 2rem) / var(--r));
+    }
+  }
+</style>

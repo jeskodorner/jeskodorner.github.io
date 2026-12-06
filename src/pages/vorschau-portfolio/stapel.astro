@@ -1,0 +1,26 @@
+---
+/** VORSCHAU (06.12.2026): Portfolio-Variante C „Stapel“ zum Ausprobieren – nicht verlinkt, nicht in Suchmaschinen.
+ *  Nach Jeskos Wahl wird sie zur echten Portfolio-Seite und diese Datei gelöscht. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortfolioPile from '../../components/PortfolioPile.astro';
+import { getSelectedWorks } from '../../lib/showroom';
+import { useTranslations } from '../../i18n';
+const t = useTranslations();
+const works = await getSelectedWorks();
+---
+
+<BaseLayout title={`${t.selected.title} (Vorschau C „Stapel“)`} description={t.selected.intro} noindex>
+  <section class="container container--wide head">
+    <h1 class="display display-1 display-compact">{t.selected.title}</h1>
+  </section>
+  <div class="wrap">
+    <PortfolioPile items={works} />
+  </div>
+</BaseLayout>
+
+<style>
+  .head {
+    padding-top: clamp(1rem, 2.5vw, 2rem);
+    padding-bottom: clamp(1rem, 2.5vw, 2rem);
+  }
+</style>

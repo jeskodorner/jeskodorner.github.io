@@ -1,0 +1,514 @@
+---
+/**
+ * Portfolio „Stapel“ (Variante C, 06.12.2026 zur Auswahl): Die Mappen sind Papierabzüge, die als Stapel auf der Wand
+ * liegen. Oben der große Abzug, darunter schauen zwei, drei weitere leicht verdreht hervor. Den obersten zieht man mit
+ * Finger oder Maus zur Seite (er folgt 1:1, mit Drehung); weit oder schnell genug fliegt er weg und landet unten im
+ * Stapel – endlos. Antippen öffnet die Mappe. Knöpfe und Pfeiltasten tun dasselbe.
+ *
+ * Ohne JavaScript bleibt es eine einfache Liste untereinander (echte Links); der Stapel wird erst per Klasse `is-pile`
+ * angeschaltet.
+ */
+import type { WorkItem } from '../lib/showroom';
+import Picture from './Picture.astro';
+import Icon from './Icon.astro';
+import { titleHtml } from '../lib/text';
+import { mappeUrl } from '../lib/mappe';
+
+export interface Props {
+  items: WorkItem[];
+}
+const { items } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+// Feste kleine Winkel nach Index (wechselnd links/rechts), damit der Stapel immer gleich „zufällig“ liegt
+const angles = [-2.6, 1.9, -1.4, 3.1, -2.1, 1.3, -3.2, 2.4, -1.7, 3.4, -2.3, 1.6];
+---
+
+<section class="pile" aria-roledescription="Stapel" aria-label="Portfolio" data-pile>
+  <ol
+    class="pile-stage"
+    role="list"
+    tabindex="0"
+    aria-label="Fotostapel: mit den Pfeiltasten blättern, mit Enter die Mappe öffnen"
+    data-stage
+  >
+    {
+      items.map((it, i) => {
+        const r = it.image.src.width / it.image.src.height;
+        const rot = angles[i % angles.length]!;
+        return (
+          <li
+            class="print"
+            id={`werk-${i + 1}`}
+            style={`--r:${r.toFixed(4)};--rot:${rot}deg;--dx:${(rot * 3.5).toFixed(1)}px`}
+            aria-label={`${i + 1} von ${items.length}`}
+          >
+            <a class="print-link" href={mappeUrl(it.gallery)} draggable="false">
+              <Picture
+                src={it.image.src}
+                alt={it.image.alt}
+                sizes={r < 1 ? '(min-width: 900px) 40vw, 80vw' : '(min-width: 900px) 62vw, 86vw'}
+                color={it.image.color}
+                lqip={it.image.lqip}
+                loading={i < 2 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
+                maxWidth={2000}
+                class="print-img"
+                pictureClass="print-picture"
+              />
+              <span class="print-cap">
+                <span class="label print-num">{pad(i + 1)} / {pad(items.length)}</span>
+                <span class="display print-title" set:html={titleHtml(it.name ?? it.album)} />
+                {it.meta && <span class="label print-meta">{it.meta}</span>}
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
+  <div class="pile-foot">
+    <button class="btn btn--small pile-btn pile-prev" type="button" data-dir="-1" aria-label="Vorheriges Foto">
+      <Icon name="arrow-left" />
+    </button>
+    <p class="pile-cap" data-cap aria-live="polite" aria-atomic="true">
+      <span class="label cap-num" data-c-num></span>
+      <span class="display cap-title" data-c-title></span>
+      <span class="label cap-meta" data-c-meta></span>
+    </p>
+    <button class="btn btn--small pile-btn pile-next" type="button" data-dir="1" aria-label="Nächstes Foto">
+      <Icon name="arrow-right" />
+    </button>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-pile]')) {
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const cap = root.querySelector<HTMLElement>('[data-cap]')!;
+    const cNum = cap.querySelector<HTMLElement>('[data-c-num]')!;
+    const cTitle = cap.querySelector<HTMLElement>('[data-c-title]')!;
+    const cMeta = cap.querySelector<HTMLElement>('[data-c-meta]')!;
+    const all = [...stage.children] as HTMLElement[];
+    const n = all.length;
+    if (!n) continue;
+    const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const FLING_MS = 450;
+
+    // Reihenfolge des Stapels: [0] liegt oben. #werk-N: dieser Abzug zuerst, der Rest folgt im Kreis
+    let order = all.slice();
+    const hash = /^#werk-(\d+)$/.exec(location.hash);
+    if (hash) {
+      const k = Number(hash[1]) - 1;
+      if (k > 0 && k < n) order = [...all.slice(k), ...all.slice(0, k)];
+    }
+
+    // Nur die obersten vier liegen sichtbar; alle anderen warten unsichtbar darunter. Nicht oberste: nicht fokussierbar
+    const render = () =>
+      order.forEach((el, k) => {
+        el.dataset.pos = k < 4 ? String(k) : 'x';
+        el.inert = k > 0;
+      });
+
+    // Die nächsten zwei Fotos schon laden, bevor sie oben liegen
+    const warm = () => {
+      for (const el of order.slice(0, 3)) el.querySelector('img')?.setAttribute('loading', 'eager');
+    };
+
+    // Unter-/Titelzeile: Text aus dem Abzug übernehmen (nicht den HTML-Block, sonst fehlen die gescopten Stile)
+    let capTimer = 0;
+    const fill = () => {
+      const top = order[0]!;
+      cNum.textContent = top.querySelector('.print-num')?.textContent ?? '';
+      cTitle.innerHTML = top.querySelector('.print-title')?.innerHTML ?? '';
+      cMeta.textContent = top.querySelector('.print-meta')?.textContent ?? '';
+      cMeta.hidden = !cMeta.textContent;
+    };
+    const updateCaption = () => {
+      if (reduced()) return fill();
+      cap.classList.add('is-out');
+      clearTimeout(capTimer);
+      capTimer = window.setTimeout(() => {
+        fill();
+        cap.classList.remove('is-out');
+      }, 160);
+    };
+    const changed = () => {
+      render();
+      warm();
+      updateCaption();
+    };
+
+    const setVars = (el: HTMLElement, tx: number, ty: number, ang: number) => {
+      el.style.setProperty('--tx', `${tx}px`);
+      el.style.setProperty('--ty', `${ty}px`);
+      el.style.setProperty('--ang', `${ang}deg`);
+    };
+    const clearVars = (el: HTMLElement) => ['--tx', '--ty', '--ang'].forEach((p) => el.style.removeProperty(p));
+    const restRot = (el: HTMLElement) => parseFloat(el.style.getPropertyValue('--rot')) || 0;
+    const busy = (el: HTMLElement | undefined) => !el || el.classList.contains('is-flying');
+
+    // Weggeflogener Abzug landet unten im Stapel: ohne Übergang dorthin setzen und dort einblenden
+    const land = (el: HTMLElement) => {
+      el.classList.add('is-reset');
+      el.classList.remove('is-flying');
+      clearVars(el);
+      el.style.opacity = '0';
+      void el.offsetWidth;
+      el.classList.remove('is-reset');
+      el.style.opacity = '';
+    };
+
+    const springBack = (el: HTMLElement) => {
+      el.classList.remove('is-drag');
+      clearVars(el); // Übergang (ohne Überschwingen) bringt ihn zurück auf den Stapel
+    };
+
+    // Obersten Abzug wegwerfen: sign -1 = nach links, +1 = nach rechts; danach liegt er unten
+    const throwTop = (sign: number) => {
+      const el = order[0]!;
+      if (busy(el)) return;
+      if (n < 2) return springBack(el);
+      order.push(order.shift()!);
+      changed();
+      if (reduced()) {
+        el.classList.remove('is-drag');
+        el.classList.add('is-reset');
+        clearVars(el);
+        void el.offsetWidth;
+        el.classList.remove('is-reset');
+        return;
+      }
+      const ty = parseFloat(el.style.getPropertyValue('--ty')) || 0;
+      el.classList.remove('is-drag');
+      el.classList.add('is-flying');
+      setVars(el, sign * (stage.clientWidth * 0.5 + el.offsetWidth * 0.8), ty, restRot(el) * 0.25 + sign * 14);
+      window.setTimeout(() => land(el), FLING_MS + 20);
+    };
+
+    // Untersten Abzug zurückholen: er fliegt von links auf den Stapel
+    const bringBack = () => {
+      if (n < 2) return;
+      const el = order[order.length - 1]!;
+      if (busy(el) || busy(order[0])) return;
+      order.unshift(order.pop()!);
+      if (reduced()) return changed();
+      el.classList.add('is-reset', 'is-flying');
+      setVars(el, -(stage.clientWidth * 0.5 + el.offsetWidth * 0.8), 0, -14);
+      changed();
+      void el.offsetWidth;
+      el.classList.remove('is-reset');
+      clearVars(el);
+      window.setTimeout(() => el.classList.remove('is-flying'), FLING_MS + 20);
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) =>
+      b.addEventListener('click', () => (b.dataset.dir === '1' ? throwTop(-1) : bringBack())),
+    );
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') (e.preventDefault(), throwTop(-1));
+      else if (e.key === 'ArrowLeft') (e.preventDefault(), bringBack());
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        order[0]?.querySelector('a')?.click();
+      }
+    });
+
+    // Ziehen: Zeiger-Ereignisse für Maus und Finger; senkrechtes Scrollen bleibt dem Browser (touch-action: pan-y)
+    type Drag = {
+      id: number;
+      x0: number;
+      y0: number;
+      ox: number;
+      oy: number;
+      moved: boolean;
+      tx: number;
+      samples: { t: number; x: number }[];
+    };
+    let drag: Drag | null = null;
+    let justDragged = false;
+    const start = (d: Drag, el: HTMLElement) => {
+      d.moved = true;
+      el.setPointerCapture(d.id);
+      el.classList.add('is-drag');
+    };
+
+    stage.addEventListener('pointerdown', (e) => {
+      const el = order[0]!;
+      if (drag || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (busy(el) || !el.contains(e.target as Node)) return;
+      const r = el.getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      const ox = r.left + r.width / 2 - (s.left + s.width / 2);
+      const oy = r.top + r.height / 2 - (s.top + s.height / 2);
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, ox, oy, moved: false, tx: ox, samples: [{ t: e.timeStamp, x: e.clientX }] };
+      // Mitten im Zurückfedern gepackt: sofort festhalten, nicht erst nach 6 px
+      if (Math.abs(ox) > 2 || Math.abs(oy) > 2) start(drag, el);
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      const d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      const el = order[0]!;
+      const dx = e.clientX - d.x0;
+      const dy = e.clientY - d.y0;
+      if (!d.moved) {
+        if (Math.hypot(dx, dy) < 6) return; // darunter ist es ein Tippen
+        start(d, el);
+      }
+      d.tx = d.ox + dx;
+      const ty = d.oy + dy * 0.35;
+      setVars(el, d.tx, ty, restRot(el) * 0.25 + d.tx * 0.04);
+      d.samples.push({ t: e.timeStamp, x: e.clientX });
+      while (d.samples.length > 2 && e.timeStamp - d.samples[0]!.t > 100) d.samples.shift();
+    });
+
+    const finish = (e: PointerEvent, cancelled: boolean) => {
+      const d = drag;
+      if (!d || e.pointerId !== d.id) return;
+      drag = null;
+      if (!d.moved) return; // Tippen: der Link macht den Rest
+      const el = order[0]!;
+      if (el.hasPointerCapture(d.id)) el.releasePointerCapture(d.id);
+      justDragged = true; // der Klick nach dem Loslassen darf nicht navigieren
+      window.setTimeout(() => (justDragged = false), 60);
+      const a = d.samples[0]!;
+      const b = d.samples[d.samples.length - 1]!;
+      const v = b.t > a.t ? (b.x - a.x) / (b.t - a.t) : 0; // px pro ms
+      const far = Math.abs(d.tx) > el.offsetWidth * 0.25;
+      if (!cancelled && (far || Math.abs(v) > 0.5)) throwTop(Math.abs(v) > 0.5 ? Math.sign(v) : Math.sign(d.tx));
+      else springBack(el);
+    };
+    stage.addEventListener('pointerup', (e) => finish(e, false));
+    stage.addEventListener('pointercancel', (e) => finish(e, true));
+    stage.addEventListener(
+      'click',
+      (e) => {
+        if (!justDragged) return;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true,
+    );
+    stage.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // Start
+    for (const a of stage.querySelectorAll('a')) a.tabIndex = -1; // der Stapel hat den Fokus, Enter öffnet den obersten
+    root.classList.add('is-pile');
+    render();
+    warm();
+    fill();
+  }
+</script>
+
+<style>
+  .pile {
+    --pad: clamp(8px, 1vw, 14px);
+    /* 21rem Abzug: Platz für Seitenüberschrift, Beschriftung und Knöpfe, damit alles auf einen Bildschirm passt */
+    --pile-h: max(14rem, min(70svh, 100svh - var(--header-h) - 21rem));
+    --pile-w: 80vw;
+    position: relative;
+    padding-inline: var(--gutter, 1rem);
+  }
+  .pile-stage {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    outline: none;
+  }
+  .print {
+    background: #fbf8f1;
+    box-shadow: var(--hang-shadow);
+    padding: var(--pad);
+    width: calc(min(var(--pile-w), var(--pile-h) * var(--r)) + 2 * var(--pad));
+    max-width: 100%;
+    margin: 0 auto 2.5rem;
+  }
+  .print-link {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .print-link :global(.print-picture) {
+    display: block;
+  }
+  .print-link :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--r);
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .print-cap {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.9rem 0.25rem 0.25rem;
+  }
+  .print-num,
+  .print-meta {
+    color: var(--ink-soft);
+  }
+  .print-title {
+    font-size: clamp(1.7rem, 1.2rem + 1.6vw, 3rem);
+    line-height: 1.04;
+  }
+
+  /* Ohne Skript: Knöpfe und gemeinsame Beschriftung gibt es nicht */
+  .pile-foot {
+    display: none;
+  }
+
+  /* ---------- Stapel (nur mit Skript) ---------- */
+  .is-pile {
+    overflow-x: clip; /* weggeflogene Abzüge sollen keine Bildlaufleiste machen */
+    --pile-w: 80vw;
+  }
+  .is-pile .pile-stage {
+    position: relative;
+    height: calc(var(--pile-h) + 2 * var(--pad) + 2rem);
+    cursor: grab;
+  }
+  .is-pile .pile-stage:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 6px;
+  }
+  .is-pile .print {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    --tx: 0px;
+    --ty: 0px;
+    --ang: 0deg;
+    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) rotate(var(--ang));
+    transition:
+      transform 0.5s cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 0.3s linear;
+    touch-action: auto;
+    will-change: transform;
+  }
+  .is-pile .print-cap {
+    display: none;
+  }
+  /* Ruhelagen im Stapel: oben fast gerade, darunter mit eigenem Winkel, etwas zur Seite und nach unten versetzt */
+  .is-pile .print[data-pos='0'] {
+    --tx: 0px;
+    --ty: 0px;
+    --ang: calc(var(--rot) * 0.25);
+    z-index: 4;
+    touch-action: pan-y;
+  }
+  .is-pile .print[data-pos='1'] {
+    --tx: var(--dx);
+    --ty: 4px;
+    --ang: var(--rot);
+    z-index: 3;
+  }
+  .is-pile .print[data-pos='2'] {
+    --tx: calc(var(--dx) * 1.1);
+    --ty: 8px;
+    --ang: calc(var(--rot) * 1.1);
+    z-index: 2;
+  }
+  .is-pile .print[data-pos='3'],
+  .is-pile .print[data-pos='x'] {
+    --tx: calc(var(--dx) * 1.2);
+    --ty: 11px;
+    --ang: calc(var(--rot) * 0.8);
+    z-index: 1;
+  }
+  .is-pile .print[data-pos='x'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .is-pile .print:not([data-pos='0']) {
+    pointer-events: none;
+  }
+  .is-pile .print.is-flying {
+    transition:
+      transform 0.45s cubic-bezier(0.3, 0.6, 0.35, 1),
+      opacity 0.3s linear;
+    opacity: 1;
+    z-index: 6;
+  }
+  .is-pile .print.is-drag {
+    transition: none;
+    z-index: 5;
+    cursor: grabbing;
+  }
+  .is-pile .print.is-reset {
+    transition: none;
+  }
+  .is-pile .pile-stage:has(.is-drag) {
+    cursor: grabbing;
+  }
+
+  .is-pile .pile-foot {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.25rem;
+  }
+  .pile-btn {
+    width: 3rem;
+    padding: 0;
+  }
+  .pile-cap {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 0.2rem;
+    transition: opacity 0.16s linear;
+  }
+  .pile-cap.is-out {
+    opacity: 0;
+  }
+  .cap-num,
+  .cap-meta {
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .cap-title {
+    font-size: clamp(1.7rem, 1.2rem + 1.6vw, 3rem);
+    line-height: 1.04;
+    text-wrap: balance;
+    min-height: 1.04em;
+  }
+
+  @media (max-width: 699.98px) {
+    .is-pile {
+      --pile-w: 86vw;
+    }
+    /* Handy: Beschriftung oben, die zwei Knöpfe darunter nebeneinander */
+    .is-pile .pile-foot {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        'cap cap'
+        'prev next';
+      gap: 0.75rem;
+    }
+    .pile-cap {
+      grid-area: cap;
+    }
+    .pile-prev {
+      grid-area: prev;
+      justify-self: end;
+    }
+    .pile-next {
+      grid-area: next;
+      justify-self: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-pile .print,
+    .pile-cap {
+      transition: none !important;
+    }
+  }
+</style>
