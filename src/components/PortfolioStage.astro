@@ -3,9 +3,9 @@
  * Portfolio „Bühne“ (seit 06.12.2026): Jede Mappe bekommt genau einen Bildschirm. Beim Scrollen rastet die Seite immer
  * auf einem Foto ein, nie dazwischen (Scroll-Snap „mandatory“, jedes Foto ein Halt); Mausrad, Trackpad und Pfeiltasten
  * gehen genau ein Foto weiter.
- * Das Foto steht reihum links, rechts und mittig; das Schild (Titel, Monat) steht immer gleich: direkt unter dem Foto,
- * an dessen linker Kante. Bis 06.12.2026 wechselte auch das Schild (mal neben, mal über, mal unter dem Foto) – der
- * Blick musste es jedes Mal neu suchen.
+ * Jedes Foto steht mittig, das Schild (Titel, Monat) immer gleich direkt darunter an seiner linken Kante. Kurz
+ * ausprobiert (06.12.2026): Foto und Schild wechselnd links/rechts/oben/unten bzw. links/rechts/mittig – wirkte
+ * unruhig und versetzt.
  * Ohne Einblend-Animationen (kurz ausprobiert, wirkten wie Präsentations-Effekte) – die Fotos stehen einfach da.
  */
 import type { WorkItem } from '../lib/showroom';
@@ -17,17 +17,14 @@ export interface Props {
   items: WorkItem[];
 }
 const { items } = Astro.props;
-// Reihum: Foto links, rechts, mittig
-const SIDES = ['left', 'right', 'center'] as const;
 ---
 
 <ol class="stage" role="list" data-stage>
   {
     items.map((it, i) => {
       const r = it.image.src.width / it.image.src.height;
-      const side = SIDES[i % SIDES.length];
       return (
-        <li class:list={['scene', `scene--${side}`]} id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
+        <li class="scene" id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
           <a class="scene-link" href={mappeUrl(it.gallery)}>
             <span class="scene-frame">
               <Picture
@@ -111,10 +108,20 @@ const SIDES = ['left', 'right', 'center'] as const;
         requestAnimationFrame(snap);
         addEventListener('load', snap, { once: true });
       }
+      // Menü oder Großansicht offen: dort gehören die Pfeiltasten hin
+      const overlayOpen = () => {
+        try {
+          return Boolean(document.querySelector('.pswp--open, [popover]:popover-open'));
+        } catch {
+          return Boolean(document.querySelector('.pswp--open'));
+        }
+      };
       addEventListener('keydown', (e) => {
         if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
-        const next = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
-        const prev = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+        if (e.metaKey || e.ctrlKey || e.altKey || overlayOpen()) return;
+        // Pfeiltasten in alle Richtungen: ↓ → weiter, ↑ ← zurück
+        const next = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
+        const prev = ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
         if (!next && !prev) return;
         e.preventDefault();
         go(next ? 1 : -1);
@@ -146,7 +153,7 @@ const SIDES = ['left', 'right', 'center'] as const;
     align-items: center;
     padding: var(--pad) var(--gutter);
   }
-  /* Foto und Schild als Block; der Block steht links, rechts oder mittig, das Schild darin immer links unter dem Foto */
+  /* Foto und Schild als Block, immer mittig; das Schild darin links unter dem Foto */
   .scene-link {
     display: grid;
     gap: clamp(0.75rem, 1.6vh, 1.25rem);
@@ -154,32 +161,8 @@ const SIDES = ['left', 'right', 'center'] as const;
     text-decoration: none;
     color: var(--ink);
   }
-  .scene--left .scene-link {
-    justify-self: start;
-  }
-  .scene--right .scene-link {
-    justify-self: end;
-  }
-  .scene--center .scene-link {
+  .scene-link {
     justify-self: center;
-  }
-  /* am Laptop rücken links/rechts etwas von der Kante ab, damit es nicht wie zufällig angeschlagen wirkt */
-  @media (min-width: 900px) {
-    .scene--left .scene-link {
-      margin-left: 4vw;
-    }
-    .scene--right .scene-link {
-      margin-right: 4vw;
-    }
-    .scene-link {
-      width: min(100% - 4vw, var(--avail-h) * var(--r));
-    }
-  }
-  /* Handy: immer mittig (links/rechts lohnt bei voller Breite nicht) */
-  @media (max-width: 699.98px) {
-    .scene .scene-link {
-      justify-self: center;
-    }
   }
   .scene-frame {
     display: block;
