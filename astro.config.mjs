@@ -13,7 +13,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Unlisted-Galerien (/g/…), das HQ-Album (/album/) und die 404-Seite gehören nicht in die Sitemap.
-      filter: (page) => !page.includes('/g/') && !page.endsWith('/404/') && !page.endsWith('/album/'),
+      filter: (page) => !page.includes('/vorschau-') && !page.includes('/g/') && !page.endsWith('/404/') && !page.endsWith('/album/'),
     }),
   ],
   devToolbar: { enabled: false },

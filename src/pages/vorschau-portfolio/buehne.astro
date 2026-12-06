@@ -1,0 +1,26 @@
+---
+/** VORSCHAU (06.12.2026): Portfolio-Variante B „Bühne“ zum Ausprobieren – nicht verlinkt, nicht in Suchmaschinen.
+ *  Nach Jeskos Wahl wird sie zur echten Portfolio-Seite und diese Datei gelöscht. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortfolioStage from '../../components/PortfolioStage.astro';
+import { getSelectedWorks } from '../../lib/showroom';
+import { useTranslations } from '../../i18n';
+const t = useTranslations();
+const works = await getSelectedWorks();
+---
+
+<BaseLayout title={`${t.selected.title} (Vorschau B „Bühne“)`} description={t.selected.intro} noindex>
+  <section class="container container--wide head">
+    <h1 class="display display-1 display-compact">{t.selected.title}</h1>
+  </section>
+  <div class="container container--wide">
+    <PortfolioStage items={works} />
+  </div>
+</BaseLayout>
+
+<style>
+  .head {
+    padding-top: clamp(1rem, 2.5vw, 2rem);
+    padding-bottom: clamp(1rem, 2.5vw, 2rem);
+  }
+</style>

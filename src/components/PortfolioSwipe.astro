@@ -1,0 +1,230 @@
+---
+/**
+ * Portfolio „Wischen“ (Variante A, 06.12.2026 zur Auswahl): Die Mappen liegen nebeneinander auf einem Band, eine
+ * Mappe pro Bildschirm. Wischen (Handy), seitlich scrollen (Trackpad), Mausrad, Pfeiltasten oder die Pfeil-Knöpfe
+ * schieben zur nächsten; jede rastet in der Mitte ein. Das Foto in der Mitte ist groß und voll, die Nachbarn ragen
+ * kleiner und blasser vom Rand herein – sie werden beim Heranholen größer (Animation am Scrollen, nur CSS).
+ */
+import type { WorkItem } from '../lib/showroom';
+import Picture from './Picture.astro';
+import Icon from './Icon.astro';
+import { titleHtml } from '../lib/text';
+import { mappeUrl } from '../lib/mappe';
+
+export interface Props {
+  items: WorkItem[];
+}
+const { items } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="swipe" aria-roledescription="Karussell" aria-label="Portfolio" data-swipe>
+  <ol class="swipe-track" role="list" tabindex="0" data-track>
+    {
+      items.map((it, i) => {
+        const r = it.image.src.width / it.image.src.height;
+        return (
+          <li class="slide" id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`} aria-label={`${i + 1} von ${items.length}`}>
+            <a class="slide-link" href={mappeUrl(it.gallery)}>
+              <span class="slide-frame">
+                <Picture
+                  src={it.image.src}
+                  alt={it.image.alt}
+                  sizes={r < 1 ? '(min-width: 900px) 40vw, 80vw' : '(min-width: 900px) 62vw, 88vw'}
+                  color={it.image.color}
+                  lqip={it.image.lqip}
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : undefined}
+                  maxWidth={2000}
+                  class="slide-img"
+                />
+              </span>
+              <span class="slide-label">
+                <span class="slide-num label">{pad(i + 1)} / {pad(items.length)}</span>
+                <span class="slide-title display" set:html={titleHtml(it.name ?? it.album)} />
+                {it.meta && <span class="label slide-meta">{it.meta}</span>}
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
+  <div class="swipe-nav">
+    <button class="btn btn--small swipe-btn" type="button" data-dir="-1" aria-label="Vorherige Mappe">
+      <Icon name="arrow-left" />
+    </button>
+    <button class="btn btn--small swipe-btn" type="button" data-dir="1" aria-label="Nächste Mappe">
+      <Icon name="arrow-right" />
+    </button>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-swipe]')) {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const slides = [...track.children] as HTMLElement[];
+    const current = () => {
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0;
+      slides.forEach((s, i) => {
+        if (Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid) < Math.abs(slides[best]!.offsetLeft + slides[best]!.offsetWidth / 2 - mid)) best = i;
+      });
+      return best;
+    };
+    const go = (i: number) => {
+      const s = slides[Math.max(0, Math.min(slides.length - 1, i))];
+      s?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) =>
+      b.addEventListener('click', () => go(current() + Number(b.dataset.dir))),
+    );
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') (e.preventDefault(), go(current() + 1));
+      if (e.key === 'ArrowLeft') (e.preventDefault(), go(current() - 1));
+    });
+    // Mausrad (senkrecht) schiebt das Band seitlich – eine Mappe pro Raste; am Anfang/Ende scrollt die Seite weiter
+    let lock = false;
+    track.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // Trackpad seitlich: Browser macht das
+        const i = current();
+        const dir = Math.sign(e.deltaY);
+        if ((dir < 0 && i === 0) || (dir > 0 && i === slides.length - 1)) return;
+        e.preventDefault();
+        if (lock) return;
+        lock = true;
+        go(i + dir);
+        setTimeout(() => (lock = false), 650);
+      },
+      { passive: false },
+    );
+    // Sprung von der Startseite (#werk-n): diese Mappe mittig zeigen
+    const m = /^#werk-(\d+)$/.exec(location.hash);
+    if (m) requestAnimationFrame(() => slides[Number(m[1]) - 1]?.scrollIntoView({ inline: 'center', block: 'center', behavior: 'instant' }));
+  }
+</script>
+
+<style>
+  .swipe {
+    position: relative;
+    --slide-h: min(100svh - var(--header-h) - 24rem, 56rem);
+    --slide-w: 62vw;
+  }
+  .swipe-track {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 1rem;
+    display: flex;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Rand, damit das erste und letzte Foto mittig einrasten können */
+    padding-inline: calc(50vw - min(31vw, 34rem));
+    scroll-padding-inline: 0;
+    outline: none;
+  }
+  .swipe-track::-webkit-scrollbar {
+    display: none;
+  }
+  .slide {
+    flex: none;
+    align-self: start;
+    scroll-snap-align: center;
+  }
+  .slide-link {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    justify-items: start;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .slide-frame {
+    display: block;
+    /* nie höher als --slide-h, Querformate nie breiter als --slide-w: Format bleibt immer ganz */
+    height: min(var(--slide-h), var(--slide-w) / var(--r));
+    width: auto;
+    aspect-ratio: var(--r);
+    overflow: hidden;
+    box-shadow: var(--hang-shadow);
+    background: var(--wall-3);
+  }
+  .slide-frame :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+  .slide-label {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .slide-num {
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .slide-title {
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.8rem);
+    line-height: 1.04;
+  }
+  .slide-meta {
+    color: var(--ink-soft);
+  }
+  @media (hover: hover) {
+    .slide-link:hover :global(img) {
+      transform: scale(var(--hover-zoom));
+    }
+    .slide-link:hover .slide-title {
+      text-decoration: underline;
+      text-decoration-color: var(--hover-line);
+      text-decoration-thickness: 0.1em;
+      text-underline-offset: 0.12em;
+    }
+  }
+  /* Nachbarn kleiner und blasser, das mittlere Foto groß – folgt der Wischbewegung (Scroll-Animation) */
+  @supports (animation-timeline: view(inline)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .slide {
+        animation-name: slide-focus;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view(inline);
+      }
+      @keyframes slide-focus {
+        0%,
+        100% {
+          opacity: 0.35;
+          scale: 0.86;
+        }
+        50% {
+          opacity: 1;
+          scale: 1;
+        }
+      }
+    }
+  }
+  .swipe-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .swipe-btn {
+    width: 3rem;
+    padding: 0;
+  }
+  @media (max-width: 699.98px) {
+    .swipe {
+      --slide-h: min(58svh, 120vw);
+      --slide-w: 84vw;
+    }
+    .swipe-track {
+      padding-inline: 7vw;
+    }
+  }
+</style>
