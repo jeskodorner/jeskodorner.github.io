@@ -49,6 +49,11 @@
     "visibility": "public",
     "frueher": []
   },
+  "fussballtikot-yael-und-hilda": {
+    "slug": "fussballtikot-yael-und-hilda",
+    "visibility": "public",
+    "frueher": []
+  },
   "hiddensee-mit-yael": {
     "slug": "hiddensee",
     "visibility": "public",
@@ -173,6 +178,16 @@
     "slug": "spanien-juni-2023",
     "visibility": "public",
     "frueher": []
+  },
+  "umgeschneidertes-shirt": {
+    "slug": "umgeschneidertes-dirndl",
+    "visibility": "public",
+    "frueher": [
+      {
+        "slug": "umgeschneidertes-shirt",
+        "visibility": "public"
+      }
+    ]
   },
   "weye-bags": {
     "slug": "weye-bags",
