@@ -83,6 +83,13 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <!-- Markiert, dass JavaScript läuft (für Elemente, die nur mit JS funktionieren) -->
 <script is:inline>
   document.documentElement.classList.add('js');
+  // Vorschau Hintergrund (src/styles/backdrop.css): ?bg=1|2|3 einschalten (bleibt in diesem Browser), ?bg=0 aus
+  try {
+    var q = new URLSearchParams(location.search).get('bg');
+    if (q !== null) q === '0' ? localStorage.removeItem('jd-bg') : localStorage.setItem('jd-bg', q);
+    var bg = localStorage.getItem('jd-bg');
+    if (bg) document.documentElement.dataset.bg = bg;
+  } catch (e) {}
 </script>
 
 {ld.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
