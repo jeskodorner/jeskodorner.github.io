@@ -76,9 +76,10 @@ const t = useTranslations();
     font-family: var(--font-display);
     font-weight: var(--display-wght);
     font-synthesis-weight: none;
-    /* Die E-Mail-Adresse ist in Migha mit Symbol rund 13 Schrifthöhen breit – so passt sie auch bei 320 px in eine
-       Zeile */
-    font-size: clamp(1.3rem, 0.4rem + 4.3vw, 4.4rem);
+    /* Seit 06.12.2026 kleiner (vorher bis 4,4rem, fast so groß wie die Überschrift – zu viele verschiedene Größen):
+       am Laptop etwa so groß wie die Titel unter den Fotos, eine klare Stufe unter „Kontakt“. Die E-Mail-Adresse ist
+       mit Symbol rund 13 Schrifthöhen breit – so passt sie auch bei 320 px in eine Zeile. */
+    font-size: clamp(1.3rem, 0.6rem + 2.6vw, 2.8rem);
     line-height: 0.95;
     text-decoration: none;
     overflow-wrap: break-word;
