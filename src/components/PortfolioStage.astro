@@ -1,9 +1,12 @@
 ---
 /**
- * Portfolio „Bühne“ (Variante B, 06.12.2026 zur Auswahl): Jede Mappe bekommt einen ganzen Bildschirm. Beim Scrollen
- * rastet jede ein (Scroll-Snap); das Foto öffnet sich dabei von der Mitte her (Bildausschnitt wächst auf) und wird
- * von leicht vergrößert auf normal, der Titel gleitet von der Seite herein. Nur CSS (Scroll-Animationen); ohne
- * Unterstützung oder mit „Bewegung reduzieren“ stehen die Fotos einfach da.
+ * Portfolio „Bühne“ (Variante B, ausgewählt am 06.12.2026, verfeinert): Jede Mappe bekommt genau einen Bildschirm.
+ * Beim Scrollen rastet die Seite immer auf einem Foto ein, nie dazwischen (Scroll-Snap „mandatory“, jedes Foto ist ein
+ * Halt). Die Anordnung wechselt reihum – Foto links, rechts, oben, unten – und das Foto tritt aus genau dieser Richtung
+ * auf: Es öffnet sich wie ein Vorhang von seiner Seite her, das Bild darin setzt sich aus einer Vergrößerung, danach
+ * steigt der Titel aus einer Kante auf, zuletzt Nummer und Monat. Der Auftritt startet, sobald ein Foto eingerastet
+ * ist (nicht am Scrollen „mitgezogen“), und läuft beim Zurückkommen erneut.
+ * Ohne JavaScript oder mit „Bewegung reduzieren“ steht alles ohne Auftritt da.
  */
 import type { WorkItem } from '../lib/showroom';
 import Picture from './Picture.astro';
@@ -15,20 +18,23 @@ export interface Props {
 }
 const { items } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
+// Reihum: Foto links, rechts, oben, unten – und es kommt aus dieser Richtung
+const SIDES = ['left', 'right', 'top', 'bottom'] as const;
 ---
 
-<ol class="stage" role="list">
+<ol class="stage" role="list" data-stage>
   {
     items.map((it, i) => {
       const r = it.image.src.width / it.image.src.height;
+      const side = SIDES[i % SIDES.length];
       return (
-        <li class:list={['scene', { 'scene--alt': i % 2 === 1 }]} id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
+        <li class:list={['scene', `scene--${side}`]} id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
           <a class="scene-link" href={mappeUrl(it.gallery)}>
             <span class="scene-frame">
               <Picture
                 src={it.image.src}
                 alt={it.image.alt}
-                sizes={r < 1 ? '(min-width: 900px) 40vw, 86vw' : '(min-width: 900px) 64vw, 92vw'}
+                sizes={r < 1 ? '(min-width: 900px) 34vw, 80vw' : '(min-width: 900px) 58vw, 92vw'}
                 color={it.image.color}
                 lqip={it.image.lqip}
                 loading={i < 2 ? 'eager' : 'lazy'}
@@ -38,8 +44,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
               />
             </span>
             <span class="scene-label">
-              <span class="label scene-num">{pad(i + 1)} / {pad(items.length)}</span>
-              <span class="display scene-title" set:html={titleHtml(it.name ?? it.album)} />
+              <span class="label scene-num">
+                {pad(i + 1)} / {pad(items.length)}
+              </span>
+              <span class="scene-title-mask">
+                <span class="display scene-title" set:html={titleHtml(it.name ?? it.album)} />
+              </span>
               {it.meta && <span class="label scene-meta">{it.meta}</span>}
             </span>
           </a>
@@ -49,38 +59,138 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
 </ol>
 
+<script>
+  // Auftritt, sobald ein Foto eingerastet ist: die Bühne bekommt is-live (erst dann sind die Ausgangslagen versteckt),
+  // jede Szene beim Einrasten is-on – verlässt sie den Bildschirm, wird sie zurückgesetzt und tritt beim nächsten Mal
+  // wieder auf
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const stage of document.querySelectorAll<HTMLElement>('[data-stage]')) {
+    if (reduce || !('IntersectionObserver' in window)) continue;
+    const scenes = [...stage.children] as HTMLElement[];
+    stage.classList.add('is-live');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const el = e.target as HTMLElement;
+          if (e.intersectionRatio >= 0.6) el.classList.add('is-on');
+          else if (e.intersectionRatio <= 0.05) el.classList.remove('is-on');
+        }
+      },
+      { threshold: [0, 0.05, 0.6, 1] },
+    );
+    scenes.forEach((s) => io.observe(s));
+  }
+
+  // Mausrad und Tasten: jede Bewegung führt genau ein Foto weiter (Wischen am Handy erledigt das Einrasten selbst).
+  // Ein Trackpad schickt nach einer Geste noch lange „Nachlauf“ – gesperrt bleibt, bis 0,8 s um sind und 0,2 s Ruhe.
+  {
+    const stage = document.querySelector<HTMLElement>('[data-stage]');
+    if (stage) {
+      const stops = (): HTMLElement[] =>
+        [document.querySelector<HTMLElement>('main > .head'), ...([...stage.children] as HTMLElement[]), document.querySelector<HTMLElement>('.site-footer')].filter(
+          (e): e is HTMLElement => Boolean(e),
+        );
+      const header = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const nearest = () => {
+        const list = stops();
+        let best = 0;
+        list.forEach((el, i) => {
+          if (Math.abs(el.getBoundingClientRect().top - header()) < Math.abs(list[best]!.getBoundingClientRect().top - header())) best = i;
+        });
+        return best;
+      };
+      const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const go = (dir: number) => {
+        const list = stops();
+        const i = Math.max(0, Math.min(list.length - 1, nearest() + dir));
+        const el = list[i]!;
+        if (el.matches('.site-footer')) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
+        else el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'instant' });
+      };
+      let lockedUntil = 0;
+      let quiet = 0;
+      addEventListener(
+        'wheel',
+        (e) => {
+          if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // Zoomen, seitlich: nicht anfassen
+          e.preventDefault();
+          const now = performance.now();
+          const wasQuiet = now - quiet > 200;
+          quiet = now;
+          if (now < lockedUntil || (!wasQuiet && lockedUntil)) return;
+          if (Math.abs(e.deltaY) < 3) return;
+          lockedUntil = now + 800;
+          go(Math.sign(e.deltaY));
+        },
+        { passive: false },
+      );
+      // Sprung aus der Startseite (#werk-n): genau auf dieses Foto einrasten, auch wenn Bilder davor noch laden
+      const target = /^#werk-\d+$/.test(location.hash) ? document.querySelector<HTMLElement>(location.hash) : null;
+      if (target) {
+        const snap = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        requestAnimationFrame(snap);
+        addEventListener('load', snap, { once: true });
+      }
+      addEventListener('keydown', (e) => {
+        if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
+        const next = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
+        const prev = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+        if (!next && !prev) return;
+        e.preventDefault();
+        go(next ? 1 : -1);
+      });
+    }
+  }
+</script>
+
 <style>
-  /* Einrasten nur an diesen Bildschirmen (html bekommt scroll-snap über :has, nur auf dieser Seite) */
+  /* Immer auf einem Foto anhalten: Einrasten „mandatory“, jedes Foto ein fester Halt (scroll-snap-stop), unter der
+     Kopfleiste (scroll-padding). Gilt nur auf Seiten mit dieser Bühne. */
   :global(html:has(.stage)) {
-    scroll-snap-type: y proximity;
+    scroll-snap-type: y mandatory;
+    scroll-padding-top: var(--header-h);
   }
   .stage {
     list-style: none;
     margin: 0;
     padding: 0;
+    --curtain: cubic-bezier(0.77, 0, 0.175, 1); /* bestimmt: zügig anlaufen, ruhig ankommen */
+    --settle: cubic-bezier(0.16, 1, 0.3, 1); /* weich ausrollen */
   }
   .scene {
-    min-height: calc(100svh - var(--header-h));
-    scroll-snap-align: center;
-    scroll-margin-top: var(--header-h);
+    /* Innenhöhe einer Szene; daraus die größte Fotohöhe (übereinander: abzüglich Schild) */
+    --pad: clamp(1rem, 3vh, 2.5rem);
+    --avail-h: calc(100svh - var(--header-h) - 2 * var(--pad) - 9.5rem);
+    height: calc(100svh - var(--header-h));
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
     display: grid;
-    align-items: center;
-    padding-block: clamp(1.5rem, 4vh, 3rem);
+    padding: var(--pad) var(--gutter);
   }
   .scene-link {
     display: grid;
-    gap: 1.25rem;
-    justify-items: center;
+    gap: clamp(1rem, 2.5vw, 2.5rem);
+    min-height: 0;
     text-decoration: none;
     color: var(--ink);
   }
+  /* Fläche für das Foto: so groß wie möglich, Format bleibt ganz (nie beschnitten) */
   .scene-frame {
+    position: relative;
     display: block;
-    height: min(76svh - var(--header-h), 92vw / var(--r));
+    align-self: center;
+    justify-self: center;
+    width: min(100%, var(--avail-h) * var(--r));
+    height: auto;
     aspect-ratio: var(--r);
     overflow: hidden;
     box-shadow: var(--hang-shadow);
     background: var(--wall-3);
+  }
+  .scene-frame :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   .scene-frame :global(img) {
     display: block;
@@ -90,7 +200,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .scene-label {
     display: grid;
-    gap: 0.3rem;
+    gap: 0.35rem;
+    align-content: center;
     justify-items: center;
     text-align: center;
   }
@@ -99,33 +210,60 @@ const pad = (n: number) => String(n).padStart(2, '0');
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
   }
-  .scene-title {
-    font-size: clamp(1.7rem, 1.2rem + 1.8vw, 3.4rem);
-    line-height: 1.04;
+  /* Titel steigt aus einer unsichtbaren Kante auf */
+  .scene-title-mask {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.08em 0.14em;
   }
-  /* Laptop: Foto und Schild nebeneinander, abwechselnd links und rechts */
+  .scene-title {
+    display: block;
+    font-size: clamp(2rem, 1.2rem + 2.8vw, 5rem);
+    line-height: 1.02;
+  }
+
+  /* ---------- Anordnung reihum ----------
+     Handy: immer übereinander (Schild unter dem Foto, bei „unten“ darüber). Laptop: links/rechts nebeneinander,
+     oben/unten übereinander. */
+  /* Foto und Schild als Paar mittig in der Szene (nicht Foto oben, Schild ganz unten) */
+  .scene-link {
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+  .scene--bottom .scene-label {
+    order: -1;
+  }
   @media (min-width: 900px) {
-    .scene-link {
-      grid-template-columns: auto minmax(14rem, 26rem);
-      align-items: end;
-      justify-content: center;
-      column-gap: clamp(2rem, 4vw, 4.5rem);
+    /* nebeneinander: das Foto hat die ganze Höhe */
+    .scene--left,
+    .scene--right {
+      --avail-h: calc(100svh - var(--header-h) - 2 * var(--pad));
     }
-    .scene--alt .scene-link {
-      grid-template-columns: minmax(14rem, 26rem) auto;
+    .scene--left .scene-link,
+    .scene--right .scene-link {
+      grid-template-rows: minmax(0, 1fr);
+      column-gap: clamp(2rem, 4vw, 5rem);
     }
-    .scene--alt .scene-frame {
+    .scene--left .scene-link {
+      grid-template-columns: minmax(0, 1fr) minmax(16rem, 28vw);
+    }
+    .scene--right .scene-link {
+      grid-template-columns: minmax(16rem, 28vw) minmax(0, 1fr);
+    }
+    .scene--right .scene-frame {
       order: 2;
     }
-    .scene-frame {
-      height: min(80svh - var(--header-h), 64vw / var(--r));
+    .scene--left .scene-frame {
+      justify-self: end;
     }
-    .scene-label {
+    .scene--right .scene-frame {
+      justify-self: start;
+    }
+    .scene--left .scene-label {
       justify-items: start;
       text-align: left;
-      padding-bottom: 0.4rem;
     }
-    .scene--alt .scene-label {
+    .scene--right .scene-label {
       justify-items: end;
       text-align: right;
     }
@@ -134,61 +272,74 @@ const pad = (n: number) => String(n).padStart(2, '0');
     .scene-link:hover .scene-title {
       text-decoration: underline;
       text-decoration-color: var(--hover-line);
-      text-decoration-thickness: 0.1em;
+      text-decoration-thickness: 0.08em;
       text-underline-offset: 0.12em;
     }
   }
-  /* Auftritt beim Hereinscrollen: Foto öffnet sich von der Mitte (clip-path) und setzt sich aus 8 % Vergrößerung,
-     das Schild gleitet nach */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .scene-frame {
-        animation-name: scene-open;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 10% cover 45%;
-      }
-      .scene-frame :global(img) {
-        animation-name: scene-settle;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 50%;
-      }
-      .scene-label {
-        animation-name: scene-label;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 30% cover 50%;
-      }
-      @keyframes scene-open {
-        from {
-          clip-path: inset(14% 18% 14% 18%);
-        }
-        to {
-          clip-path: inset(-5rem); /* größer als das Foto: der Schatten bleibt sichtbar */
-        }
-      }
-      @keyframes scene-settle {
-        from {
-          scale: 1.08;
-        }
-        to {
-          scale: 1;
-        }
-      }
-      @keyframes scene-label {
-        from {
-          opacity: 0;
-          translate: 0 1.5rem;
-        }
-        to {
-          opacity: 1;
-          translate: 0 0;
-        }
-      }
-    }
+
+  /* ---------- Auftritt (nur mit JavaScript, ohne „Bewegung reduzieren“) ----------
+     Ausgangslage: Foto als Streifen an seiner Seite zusammengezogen (Vorhang), Bild darin vergrößert und etwas aus der
+     Richtung verschoben, Titel unter seiner Kante, Nummer und Monat unsichtbar. is-on: alles fährt an seinen Platz. */
+  .is-live .scene-frame {
+    transition:
+      clip-path 1.15s var(--curtain),
+      translate 1.15s var(--curtain);
+  }
+  .is-live .scene-frame :global(img) {
+    transition:
+      scale 1.8s var(--settle),
+      translate 1.8s var(--settle);
+  }
+  .is-live .scene-title {
+    transition: translate 1s var(--settle) 0.45s;
+  }
+  .is-live .scene-num,
+  .is-live .scene-meta {
+    transition:
+      opacity 0.8s var(--settle) 0.7s,
+      translate 0.8s var(--settle) 0.7s;
+  }
+  .is-live .scene:not(.is-on) .scene-title {
+    translate: 0 110%;
+  }
+  .is-live .scene:not(.is-on) .scene-num,
+  .is-live .scene:not(.is-on) .scene-meta {
+    opacity: 0;
+    translate: 0 0.6rem;
+  }
+  .is-live .scene:not(.is-on) .scene-frame :global(img) {
+    scale: 1.18;
+  }
+  .is-live .scene--left:not(.is-on) .scene-frame {
+    clip-path: inset(0 100% 0 0);
+    translate: -3rem 0;
+  }
+  .is-live .scene--left:not(.is-on) .scene-frame :global(img) {
+    translate: -6% 0;
+  }
+  .is-live .scene--right:not(.is-on) .scene-frame {
+    clip-path: inset(0 0 0 100%);
+    translate: 3rem 0;
+  }
+  .is-live .scene--right:not(.is-on) .scene-frame :global(img) {
+    translate: 6% 0;
+  }
+  .is-live .scene--top:not(.is-on) .scene-frame {
+    clip-path: inset(0 0 100% 0);
+    translate: 0 -2.5rem;
+  }
+  .is-live .scene--top:not(.is-on) .scene-frame :global(img) {
+    translate: 0 -6%;
+  }
+  .is-live .scene--bottom:not(.is-on) .scene-frame {
+    clip-path: inset(100% 0 0 0);
+    translate: 0 2.5rem;
+  }
+  .is-live .scene--bottom:not(.is-on) .scene-frame :global(img) {
+    translate: 0 6%;
+  }
+  /* angekommen: Vorhang ganz offen (etwas größer als das Foto, damit der Schatten sichtbar bleibt) */
+  .is-live .scene.is-on .scene-frame {
+    clip-path: inset(-4rem);
   }
 </style>

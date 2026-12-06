@@ -22,5 +22,10 @@ const works = await getSelectedWorks();
   .head {
     padding-top: clamp(1rem, 2.5vw, 2rem);
     padding-bottom: clamp(1rem, 2.5vw, 2rem);
+    /* auch Überschrift und Fußzeile sind Halte beim Einrasten – sonst käme man nicht mehr hin */
+    scroll-snap-align: start;
+  }
+  :global(.site-footer) {
+    scroll-snap-align: end;
   }
 </style>
