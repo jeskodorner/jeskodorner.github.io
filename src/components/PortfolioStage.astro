@@ -2,9 +2,11 @@
 /**
  * Portfolio „Bühne“ (seit 06.12.2026): Jede Mappe bekommt genau einen Bildschirm. Beim Scrollen rastet die Seite immer
  * auf einem Foto ein, nie dazwischen (Scroll-Snap „mandatory“, jedes Foto ein Halt); Mausrad, Trackpad und Pfeiltasten
- * gehen genau ein Foto weiter. Die Anordnung wechselt reihum – Foto links, rechts, oben, unten.
- * Ohne Einblend-Animationen: Vorhang, aufsteigender Titel usw. waren kurz drin, wirkten aber wie Präsentations-Effekte
- * (Jesko, 06.12.2026) – die Fotos stehen einfach da.
+ * gehen genau ein Foto weiter.
+ * Das Foto steht reihum links, rechts und mittig; das Schild (Titel, Monat) steht immer gleich: direkt unter dem Foto,
+ * an dessen linker Kante. Bis 06.12.2026 wechselte auch das Schild (mal neben, mal über, mal unter dem Foto) – der
+ * Blick musste es jedes Mal neu suchen.
+ * Ohne Einblend-Animationen (kurz ausprobiert, wirkten wie Präsentations-Effekte) – die Fotos stehen einfach da.
  */
 import type { WorkItem } from '../lib/showroom';
 import Picture from './Picture.astro';
@@ -15,8 +17,8 @@ export interface Props {
   items: WorkItem[];
 }
 const { items } = Astro.props;
-// Reihum: Foto links, rechts, oben, unten – und es kommt aus dieser Richtung
-const SIDES = ['left', 'right', 'top', 'bottom'] as const;
+// Reihum: Foto links, rechts, mittig
+const SIDES = ['left', 'right', 'center'] as const;
 ---
 
 <ol class="stage" role="list" data-stage>
@@ -31,7 +33,7 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
               <Picture
                 src={it.image.src}
                 alt={it.image.alt}
-                sizes={r < 1 ? '(min-width: 900px) 34vw, 80vw' : '(min-width: 900px) 58vw, 92vw'}
+                sizes={r < 1 ? '(min-width: 900px) 34vw, 80vw' : '(min-width: 900px) 64vw, 92vw'}
                 color={it.image.color}
                 lqip={it.image.lqip}
                 loading={i < 2 ? 'eager' : 'lazy'}
@@ -41,9 +43,7 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
               />
             </span>
             <span class="scene-label">
-              <span class="scene-title-mask">
-                <span class="display scene-title" set:html={titleHtml(it.name ?? it.album)} />
-              </span>
+              <span class="display scene-title" set:html={titleHtml(it.name ?? it.album)} />
               {it.meta && <span class="label scene-meta">{it.meta}</span>}
             </span>
           </a>
@@ -136,30 +136,54 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
     padding: 0;
   }
   .scene {
-    /* Innenhöhe einer Szene; daraus die größte Fotohöhe (übereinander: abzüglich Schild) */
     --pad: clamp(1rem, 3vh, 2.5rem);
-    --avail-h: calc(100svh - var(--header-h) - 2 * var(--pad) - 9.5rem);
+    /* größte Fotohöhe: Szene minus Ränder minus Schild darunter */
+    --avail-h: calc(100svh - var(--header-h) - 2 * var(--pad) - 8rem);
     height: calc(100svh - var(--header-h));
     scroll-snap-align: start;
     scroll-snap-stop: always;
     display: grid;
+    align-items: center;
     padding: var(--pad) var(--gutter);
   }
+  /* Foto und Schild als Block; der Block steht links, rechts oder mittig, das Schild darin immer links unter dem Foto */
   .scene-link {
     display: grid;
-    gap: clamp(1rem, 2.5vw, 2.5rem);
-    min-height: 0;
+    gap: clamp(0.75rem, 1.6vh, 1.25rem);
+    width: min(100%, var(--avail-h) * var(--r));
     text-decoration: none;
     color: var(--ink);
   }
-  /* Fläche für das Foto: so groß wie möglich, Format bleibt ganz (nie beschnitten) */
-  .scene-frame {
-    position: relative;
-    display: block;
-    align-self: center;
+  .scene--left .scene-link {
+    justify-self: start;
+  }
+  .scene--right .scene-link {
+    justify-self: end;
+  }
+  .scene--center .scene-link {
     justify-self: center;
-    width: min(100%, var(--avail-h) * var(--r));
-    height: auto;
+  }
+  /* am Laptop rücken links/rechts etwas von der Kante ab, damit es nicht wie zufällig angeschlagen wirkt */
+  @media (min-width: 900px) {
+    .scene--left .scene-link {
+      margin-left: 4vw;
+    }
+    .scene--right .scene-link {
+      margin-right: 4vw;
+    }
+    .scene-link {
+      width: min(100% - 4vw, var(--avail-h) * var(--r));
+    }
+  }
+  /* Handy: immer mittig (links/rechts lohnt bei voller Breite nicht) */
+  @media (max-width: 699.98px) {
+    .scene .scene-link {
+      justify-self: center;
+    }
+  }
+  .scene-frame {
+    display: block;
+    width: 100%;
     aspect-ratio: var(--r);
     overflow: hidden;
     box-shadow: var(--hang-shadow);
@@ -178,71 +202,16 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
   }
   .scene-label {
     display: grid;
-    gap: 0.35rem;
-    align-content: center;
-    justify-items: center;
-    text-align: center;
+    gap: 0.3rem;
+    justify-items: start;
+    text-align: left;
+  }
+  .scene-title {
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 3rem);
+    line-height: 1.04;
   }
   .scene-meta {
     color: var(--ink-soft);
-    font-variant-numeric: tabular-nums;
-  }
-  .scene-title-mask {
-    display: block;
-    overflow: hidden;
-    padding-block: 0.08em 0.14em;
-  }
-  .scene-title {
-    display: block;
-    font-size: clamp(2rem, 1.2rem + 2.8vw, 5rem);
-    line-height: 1.02;
-  }
-
-  /* ---------- Anordnung reihum ----------
-     Handy: immer übereinander (Schild unter dem Foto, bei „unten“ darüber). Laptop: links/rechts nebeneinander,
-     oben/unten übereinander. */
-  /* Foto und Schild als Paar mittig in der Szene (nicht Foto oben, Schild ganz unten) */
-  .scene-link {
-    grid-template-rows: auto auto;
-    align-content: center;
-  }
-  .scene--bottom .scene-label {
-    order: -1;
-  }
-  @media (min-width: 900px) {
-    /* nebeneinander: das Foto hat die ganze Höhe */
-    .scene--left,
-    .scene--right {
-      --avail-h: calc(100svh - var(--header-h) - 2 * var(--pad));
-    }
-    .scene--left .scene-link,
-    .scene--right .scene-link {
-      grid-template-rows: minmax(0, 1fr);
-      column-gap: clamp(2rem, 4vw, 5rem);
-    }
-    .scene--left .scene-link {
-      grid-template-columns: minmax(0, 1fr) minmax(16rem, 28vw);
-    }
-    .scene--right .scene-link {
-      grid-template-columns: minmax(16rem, 28vw) minmax(0, 1fr);
-    }
-    .scene--right .scene-frame {
-      order: 2;
-    }
-    .scene--left .scene-frame {
-      justify-self: end;
-    }
-    .scene--right .scene-frame {
-      justify-self: start;
-    }
-    .scene--left .scene-label {
-      justify-items: start;
-      text-align: left;
-    }
-    .scene--right .scene-label {
-      justify-items: end;
-      text-align: right;
-    }
   }
   @media (hover: hover) {
     .scene-link:hover .scene-title {
@@ -252,5 +221,4 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
       text-underline-offset: 0.12em;
     }
   }
-
 </style>
