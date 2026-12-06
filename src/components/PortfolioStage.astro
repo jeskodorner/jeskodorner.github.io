@@ -60,7 +60,10 @@ const { items } = Astro.props;
         [document.querySelector<HTMLElement>('main > .head'), ...([...stage.children] as HTMLElement[]), document.querySelector<HTMLElement>('.site-footer')].filter(
           (e): e is HTMLElement => Boolean(e),
         );
-      const header = () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      // Wer scrollt? Am Handy die Seite selbst (body, siehe CSS), sonst das Dokument
+      const scroller = () =>
+        getComputedStyle(document.body).overflowY === 'auto' ? document.body : (document.scrollingElement as HTMLElement);
+      const header = () => parseFloat(getComputedStyle(scroller()).scrollPaddingTop) || 0;
       const nearest = () => {
         const list = stops();
         let best = 0;
@@ -74,7 +77,7 @@ const { items } = Astro.props;
         const list = stops();
         const i = Math.max(0, Math.min(list.length - 1, nearest() + dir));
         const el = list[i]!;
-        if (el.matches('.site-footer')) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
+        if (el.matches('.site-footer')) scroller().scrollTo({ top: scroller().scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
         else el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'instant' });
       };
       // Neue Wischbewegung erkennen: nach einer kurzen Pause (> 180 ms) oder wenn die Bewegung wieder stärker wird –
@@ -101,8 +104,34 @@ const { items } = Astro.props;
         },
         { passive: false },
       );
+      // Zuletzt angesehenes Foto merken – kommt man mit „Zurück“ aus einer Mappe, steht man wieder davor (am Handy
+      // scrollt die Seite in sich, das merkt sich der Browser nicht von selbst)
+      const KEY = 'jd-portfolio-stop';
+      let saveTimer = 0;
+      const save = () => {
+        clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(() => {
+          try {
+            sessionStorage.setItem(KEY, String(nearest()));
+          } catch {
+            /* ohne Speicher: dann eben nicht */
+          }
+        }, 200);
+      };
+      scroller().addEventListener('scroll', save, { passive: true });
+      if (scroller() !== document.scrollingElement) addEventListener('scroll', save, { passive: true });
+      const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      let remembered: HTMLElement | null = null;
+      if (nav?.type === 'back_forward') {
+        try {
+          const i = Number(sessionStorage.getItem(KEY));
+          if (i > 0) remembered = stops()[i] ?? null;
+        } catch {
+          /* s. o. */
+        }
+      }
       // Sprung aus der Startseite (#werk-n): genau auf dieses Foto einrasten, auch wenn Bilder davor noch laden
-      const target = /^#werk-\d+$/.test(location.hash) ? document.querySelector<HTMLElement>(location.hash) : null;
+      const target = /^#werk-\d+$/.test(location.hash) ? document.querySelector<HTMLElement>(location.hash) : remembered;
       if (target) {
         const snap = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
         requestAnimationFrame(snap);
@@ -131,6 +160,7 @@ const { items } = Astro.props;
 </script>
 
 <style>
+
   /* Immer auf einem Foto anhalten: Einrasten „mandatory“, jedes Foto ein fester Halt (scroll-snap-stop), unter der
      Kopfleiste (scroll-padding). Gilt nur auf Seiten mit dieser Bühne. */
   :global(html:has(.stage)) {
@@ -202,6 +232,24 @@ const { items } = Astro.props;
       text-decoration-color: var(--hover-line);
       text-decoration-thickness: 0.08em;
       text-underline-offset: 0.12em;
+    }
+  }
+  /* Handy und Tablet (Finger): Nicht das Dokument scrollt, sondern die Seite in sich (body). So bleibt die Leiste des
+     Browsers unten stehen – blendet sie sich beim Scrollen ein und aus, ändert sich die Bildschirmhöhe, das Einrasten
+     rechnet neu, es ruckelt und springt manchmal bis zum letzten Foto (gemeldet 06.12.2026). */
+  @media (pointer: coarse) {
+    :global(html:has(.stage)) {
+      height: 100%;
+      overflow: hidden;
+      scroll-snap-type: none;
+    }
+    :global(html:has(.stage) body) {
+      height: 100dvh;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: none;
+      scroll-snap-type: y mandatory;
+      scroll-padding-top: var(--header-h);
     }
   }
 </style>
