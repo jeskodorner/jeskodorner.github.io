@@ -971,6 +971,15 @@ Mit Lizenz:
 
 ---
 
+### Portfolio „Bühne“ (seit 06.12.2026)
+
+Das Portfolio zeigt jede Mappe auf einem eigenen Bildschirm (`src/components/PortfolioStage.astro`). Die Seite rastet
+immer auf einem Foto ein (Scroll-Snap „mandatory“); Mausrad, Trackpad und Pfeiltasten gehen genau ein Foto weiter,
+am Handy wischt man. Die Anordnung wechselt reihum: Foto links, rechts, oben, unten. Keine Einblend-Animationen (kurz
+ausprobiert, wirkten wie Präsentations-Effekte). Vorher die Hängung (`Hanging.astro`, Tag
+`alte-version-portfolio-haengung`). Weitere ausprobierte Varianten liegen unter `/vorschau-portfolio/` (wischen,
+stapel, projektion; nicht verlinkt, nicht in Suchmaschinen).
+
 ### Design-Durchgang vom 23.11.2026
 
 Ganze Seite geprüft (Laptop, Tablet, Handy; Prüfregeln der Skills „impeccable“ und „emil-design-eng“, Stand davor im

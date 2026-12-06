@@ -1,12 +1,10 @@
 ---
 /**
- * Portfolio „Bühne“ (Variante B, ausgewählt am 06.12.2026, verfeinert): Jede Mappe bekommt genau einen Bildschirm.
- * Beim Scrollen rastet die Seite immer auf einem Foto ein, nie dazwischen (Scroll-Snap „mandatory“, jedes Foto ist ein
- * Halt). Die Anordnung wechselt reihum – Foto links, rechts, oben, unten – und das Foto tritt aus genau dieser Richtung
- * auf: Es öffnet sich wie ein Vorhang von seiner Seite her, das Bild darin setzt sich aus einer Vergrößerung, danach
- * steigt der Titel aus einer Kante auf, zuletzt der Monat (ohne Nummerierung „05 / 13“, Jeskos Wunsch). Der Auftritt startet, sobald ein Foto eingerastet
- * ist (nicht am Scrollen „mitgezogen“), und läuft beim Zurückkommen erneut.
- * Ohne JavaScript oder mit „Bewegung reduzieren“ steht alles ohne Auftritt da.
+ * Portfolio „Bühne“ (seit 06.12.2026): Jede Mappe bekommt genau einen Bildschirm. Beim Scrollen rastet die Seite immer
+ * auf einem Foto ein, nie dazwischen (Scroll-Snap „mandatory“, jedes Foto ein Halt); Mausrad, Trackpad und Pfeiltasten
+ * gehen genau ein Foto weiter. Die Anordnung wechselt reihum – Foto links, rechts, oben, unten.
+ * Ohne Einblend-Animationen: Vorhang, aufsteigender Titel usw. waren kurz drin, wirkten aber wie Präsentations-Effekte
+ * (Jesko, 06.12.2026) – die Fotos stehen einfach da.
  */
 import type { WorkItem } from '../lib/showroom';
 import Picture from './Picture.astro';
@@ -56,29 +54,8 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
 </ol>
 
 <script>
-  // Auftritt, sobald ein Foto eingerastet ist: die Bühne bekommt is-live (erst dann sind die Ausgangslagen versteckt),
-  // jede Szene beim Einrasten is-on – verlässt sie den Bildschirm, wird sie zurückgesetzt und tritt beim nächsten Mal
-  // wieder auf
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  for (const stage of document.querySelectorAll<HTMLElement>('[data-stage]')) {
-    if (reduce || !('IntersectionObserver' in window)) continue;
-    const scenes = [...stage.children] as HTMLElement[];
-    stage.classList.add('is-live');
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const el = e.target as HTMLElement;
-          if (e.intersectionRatio >= 0.6) el.classList.add('is-on');
-          else if (e.intersectionRatio <= 0.05) el.classList.remove('is-on');
-        }
-      },
-      { threshold: [0, 0.05, 0.6, 1] },
-    );
-    scenes.forEach((s) => io.observe(s));
-  }
-
-  // Mausrad und Tasten: jede Bewegung führt genau ein Foto weiter (Wischen am Handy erledigt das Einrasten selbst).
-  // Ein Trackpad schickt nach einer Geste noch lange „Nachlauf“ – gesperrt bleibt, bis 0,8 s um sind und 0,2 s Ruhe.
+  // Mausrad, Trackpad und Tasten: jede Bewegung führt genau ein Foto weiter (Wischen am Handy erledigt das Einrasten
+  // selbst).
   {
     const stage = document.querySelector<HTMLElement>('[data-stage]');
     if (stage) {
@@ -103,20 +80,27 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
         if (el.matches('.site-footer')) window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'instant' });
         else el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'instant' });
       };
-      let lockedUntil = 0;
-      let quiet = 0;
+      // Neue Wischbewegung erkennen: nach einer kurzen Pause (> 180 ms) oder wenn die Bewegung wieder stärker wird –
+      // der Nachlauf eines Trackpads wird nur schwächer. Nach einem Schritt mindestens 0,65 s Ruhe; wer ununterbrochen
+      // kräftig weiterwischt, kommt spätestens alle 1,2 s ein Foto weiter (vorher blieb es dann ganz stehen, 06.12.2026).
+      let lastStep = 0;
+      let lastEvt = 0;
+      let lastAbs = 0;
       addEventListener(
         'wheel',
         (e) => {
           if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // Zoomen, seitlich: nicht anfassen
           e.preventDefault();
           const now = performance.now();
-          const wasQuiet = now - quiet > 200;
-          quiet = now;
-          if (now < lockedUntil || (!wasQuiet && lockedUntil)) return;
-          if (Math.abs(e.deltaY) < 3) return;
-          lockedUntil = now + 800;
-          go(Math.sign(e.deltaY));
+          const abs = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 40 : 1);
+          const fresh = now - lastEvt > 180 || abs > lastAbs * 1.6 + 6;
+          lastEvt = now;
+          lastAbs = abs;
+          if (abs < 2 || now - lastStep < 650) return;
+          if (fresh || (now - lastStep > 1200 && abs >= 25)) {
+            lastStep = now;
+            go(Math.sign(e.deltaY));
+          }
         },
         { passive: false },
       );
@@ -150,8 +134,6 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
     list-style: none;
     margin: 0;
     padding: 0;
-    --curtain: cubic-bezier(0.77, 0, 0.175, 1); /* bestimmt: zügig anlaufen, ruhig ankommen */
-    --settle: cubic-bezier(0.16, 1, 0.3, 1); /* weich ausrollen */
   }
   .scene {
     /* Innenhöhe einer Szene; daraus die größte Fotohöhe (übereinander: abzüglich Schild) */
@@ -205,7 +187,6 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
   }
-  /* Titel steigt aus einer unsichtbaren Kante auf */
   .scene-title-mask {
     display: block;
     overflow: hidden;
@@ -272,67 +253,4 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
     }
   }
 
-  /* ---------- Auftritt (nur mit JavaScript, ohne „Bewegung reduzieren“) ----------
-     Ausgangslage: Foto als Streifen an seiner Seite zusammengezogen (Vorhang), Bild darin vergrößert und etwas aus der
-     Richtung verschoben, Titel unter seiner Kante, Nummer und Monat unsichtbar. is-on: alles fährt an seinen Platz. */
-  .is-live .scene-frame {
-    transition:
-      clip-path 1.15s var(--curtain),
-      translate 1.15s var(--curtain);
-  }
-  .is-live .scene-frame :global(img) {
-    transition:
-      scale 1.8s var(--settle),
-      translate 1.8s var(--settle);
-  }
-  .is-live .scene-title {
-    transition: translate 1s var(--settle) 0.45s;
-  }
-  .is-live .scene-meta {
-    transition:
-      opacity 0.8s var(--settle) 0.7s,
-      translate 0.8s var(--settle) 0.7s;
-  }
-  .is-live .scene:not(.is-on) .scene-title {
-    translate: 0 110%;
-  }
-  .is-live .scene:not(.is-on) .scene-meta {
-    opacity: 0;
-    translate: 0 0.6rem;
-  }
-  .is-live .scene:not(.is-on) .scene-frame :global(img) {
-    scale: 1.18;
-  }
-  .is-live .scene--left:not(.is-on) .scene-frame {
-    clip-path: inset(0 100% 0 0);
-    translate: -3rem 0;
-  }
-  .is-live .scene--left:not(.is-on) .scene-frame :global(img) {
-    translate: -6% 0;
-  }
-  .is-live .scene--right:not(.is-on) .scene-frame {
-    clip-path: inset(0 0 0 100%);
-    translate: 3rem 0;
-  }
-  .is-live .scene--right:not(.is-on) .scene-frame :global(img) {
-    translate: 6% 0;
-  }
-  .is-live .scene--top:not(.is-on) .scene-frame {
-    clip-path: inset(0 0 100% 0);
-    translate: 0 -2.5rem;
-  }
-  .is-live .scene--top:not(.is-on) .scene-frame :global(img) {
-    translate: 0 -6%;
-  }
-  .is-live .scene--bottom:not(.is-on) .scene-frame {
-    clip-path: inset(100% 0 0 0);
-    translate: 0 2.5rem;
-  }
-  .is-live .scene--bottom:not(.is-on) .scene-frame :global(img) {
-    translate: 0 6%;
-  }
-  /* angekommen: Vorhang ganz offen (etwas größer als das Foto, damit der Schatten sichtbar bleibt) */
-  .is-live .scene.is-on .scene-frame {
-    clip-path: inset(-4rem);
-  }
 </style>

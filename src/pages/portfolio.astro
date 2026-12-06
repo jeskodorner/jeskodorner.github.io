@@ -4,7 +4,7 @@
  * Gegenpol zur Galerie (offenes Archiv). Jedes Foto hängt einzeln an der Wand; ein Klick öffnet die Mappe seines Albums.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hanging from '../components/Hanging.astro';
+import PortfolioStage from '../components/PortfolioStage.astro';
 import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { getSelectedWorks } from '../lib/showroom';
@@ -24,15 +24,15 @@ const hero = first ? await preloadImage(first, workSizes(first.width / first.hei
 
 <BaseLayout title={t.selected.title} description={t.selected.intro} image={og} preload={hero}>
   <section class="container container--wide head">
-    <h1 class="display display-1">{t.selected.title}</h1>
+    <h1 class="display display-1 display-compact">{t.selected.title}</h1>
     <p class="lead muted rise">
       {t.selected.intro}
     </p>
   </section>
 
-  <div class="container container--wide">
-    <Hanging items={works} />
-  </div>
+  {/* Seit 06.12.2026 die „Bühne“: ein Foto pro Bildschirm, rastet immer ein (PortfolioStage.astro). Vorher die
+      Hängung (Hanging.astro, Tag alte-version-portfolio-haengung). */}
+  <PortfolioStage items={works} />
 
   {/* Abschluss: erst die wichtigste Handlung (schreiben), daneben der Weg zu allen Fotos */}
   <p class="container container--wide more btn-row">
@@ -44,14 +44,24 @@ const hero = first ? await preloadImage(first, workSizes(first.width / first.hei
 </BaseLayout>
 
 <style>
+  /* Überschrift kompakt, damit das erste Foto gleich folgt; Überschrift, Abschluss und Fußzeile sind – wie jedes
+     Foto – Halte beim Einrasten, sonst käme man dort nicht hin */
   .head {
-    padding-bottom: clamp(2.5rem, 6vw, 5.5rem);
+    padding-top: clamp(1rem, 2.5vw, 2rem);
+    padding-bottom: clamp(1rem, 2.5vw, 2rem);
+    scroll-snap-align: start;
+  }
+  .more {
+    scroll-snap-align: end;
+  }
+  :global(.site-footer) {
+    scroll-snap-align: end;
   }
   .lead {
     max-width: 52ch;
   }
   .more {
-    padding-top: var(--section);
+    padding-top: clamp(2rem, 5vh, 4rem);
   }
   /* Handy: Überschrift und Einleitung linksbündig wie auf allen Seiten, nur der Inhalt mittig – Fotos mit Schildern
      (Hanging.astro) und die Knöpfe am Ende */
