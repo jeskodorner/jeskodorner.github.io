@@ -1,5 +1,5 @@
 ---
-lead: Fotografie mit bewegender Perspektive.
+lead: Fotografie mit bewegter Perspektive.
 portraitAlt: >-
   Porträt von Jesko Dorner in orangefarbener Fleecejacke vor dichtem Grün, Blick
   zur Seite
