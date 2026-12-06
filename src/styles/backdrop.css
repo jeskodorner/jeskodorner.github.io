@@ -1,9 +1,11 @@
-/* Hintergrund „Acid Blur“ in Erdtönen (VORSCHAU seit 06.12.2026, noch nicht ausgewählt).
+/* Hintergrund „Acid Blur“ in Erdtönen (seit 06.12.2026).
    Grundfarbe bleibt White Chocolate (--wall); darüber weich verlaufende Flecken in gedeckten Erdtönen und ein feines
    Korn, damit es nicht nach glattem Computer-Verlauf aussieht. Liegt als feste Ebene hinter allem (body::before), die
    Fotos und Texte darüber bleiben unverändert.
-   Ausprobieren: an eine Adresse ?bg=1, ?bg=2 oder ?bg=3 hängen (bleibt in diesem Browser gespeichert), ?bg=0 schaltet
-   wieder aus. Ohne Angabe: kein Muster (die Website sieht aus wie bisher). */
+   Welche Seite welchen bekommt, legt BaseLayout.astro fest (data-bg an <html>); die Startseite (blau) hat keinen.
+   Ausprobieren: ?bg=1, ?bg=2 oder ?bg=3 an eine Adresse hängen, ?bg=0 zeigt keinen.
+   Parallax: Die Flecken wandern beim Scrollen langsamer mit als die Seite (Scroll-Animation, nur ohne „Bewegung
+   reduzieren“). */
 
 :root {
   /* Erdtöne, alle gedeckt – keine kräftigen Farben */
@@ -28,9 +30,28 @@ html[data-bg] body::before,
 html[data-bg] body::after {
   content: '';
   position: fixed;
-  inset: -10vmax;
+  /* unten länger, damit beim Mitwandern (Parallax) nie die Kante zu sehen ist */
+  inset: -10vmax -10vmax calc(-10vmax - 35vh);
   z-index: -1;
   pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-bg] body::before {
+      animation-name: backdrop-parallax;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes backdrop-parallax {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -35vh;
+  }
 }
 /* Korn über den Flecken */
 html[data-bg] body::after {
@@ -40,9 +61,12 @@ html[data-bg] body::after {
   mix-blend-mode: multiply;
   opacity: 0.14;
 }
-/* Kopfleiste: halb durchscheinend wie bisher, aber im Ton des Musters */
+/* Kopfleiste: ohne eigene Fläche, nur unscharf – das Muster läuft ohne Kante bis an den oberen Rand (vorher war die
+   Leiste heller und kräftiger gesättigt, darunter sah man einen harten Übergang) */
 html[data-bg] .site-header {
-  background: color-mix(in srgb, var(--wall) 78%, transparent);
+  background: transparent;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 /* ---------- 1 „Dunst“: sehr weich, wie Licht durch Nebel ---------- */
@@ -76,9 +100,25 @@ html[data-bg='3'] body::before {
     radial-gradient(40vmax 32vmax at 14% 16%, color-mix(in srgb, var(--earth-moss) 63%, transparent), transparent 70%);
   filter: blur(48px);
 }
+/* langsames Wandern (Zeit) und Parallax (Scrollen) zusammen – zwei Animationen auf verschiedenen Eigenschaften */
 @media (prefers-reduced-motion: no-preference) {
   html[data-bg='3'] body::before {
-    animation: glut-drift 48s ease-in-out infinite alternate;
+    animation-name: glut-drift;
+    animation-duration: 48s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+  }
+  @supports (animation-timeline: scroll()) {
+    html[data-bg='3'] body::before {
+      animation-name: backdrop-parallax, glut-drift;
+      animation-duration: auto, 48s;
+      animation-timing-function: linear, ease-in-out;
+      animation-iteration-count: 1, infinite;
+      animation-direction: normal, alternate;
+      animation-fill-mode: both, none;
+      animation-timeline: scroll(root), auto;
+    }
   }
 }
 @keyframes glut-drift {

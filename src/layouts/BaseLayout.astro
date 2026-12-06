@@ -17,10 +17,20 @@ export interface Props extends HeadProps {
 
 const { mainClass, bare = false, ...head } = Astro.props;
 const t = useTranslations();
+// Hintergrund je Seite (src/styles/backdrop.css, seit 06.12.2026): 1 „Dunst“ ruhig hinter vielen Fotos, 2 „Acid“ wo
+// wenig Fotos stehen, 3 „Glut“ für Portfolio, Mappen und Über mich. Startseite (blau) ohne.
+const path = Astro.url.pathname;
+const backdrop = bare
+  ? undefined
+  : /^\/(portfolio|mappe|ueber-mich)\//.test(path)
+    ? '3'
+    : /^\/(film|kontakt)\//.test(path)
+      ? '2'
+      : '1';
 ---
 
 <!doctype html>
-<html lang={site.lang} id="top">
+<html lang={site.lang} id="top" data-bg={backdrop}>
   <head>
     <BaseHead {...head} />
     <slot name="head" />
