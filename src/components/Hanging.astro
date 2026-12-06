@@ -15,7 +15,7 @@
  */
 import type { WorkItem } from '../lib/showroom';
 import Picture from './Picture.astro';
-import { tidyTitle } from '../lib/text';
+import { tidyTitle, titleHtml } from '../lib/text';
 import { mappeUrl } from '../lib/mappe';
 import { workSizes } from '../lib/sizes';
 
@@ -46,7 +46,7 @@ const { items } = Astro.props;
           </a>
           {/* Das Schild führt ebenfalls zur Mappe */}
           <a class="work-label" href={mappeUrl(it.gallery)}>
-            <span class="work-title">{tidyTitle(it.name ?? it.album)}</span>
+            <span class="work-title" set:html={titleHtml(it.name ?? it.album)} />
             {(it.name || it.meta) && <span class="label work-meta">{[it.name && it.album, it.meta].filter(Boolean).join(' · ')}</span>}
           </a>
         </li>
@@ -121,7 +121,7 @@ const { items } = Astro.props;
     font-size: clamp(1.4rem, 1.15rem + 0.8vw, 2rem);
     line-height: 1.05;
     letter-spacing: -0.01em;
-    text-wrap: balance;
+    text-wrap: pretty;
   }
   /* Datum als kleines Etikett wie in der Galerie-Übersicht (vorher normale Schrift mit Bildanzahl) */
   .work-meta {
@@ -148,7 +148,7 @@ const { items } = Astro.props;
     }
     .work-label {
       width: auto;
-      max-width: 26ch;
+      /* den Platz rechts nutzen (seit 06.12.2026; vorher höchstens 26 Zeichen breit – Titel brachen unnötig um) */
       justify-items: start;
       text-align: left;
     }

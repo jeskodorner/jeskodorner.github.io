@@ -65,7 +65,7 @@ h1,
 h2,
 h3,
 h4 {
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 p {
   text-wrap: pretty;
@@ -184,7 +184,9 @@ html:not(.js) .js-only {
   font-variant-numeric: oldstyle-nums;
   line-height: 0.95;
   letter-spacing: -0.01em;
-  text-wrap: balance;
+  /* Zeilen füllen, nur am Ende kein einzelnes Wort allein (seit 06.12.2026; vorher „balance“ – das brach Titel auch
+     dort in zwei gleich lange Zeilen, wo eine gepasst hätte). Gewollte Umbrüche: Enter im Titel im CMS (titleHtml). */
+  text-wrap: pretty;
 }
 /* Optisch bündig statt rechnerisch: Große Serifenbuchstaben haben links etwas Luft im Buchstabenfeld (gemessen
    0,018 Schrifthöhen, bei 192 px also 3,5 px). Ohne Ausgleich wirkt die Überschrift gegenüber dem Text darunter

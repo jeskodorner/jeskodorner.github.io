@@ -30,7 +30,7 @@ export const getStaticPaths = (async () => {
     { key: 'impressum', title: 'Impressum' },
     { key: 'datenschutz', title: 'Datenschutz' },
     { key: 'album-code', title: t.hqAlbum.title },
-    ...all.map((g) => ({ key: `album/${g.slug}`, title: g.title, photo: { src: g.cover.src, focus: g.cover.focus } })),
+    ...all.map((g) => ({ key: `album/${g.slug}`, title: g.title.replace(/\s*\n\s*/g, ' '), photo: { src: g.cover.src, focus: g.cover.focus } })),
     // Seite je Film: Vorschaubild der Übersicht (eigenes oder Standbild)
     ...allFilms.map((f) => {
       const img = f.data.cover ?? f.data.still;

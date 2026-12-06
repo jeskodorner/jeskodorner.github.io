@@ -14,7 +14,7 @@ import { responsive } from '../lib/images';
 import { cardImage } from '../lib/og';
 import { useTranslations, formatMonth } from '../i18n';
 import { site } from '../config/site';
-import { tidyTitle } from '../lib/text';
+import { tidyTitle, titleHtml } from '../lib/text';
 
 export interface Props {
   gallery: Gallery;
@@ -118,7 +118,7 @@ const jsonLd = gallery.isUnlisted
           <p class="label meta-row">
             <span>{formatMonth(gallery.date)}</span>
           </p>
-          <h1 class="display display-1 display-compact title" style={`view-transition-name: gt-${gallery.slug}`}>{tidyTitle(gallery.title)}</h1>
+          <h1 class="display display-1 display-compact title" style={`view-transition-name: gt-${gallery.slug}`} set:html={titleHtml(gallery.title)} />
           <p class="band-lead">{gallery.description}</p>
         </div>
       </div>

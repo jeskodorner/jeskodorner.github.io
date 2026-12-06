@@ -23,7 +23,7 @@ import type { ImageMetadata } from 'astro';
 import type { Gallery, GalleryImage } from '../../lib/galleries';
 import { photoData } from '../../lib/lightbox-data';
 import { cardImage } from '../../lib/og';
-import { tidyTitle } from '../../lib/text';
+import { tidyTitle, titleHtml } from '../../lib/text';
 import { mappeSizes } from '../../lib/sizes';
 import { useTranslations, formatMonth } from '../../i18n';
 
@@ -83,7 +83,7 @@ const mappeVideo = g.entry.data.mappeVideo;
     <a class="back btn btn--small" href={`/portfolio/#werk-${werk}`} data-back>
       <Icon name="arrow-left" /> {t.back}
     </a>
-    <h1 class="display display-1 display-compact">{tidyTitle(title)}</h1>
+    <h1 class="display display-1 display-compact" set:html={titleHtml(title)} />
     <p class="label muted">{meta}</p>
     {beschreibung && <p class="mappe-text">{beschreibung}</p>}
   </section>

@@ -100,7 +100,11 @@ content:
       rename: false
       delete: true
     fields:
-      - { name: title, label: Titel, type: string, required: true }
+      - name: title
+        label: Titel
+        type: text
+        required: true
+        description: "Bricht von selbst nur um, wenn die Zeile voll ist. Eigener Umbruch in der großen Überschrift: Enter drücken, z. B. „Matvey“ ⏎ „Love Exercise“."
       - name: slug
         label: Adresse
         type: string
@@ -148,8 +152,8 @@ content:
                 max: 30
           - name: name
             label: Name der Mappe (optional)
-            type: string
-            description: Eigener Titel im Portfolio und in der Mappe. Leer = Name des Albums.
+            type: text
+            description: Eigener Titel im Portfolio und in der Mappe. Leer = Name des Albums. Eigener Zeilenumbruch mit Enter.
           - name: beschreibung
             label: Beschreibung der Mappe (optional)
             type: text

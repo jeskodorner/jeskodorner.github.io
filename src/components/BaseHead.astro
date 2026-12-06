@@ -24,7 +24,8 @@ const { title, description = site.description, image, noindex = false, noReferre
   Astro.props;
 
 // Titel mit Namen: im Browser-Tab und beim Teilen sieht man sofort, von wem der Link ist („Hilda – Setcard · Jesko Dorner“)
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} – ${site.claim.replace(/\.$/, '')}`;
+// Zeilenumbrüche aus dem CMS (Titel mit Enter) im Seitentitel als Leerzeichen
+const fullTitle = title ? `${title.replace(/\s*\n\s*/g, ' ')} · ${site.name}` : `${site.name} – ${site.claim.replace(/\.$/, '')}`;
 const is404 = Astro.url.pathname.startsWith('/404');
 // Kursive Titelschrift ist nur auf der Startseite sofort zu sehen (Menüpunkte, Bildunterschrift) – nur dort vorab laden
 const isHome = Astro.url.pathname === '/';

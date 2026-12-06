@@ -1,5 +1,7 @@
 ---
-title: Matvey – Love Exercise
+title: |-
+  Matvey –
+  Love Exercise
 slug: love-exercise
 date: 2026-01-15
 description: >-

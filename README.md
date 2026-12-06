@@ -202,6 +202,10 @@ Die Formulare stehen in `.pages.yml`. Jede Speicherung ist ein Commit auf `main`
 - **Alben**: Titel, Texte, Bildbeschreibungen, Ausschnitt (`focus`) usw. ändern. Jedes Foto ist dort mit Vorschau zu
   sehen (seit 23.11.2026 steht in `images` der Pfad `/alben/<ordner>/images/<datei>` statt nur des Dateinamens –
   die Website nimmt beides, `scripts/optimize.mjs` schreibt neue Fotos mit Pfad).
+- **Zeilenumbrüche in Titeln** (seit 06.12.2026): Titel füllen die Zeile und brechen nur um, wenn sie voll ist. Einen
+  eigenen Umbruch setzt man im CMS mit Enter im Feld „Titel“ (Album) oder „Name der Mappe“, z. B. „Matvey –“ ⏎
+  „Love Exercise“ – er gilt in den großen Überschriften (Album, Mappe, Portfolio, Galerie, Vorher/Nächste); im
+  Seitentitel des Browsers und in der Vorschau beim Teilen wird daraus ein Leerzeichen (`titleHtml` in src/lib/text.ts).
 - **Album löschen** (seit 23.11.2026): im CMS unter „Alben“ beim Album auf „Delete“. Das CMS löscht nur die
   `index.md`; beim nächsten Bauen räumt GitHub den Rest des Ordners (Fotos, `meta.json`) auf
   (`scripts/cleanup-albums.mjs`). Zurückholen geht nur über die Git-Geschichte.

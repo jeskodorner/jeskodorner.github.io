@@ -6,7 +6,7 @@
 import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
 import Picture from './Picture.astro';
-import { tidyTitle } from '../lib/text';
+import { tidyTitle, titleHtml } from '../lib/text';
 
 interface Item {
   url: string;
@@ -36,7 +36,7 @@ const { prev, next, prevLabel, nextLabel, label } = Astro.props;
           </span>
           <span class="nb-body">
             {prev.img && <Picture src={prev.img.src} alt="" sizes="240px" color={prev.img.color} lqip={prev.img.lqip} class="nb-img" />}
-            <span class="display display-3">{tidyTitle(prev.title)}</span>
+            <span class="display display-3" set:html={titleHtml(prev.title)} />
           </span>
         </a>
       )}
@@ -46,7 +46,7 @@ const { prev, next, prevLabel, nextLabel, label } = Astro.props;
             {nextLabel} <Icon name="arrow-right" />
           </span>
           <span class="nb-body">
-            <span class="display display-3">{tidyTitle(next.title)}</span>
+            <span class="display display-3" set:html={titleHtml(next.title)} />
             {next.img && <Picture src={next.img.src} alt="" sizes="240px" color={next.img.color} lqip={next.img.lqip} class="nb-img" />}
           </span>
         </a>
