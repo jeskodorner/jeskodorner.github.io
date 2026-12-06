@@ -61,13 +61,7 @@ html[data-bg] body::after {
   mix-blend-mode: multiply;
   opacity: 0.14;
 }
-/* Kopfleiste: ohne eigene Fläche, nur unscharf – das Muster läuft ohne Kante bis an den oberen Rand (vorher war die
-   Leiste heller und kräftiger gesättigt, darunter sah man einen harten Übergang) */
-html[data-bg] .site-header {
-  background: transparent;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
+/* Kopfleiste: beiges Glas, siehe Header.astro */
 
 /* ---------- 1 „Dunst“: sehr weich, wie Licht durch Nebel ---------- */
 html[data-bg='1'] body::before {
