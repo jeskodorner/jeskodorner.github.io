@@ -205,7 +205,9 @@ Die Formulare stehen in `.pages.yml`. Jede Speicherung ist ein Commit auf `main`
 - **Filme** (CMS → Filme, seit 06.12.2026 alles kombinierbar): YouTube-Link als ganzer Film oder „nur ein Trailer“
   (dann steht „Trailer“ über dem Player); Haken „Film auf Anfrage“ (Knopf „Film anfragen“ öffnet eine E-Mail mit
   dem Filmtitel im Betreff); Filmplakat im Hochformat (steht in der Übersicht, ohne YouTube auch groß auf der Seite);
-  „Fotos vom Dreh“ (Liste mit Bildbeschreibung, unter dem Film in Reihen mit Großansicht). Die Film-Übersicht zeigt
+  „Fotos vom Dreh“ (seit 06.12.2026 ein Feld für beliebig viele Fotos auf einmal; Bildbeschreibung automatisch
+  „Foto vom Dreh zu „Titel““, von Hand in der Datei auch `{ bild, alt }`; unter dem Film in Reihen mit Großansicht).
+  Das Feld „Filmplakat oder Titelbild“ nimmt genau ein Bild – zwei Fotos dort hochzuladen speicherte keins. Die Film-Übersicht zeigt
   jedes Vorschaubild in seinem eigenen Format in gleich hohen Reihen (vorher alles auf 16:9 beschnitten), darunter
   kurz „Trailer · Film auf Anfrage · Fotos vom Dreh“.
 - **Groß in der Galerie zeigen** (Haken im Album, seit 06.12.2026): Das Album steht in der Galerie-Übersicht vorne in

@@ -196,15 +196,20 @@ const films = defineCollection({
         /** Filmplakat im Hochformat (Übersicht und Seite des Films) */
         poster: opt(image()),
         posterAlt: opt(z.string().trim()),
-        /** Fotos vom Dreh („Hinter den Kulissen“) unter dem Film, mit Großansicht */
+        /** Fotos vom Dreh („Hinter den Kulissen“) unter dem Film, mit Großansicht. Im CMS seit 06.12.2026 einfach eine
+         *  Liste von Fotos (mehrere auf einmal auswählen); die Bildbeschreibung ist dann automatisch „Foto vom Dreh zu
+         *  „Titel““. Mit eigener Beschreibung geht auch { bild, alt } (von Hand in der Datei). */
         bts: z.preprocess(
           empty,
           z
             .array(
-              z.object({
-                bild: image(),
-                alt: z.string({ error: 'Bildbeschreibung fehlt (bts → alt).' }).trim().min(3, { error: 'Bildbeschreibung zu kurz (bts → alt).' }),
-              }),
+              z.union([
+                image(),
+                z.object({
+                  bild: image(),
+                  alt: opt(z.string().trim()),
+                }),
+              ]),
             )
             .default([]),
         ),

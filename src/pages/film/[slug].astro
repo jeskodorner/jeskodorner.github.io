@@ -54,11 +54,15 @@ const isTrailer = Boolean(d.youtube) && d.youtubeArt === 'trailer';
 const posterOnly = !d.video && !d.youtube && Boolean(d.poster);
 // Fotos vom Dreh: Daten für die Großansicht (wie in den Alben, src/scripts/lightbox.ts)
 const bts = await Promise.all(
-  d.bts.map(async (b, i) => {
-    const set = await responsive(b.bild);
+  d.bts.map(async (entry, i) => {
+    // Eintrag aus dem CMS: nur das Foto; von Hand auch { bild, alt }
+    const bild = 'bild' in entry ? entry.bild : entry;
+    const alt = ('alt' in entry && entry.alt && entry.alt.length >= 3 ? entry.alt : undefined) ?? `Foto vom Dreh zu „${d.title}“`;
+    const set = await responsive(bild);
     return {
-      ...b,
-      r: b.bild.width / b.bild.height,
+      bild,
+      alt,
+      r: bild.width / bild.height,
       attrs: {
         'data-pswp-src': set.largest.url,
         'data-pswp-width': set.largest.width,

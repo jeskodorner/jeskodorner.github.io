@@ -243,24 +243,20 @@ content:
         type: boolean
         description: Zeigt den Knopf „Film anfragen“ (öffnet eine E-Mail an dich mit dem Filmtitel im Betreff).
       - name: poster
-        label: Filmplakat (Hochformat, optional)
+        label: Filmplakat oder Titelbild (EIN Bild, optional)
         type: image
-        description: Steht in der Film-Übersicht statt des Standbilds. Gibt es kein YouTube-Video, steht es auch groß auf der Seite des Films.
+        description: "Genau ein Bild – hoch oder quer. Steht in der Film-Übersicht; gibt es kein YouTube-Video, auch groß auf der Seite des Films. So geht's: aufs Feld klicken → „Upload“ oder ein vorhandenes Bild anklicken → „Select“ → unten speichern. Mehrere Fotos gehören ins Feld „Fotos vom Dreh“."
         options:
           media: filmbilder
-      - { name: posterAlt, label: Beschreibung des Filmplakats, type: string }
+      - { name: posterAlt, label: Beschreibung des Plakats (was ist zu sehen?), type: string }
       - name: bts
         label: Fotos vom Dreh („Hinter den Kulissen“, optional)
-        type: object
-        list: true
-        description: Stehen unter dem Film in Reihen wie in den Alben, mit Großansicht.
-        fields:
-          - name: bild
-            label: Foto
-            type: image
-            options:
-              media: filmbilder
-          - { name: alt, label: Bildbeschreibung, type: string, required: true }
+        type: image
+        description: "Beliebig viele Fotos auf einmal: aufs Feld klicken → „Upload“ und im Fenster alle markieren (⌘A) – oder Fotos aufs Feld ziehen – dann alle anklicken → „Select“ → speichern. Sie stehen unter dem Film in Reihen mit Großansicht."
+        options:
+          media: filmbilder
+          multiple:
+            max: 60
       # --- Standbild und Übersicht
       - name: still
         label: Standbild (Querformat)
