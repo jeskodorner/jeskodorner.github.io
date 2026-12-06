@@ -82,6 +82,7 @@ const first = films.map(filmPreview).find(Boolean);
   /* Gleich hohe Reihen, randvoll (scripts/justify-layout.js); ohne JavaScript verteilt CSS (flex-grow) */
   .films {
     --row: clamp(200px, 120px + 16vw, 380px);
+    --row-max: calc(100svh - var(--header-h) - 8rem); /* Platz für Titel und Text darunter */
     --min-w: clamp(160px, 42vw, 240px);
     list-style: none;
     padding: 0;

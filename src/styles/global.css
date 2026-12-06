@@ -497,6 +497,8 @@ a:hover .arrow,
   /* Zielhöhe einer Reihe: am Handy etwa 175 px (zwei bis drei Fotos pro Reihe), am Laptop 230–240 px. Bis 23.11.2026
      clamp(95px, 55px + 12vw, 230px) – am Handy waren die Reihen nur 104 px hoch, Hochformate kaum 80 px breit. */
   --row: clamp(170px, 150px + 6vw, 240px);
+  /* ein einzelnes Foto in einer Reihe nie höher als der Bildschirm */
+  --row-max: calc(100svh - var(--header-h) - 3rem);
   /* So schmal wird kein Foto (Hochformate neben Querformaten bleiben erkennbar) */
   --min-w: clamp(100px, 26vw, 150px);
   list-style: none;

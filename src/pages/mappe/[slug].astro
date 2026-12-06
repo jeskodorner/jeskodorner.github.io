@@ -211,6 +211,9 @@ const mappeVideo = g.entry.data.mappeVideo;
      Foto allein in voller Breite (Regel unten). */
   .mappe {
     --row: max(170px, min(55svh, 40px + 30vw));
+    /* Nie höher als der Bildschirm unter der Kopfleiste (seit 06.12.2026: ein einzelnes Querformat wie Ostsee wurde
+       auf volle Breite gezogen und war höher als der Bildschirm) */
+    --row-max: calc(100svh - var(--header-h) - 3rem);
     --min-w: clamp(150px, 40vw, 260px);
     list-style: none;
     margin: 0;
