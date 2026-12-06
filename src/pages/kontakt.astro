@@ -55,7 +55,7 @@ const t = useTranslations();
   }
   .channels {
     display: grid;
-    gap: clamp(1.25rem, 2.5vw, 1.75rem); /* mindestens 20 px: die 44-px-Tippflächen überlappen nicht */
+    gap: 0.9rem; /* die 44-px-Tippflächen überlappen nicht (Zeilen ~36 px hoch) */
 
     align-content: start;
     justify-items: start;
@@ -66,21 +66,21 @@ const t = useTranslations();
   /* Symbol vor der Adresse: feine Linie passend zur Schrift, optisch auf die Mitte der Kleinbuchstaben gesetzt */
   .channels :global(.channel svg) {
     flex: none;
-    width: 0.62em;
-    height: 0.62em;
+    width: 0.85em;
+    height: 0.85em;
     align-self: center;
-    stroke-width: 1.2;
-    translate: 0 0.06em;
+    stroke-width: 1.6;
+    translate: 0 0.04em;
   }
   .channels :global(.channel) {
-    font-family: var(--font-display);
-    font-weight: var(--display-wght);
-    font-synthesis-weight: none;
-    /* Seit 06.12.2026 kleiner (vorher bis 4,4rem, fast so groß wie die Überschrift – zu viele verschiedene Größen):
-       am Laptop etwa so groß wie die Titel unter den Fotos, eine klare Stufe unter „Kontakt“. Die E-Mail-Adresse ist
-       mit Symbol rund 13 Schrifthöhen breit – so passt sie auch bei 320 px in eine Zeile. */
-    font-size: clamp(1.3rem, 0.6rem + 2.6vw, 2.8rem);
-    line-height: 0.95;
+    /* Seit 06.12.2026 genau wie der Text darüber (Schrift und Größe) – nur zwei Stufen auf der Seite: die große
+       Überschrift und der Text. Die Links erkennt man am Unterstrich und am Symbol. Vorher in der Titelschrift, erst
+       bis 4,4rem groß, dann kurz 2,8rem. */
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: var(--fs-lead);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
     text-decoration: none;
     overflow-wrap: break-word;
     display: inline-flex;
