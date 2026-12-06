@@ -4,7 +4,7 @@
  * Beim Scrollen rastet die Seite immer auf einem Foto ein, nie dazwischen (Scroll-Snap „mandatory“, jedes Foto ist ein
  * Halt). Die Anordnung wechselt reihum – Foto links, rechts, oben, unten – und das Foto tritt aus genau dieser Richtung
  * auf: Es öffnet sich wie ein Vorhang von seiner Seite her, das Bild darin setzt sich aus einer Vergrößerung, danach
- * steigt der Titel aus einer Kante auf, zuletzt Nummer und Monat. Der Auftritt startet, sobald ein Foto eingerastet
+ * steigt der Titel aus einer Kante auf, zuletzt der Monat (ohne Nummerierung „05 / 13“, Jeskos Wunsch). Der Auftritt startet, sobald ein Foto eingerastet
  * ist (nicht am Scrollen „mitgezogen“), und läuft beim Zurückkommen erneut.
  * Ohne JavaScript oder mit „Bewegung reduzieren“ steht alles ohne Auftritt da.
  */
@@ -17,7 +17,6 @@ export interface Props {
   items: WorkItem[];
 }
 const { items } = Astro.props;
-const pad = (n: number) => String(n).padStart(2, '0');
 // Reihum: Foto links, rechts, oben, unten – und es kommt aus dieser Richtung
 const SIDES = ['left', 'right', 'top', 'bottom'] as const;
 ---
@@ -44,9 +43,6 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
               />
             </span>
             <span class="scene-label">
-              <span class="label scene-num">
-                {pad(i + 1)} / {pad(items.length)}
-              </span>
               <span class="scene-title-mask">
                 <span class="display scene-title" set:html={titleHtml(it.name ?? it.album)} />
               </span>
@@ -205,7 +201,6 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
     justify-items: center;
     text-align: center;
   }
-  .scene-num,
   .scene-meta {
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums;
@@ -293,7 +288,6 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
   .is-live .scene-title {
     transition: translate 1s var(--settle) 0.45s;
   }
-  .is-live .scene-num,
   .is-live .scene-meta {
     transition:
       opacity 0.8s var(--settle) 0.7s,
@@ -302,7 +296,6 @@ const SIDES = ['left', 'right', 'top', 'bottom'] as const;
   .is-live .scene:not(.is-on) .scene-title {
     translate: 0 110%;
   }
-  .is-live .scene:not(.is-on) .scene-num,
   .is-live .scene:not(.is-on) .scene-meta {
     opacity: 0;
     translate: 0 0.6rem;
