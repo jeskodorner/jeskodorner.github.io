@@ -180,9 +180,14 @@
     "frueher": []
   },
   "umgeschneidertes-shirt": {
-    "slug": "umgeschneidertes-shirt",
+    "slug": "umgeschneidertes-dirndl",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "umgeschneidertes-shirt",
+        "visibility": "public"
+      }
+    ]
   },
   "weye-bags": {
     "slug": "weye-bags",
