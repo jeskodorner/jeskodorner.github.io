@@ -150,8 +150,9 @@ const nameWords = site.name.split(' ').map((word) =>
   .bm-close {
     display: inline-grid;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
+    /* genau so groß wie der Menüknopf, an dessen Stelle er steht (Header.astro) */
+    width: 2.75rem;
+    height: 2.75rem;
     border: 0;
     border-radius: var(--radius-pill);
     background: var(--field);

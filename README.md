@@ -987,7 +987,9 @@ Mit Lizenz:
 Das Portfolio zeigt jede Mappe auf einem eigenen Bildschirm (`src/components/PortfolioStage.astro`). Die Seite rastet
 immer auf einem Foto ein (Scroll-Snap „mandatory“); Mausrad, Trackpad und Pfeiltasten (↓ → weiter, ↑ ← zurück)
 gehen genau ein Foto weiter, am Handy wischt man. Jedes Foto steht mittig, Titel und Monat direkt darunter an seiner
-linken Kante (wechselnde Seiten waren kurz drin, wirkten unruhig). Keine Einblend-Animationen (kurz
+linken Kante (wechselnde Seiten waren kurz drin, wirkten unruhig). Jede Szene ist so hoch wie der Bildschirm ohne
+Browserleiste (`lvh`), damit am Handy nichts springt, wenn sich die Leiste ein- und ausblendet; die Kopfleiste
+schrumpft auf dieser Seite nicht. Keine Einblend-Animationen (kurz
 ausprobiert, wirkten wie Präsentations-Effekte). Vorher die Hängung (`Hanging.astro`, Tag
 `alte-version-portfolio-haengung`). Weitere ausprobierte Varianten liegen unter `/vorschau-portfolio/` (wischen,
 stapel, projektion; nicht verlinkt, nicht in Suchmaschinen).

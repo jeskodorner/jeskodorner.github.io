@@ -60,9 +60,7 @@ const { items } = Astro.props;
         [document.querySelector<HTMLElement>('main > .head'), ...([...stage.children] as HTMLElement[]), document.querySelector<HTMLElement>('.site-footer')].filter(
           (e): e is HTMLElement => Boolean(e),
         );
-      // Wer scrollt? Am Handy die Seite selbst (body, siehe CSS), sonst das Dokument
-      const scroller = () =>
-        getComputedStyle(document.body).overflowY === 'auto' ? document.body : (document.scrollingElement as HTMLElement);
+      const scroller = () => document.scrollingElement as HTMLElement;
       const header = () => parseFloat(getComputedStyle(scroller()).scrollPaddingTop) || 0;
       const nearest = () => {
         const list = stops();
@@ -104,8 +102,7 @@ const { items } = Astro.props;
         },
         { passive: false },
       );
-      // Zuletzt angesehenes Foto merken – kommt man mit „Zurück“ aus einer Mappe, steht man wieder davor (am Handy
-      // scrollt die Seite in sich, das merkt sich der Browser nicht von selbst)
+      // Zuletzt angesehenes Foto merken – kommt man mit „Zurück“ aus einer Mappe, steht man wieder genau davor
       const KEY = 'jd-portfolio-stop';
       let saveTimer = 0;
       const save = () => {
@@ -118,8 +115,7 @@ const { items } = Astro.props;
           }
         }, 200);
       };
-      scroller().addEventListener('scroll', save, { passive: true });
-      if (scroller() !== document.scrollingElement) addEventListener('scroll', save, { passive: true });
+      addEventListener('scroll', save, { passive: true });
       const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
       let remembered: HTMLElement | null = null;
       if (nav?.type === 'back_forward') {
@@ -175,8 +171,13 @@ const { items } = Astro.props;
   .scene {
     --pad: clamp(1rem, 3vh, 2.5rem);
     /* größte Fotohöhe: Szene minus Ränder minus Schild darunter */
+    /* Höhe einer Szene = Bildschirm OHNE eingeblendete Browserleiste (lvh, „large viewport“). Blendet das Handy seine
+       Leiste beim Scrollen ein und aus, bleibt die Höhe gleich – die Haltepunkte verschieben sich nicht, nichts ruckelt
+       oder springt (gemeldet 06.12.2026). Das Foto selbst richtet sich nach dem kleinsten Bildschirm (svh), so ist es
+       samt Titel auch mit eingeblendeter Leiste ganz zu sehen. Kurz probiert und wieder verworfen: die Seite in sich
+       scrollen lassen – stabil, aber dann blieb die Browserleiste immer stehen. */
     --avail-h: calc(100svh - var(--header-h) - 2 * var(--pad) - 8rem);
-    height: calc(100svh - var(--header-h));
+    height: calc(100lvh - var(--header-h));
     scroll-snap-align: start;
     scroll-snap-stop: always;
     display: grid;
@@ -234,22 +235,8 @@ const { items } = Astro.props;
       text-underline-offset: 0.12em;
     }
   }
-  /* Handy und Tablet (Finger): Nicht das Dokument scrollt, sondern die Seite in sich (body). So bleibt die Leiste des
-     Browsers unten stehen – blendet sie sich beim Scrollen ein und aus, ändert sich die Bildschirmhöhe, das Einrasten
-     rechnet neu, es ruckelt und springt manchmal bis zum letzten Foto (gemeldet 06.12.2026). */
-  @media (pointer: coarse) {
-    :global(html:has(.stage)) {
-      height: 100%;
-      overflow: hidden;
-      scroll-snap-type: none;
-    }
-    :global(html:has(.stage) body) {
-      height: 100dvh;
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior-y: none;
-      scroll-snap-type: y mandatory;
-      scroll-padding-top: var(--header-h);
-    }
+  /* Die Kopfleiste schrumpft hier beim Scrollen nicht: Ihre Höhe verschob sonst während des Einrastens alles darunter */
+  :global(html:has(.stage) .site-header) {
+    animation: none !important;
   }
 </style>
