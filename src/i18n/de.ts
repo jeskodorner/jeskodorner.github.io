@@ -59,7 +59,7 @@ export const de = {
   },
   galleries: {
     title: 'Galerie',
-    intro: 'Mein offenes Fotoarchiv. Alles von Fotoserien, Reisen, Aufträgen und alles dazwischen.',
+    intro: 'Mein offenes Fotoarchiv: Fotoserien, Reisen, Aufträge und alles dazwischen.',
     images: (n: number) => (n === 1 ? '1 Bild' : `${n} Bilder`),
     prev: 'Vorheriges Album',
     next: 'Nächstes Album',
@@ -159,7 +159,7 @@ export const de = {
   about: { title: 'Über mich', stations: 'Stationen', gear: 'Ausrüstung' },
   contact: {
     title: 'Kontakt',
-    intro: 'Schreib mir – ich melde mich so schnell wie möglich und freue mich über jede Anfrage und Nachricht.',
+    intro: 'Schreib mir! Ich melde mich so schnell wie möglich und freue mich über jede Anfrage und Nachricht :)',
     email: 'E-Mail',
     instagram: 'Instagram',
     emailFallback: 'kontakt [at] jeskodorner [punkt] de',
