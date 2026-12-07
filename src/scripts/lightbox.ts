@@ -137,7 +137,8 @@ export function initLightbox(opts: LightboxOptions = {}) {
     const arrows = count > 1;
     if (viewport.x >= WIDE) {
       const side = arrows ? 96 : 56;
-      return { top, bottom: 40, left: side, right: open ? PANEL_W + 40 : side };
+      // offene Details: rechts daneben, der Pfeil-Streifen bleibt zwischen Foto und Details
+      return { top, bottom: 40, left: side, right: open ? PANEL_W + side : side };
     }
     const side = viewport.x < 600 ? 16 : arrows ? 80 : 32;
     return { top, bottom: open ? sheetH + 16 : 24, left: side, right: side };
@@ -257,8 +258,9 @@ export function initLightbox(opts: LightboxOptions = {}) {
         };
         row.append(step('prev'), step('next'));
 
-        // Links und rechts neben das Foto, auf halber Bildhöhe. Gerechnet wird mit der Ruhelage des Fotos, nicht mit der
-        // Animation – so stehen die Pfeile sofort richtig.
+        // Links und rechts am Rand der Fotofläche, auf halber Höhe – immer an derselben Stelle, egal wie breit oder hoch
+        // das Foto ist, so kann man mit der Maus durchklicken, ohne ihr hinterherzufahren (seit 07.12.2026; vorher
+        // direkt am Foto, die Pfeile wanderten bei jedem Format mit)
         const [prevBtn, nextBtn] = [...row.children] as HTMLElement[];
         const place = () => {
           const s = pswp.currSlide;
@@ -273,23 +275,21 @@ export function initLightbox(opts: LightboxOptions = {}) {
             return;
           }
           const z = s.zoomLevels.initial;
-          const w = s.width * z;
-          const h = s.height * z;
           const pad = paddingFor(pswp.viewportSize);
-          const imgLeft = Math.round((s.panAreaSize.x - w) / 2) + pad.left;
-          const imgTop = Math.round((s.panAreaSize.y - h) / 2) + pad.top;
           const vw = pswp.viewportSize.x;
-          const btn = (prevBtn?.offsetWidth || 48);
-          const gap = vw >= 600 ? 20 : 8;
+          const btn = prevBtn?.offsetWidth || 48;
+          // mittig im freien Streifen links bzw. rechts der Fotofläche (am Handy: am Rand)
+          const prevX = Math.max(8, Math.round((pad.left - btn) / 2));
+          const nextX = Math.min(vw - btn - 8, Math.round(vw - pad.right + (Math.min(pad.right, 96) - btn) / 2));
+          const topPx = `${Math.round(pad.top + s.panAreaSize.y / 2 - btn / 2)}px`;
           row.classList.add('is-sides');
           row.style.cssText = 'top:0;left:0;width:100%;height:0';
-          const topPx = `${Math.round(imgTop + h / 2 - btn / 2)}px`;
           if (prevBtn) {
-            prevBtn.style.left = `${Math.max(8, Math.round(imgLeft - btn - gap))}px`;
+            prevBtn.style.left = `${prevX}px`;
             prevBtn.style.top = topPx;
           }
           if (nextBtn) {
-            nextBtn.style.left = `${Math.min(vw - btn - 8, Math.round(imgLeft + w + gap))}px`;
+            nextBtn.style.left = `${nextX}px`;
             nextBtn.style.top = topPx;
           }
           // Beim Hineinzoomen ausblenden, die Pfeile würden sonst auf dem Foto liegen
