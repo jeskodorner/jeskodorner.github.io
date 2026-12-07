@@ -140,7 +140,13 @@ export function initLightbox(opts: LightboxOptions = {}) {
       // offene Details: rechts daneben, der Pfeil-Streifen bleibt zwischen Foto und Details
       return { top, bottom: 40, left: side, right: open ? PANEL_W + side : side };
     }
-    const side = viewport.x < 600 ? 16 : arrows ? 80 : 32;
+    // Handy: Pfeile unten in einem eigenen Streifen unter dem Foto (seit 07.12.2026; an den Seiten lagen sie über dem
+    // Foto). Tablet: links und rechts wie am Laptop.
+    if (viewport.x < 600) {
+      const bar = arrows ? 76 : 0;
+      return { top, bottom: (open ? sheetH + 16 : 24) + bar, left: 16, right: 16 };
+    }
+    const side = arrows ? 80 : 32;
     return { top, bottom: open ? sheetH + 16 : 24, left: side, right: side };
   };
 
@@ -278,10 +284,21 @@ export function initLightbox(opts: LightboxOptions = {}) {
           const pad = paddingFor(pswp.viewportSize);
           const vw = pswp.viewportSize.x;
           const btn = prevBtn?.offsetWidth || 48;
-          // mittig im freien Streifen links bzw. rechts der Fotofläche (am Handy: am Rand)
-          const prevX = Math.max(8, Math.round((pad.left - btn) / 2));
-          const nextX = Math.min(vw - btn - 8, Math.round(vw - pad.right + (Math.min(pad.right, 96) - btn) / 2));
-          const topPx = `${Math.round(pad.top + s.panAreaSize.y / 2 - btn / 2)}px`;
+          let prevX: number;
+          let nextX: number;
+          let topY: number;
+          if (vw < 600) {
+            // Handy: unten im Streifen unter dem Foto, links und rechts
+            prevX = 16;
+            nextX = vw - btn - 16;
+            topY = pad.top + s.panAreaSize.y + Math.round((76 - btn) / 2) + 4;
+          } else {
+            // mittig im freien Streifen links bzw. rechts der Fotofläche
+            prevX = Math.max(8, Math.round((pad.left - btn) / 2));
+            nextX = Math.min(vw - btn - 8, Math.round(vw - pad.right + (Math.min(pad.right, 96) - btn) / 2));
+            topY = Math.round(pad.top + s.panAreaSize.y / 2 - btn / 2);
+          }
+          const topPx = `${topY}px`;
           row.classList.add('is-sides');
           row.style.cssText = 'top:0;left:0;width:100%;height:0';
           if (prevBtn) {
