@@ -10,9 +10,14 @@
     "frueher": []
   },
   "cc-ds-kurs-26": {
-    "slug": "cc-ds-kurs-26",
+    "slug": "chemistry-check-ds-kurs-esbz-26",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "cc-ds-kurs-26",
+        "visibility": "public"
+      }
+    ]
   },
   "daenemark-februar-2026": {
     "slug": "daenemark-februar-2026",
