@@ -45,7 +45,7 @@ export const de = {
   },
   selected: {
     title: 'Portfolio',
-    intro: 'Eine kleine, bewusst kuratierte Auswahl – die Fotos, die mir am meisten bedeuten. Alles andere liegt in der Galerie.',
+    intro: 'Eine kleine, bewusst kuratierte Auswahl mit den Fotos, die mir am meisten bedeuten. Alles andere liegt in der Galerie.',
     count: (n: number) => (n === 1 ? '1 Arbeit' : `${n} Arbeiten`),
     toGallery: 'Galerie ansehen',
     write: 'Schreib mir',
