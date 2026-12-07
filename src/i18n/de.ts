@@ -95,7 +95,7 @@ export const de = {
   },
   album: {
     title: 'Ganzes Album anfordern',
-    text: 'Hier siehst du eine Auswahl. Das ganze Album in voller Auflösung schicke ich dir gern als Link – schreib mir dafür kurz.',
+    text: 'Hier siehst du eine Auswahl. Das ganze Album in voller Auflösung schicke ich dir gern als Link. Schreib mir dafür einfach kurz.',
     request: 'Album anfordern',
     open: 'Album öffnen',
     subject: (title: string) => `Anfrage: ganzes Album „${title}“`,
