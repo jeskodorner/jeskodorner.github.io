@@ -59,7 +59,7 @@ export const de = {
   },
   galleries: {
     title: 'Galerie',
-    intro: 'Keine kuratierte Ausstellung, sondern mein offenes Fotoarchiv – Serien, Reisen, Aufträge und alles dazwischen.',
+    intro: 'Mein offenes Fotoarchiv. Alles von Fotoserien, Reisen, Aufträgen und alles dazwischen.',
     images: (n: number) => (n === 1 ? '1 Bild' : `${n} Bilder`),
     prev: 'Vorheriges Album',
     next: 'Nächstes Album',
