@@ -9,6 +9,7 @@ visibility: public
 portfolio:
   zeigen: true
   startseite: true
+  vorschau: /alben/cc-ds-kurs-26/images/cc-jeskodorner-1.jpg
   fotos:
     - /alben/cc-ds-kurs-26/images/cc-jeskodorner-2.jpg
     - /alben/cc-ds-kurs-26/images/cc-jeskodorner-3.jpg
