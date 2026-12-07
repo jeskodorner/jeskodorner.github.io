@@ -1,6 +1,6 @@
 ---
 title: Chemistry Check – DS-Kurs ESBZ 2026
-slug: cc-ds-kurs-26
+slug: chemistry-check-ds-kurs-esbz-26
 date: 2026-07-05
 description: >-
   Eindrücke von einer Aufführung des DS-Kurses 26: bemalte Hemden, eine Kulisse
