@@ -145,7 +145,7 @@ export const de = {
   },
   film: {
     title: 'Film',
-    intro: 'Kurzfilme, Trailer und Videos.',
+    intro: 'Kurzfilme, Trailer und Videos. Das, was in den letzten Jahren so entstanden ist.',
     watch: 'Ansehen',
     more: 'Mehr ansehen',
     trailer: 'Trailer',
