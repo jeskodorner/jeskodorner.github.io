@@ -1,12 +1,16 @@
 ---
-title: Snapshots aus Ecuador
-slug: snapshots-ecuador
+title: Ecuador 2026
+slug: ecuador-2026
 date: 2026-10-16
 location: Ecuador
-description: "[PLATZHALTER]"
+description: >-
+  Ecuadorreise durch den Regenwald mit Yael, Anouk und Nalo. Fujifilm x-t3 und
+  Lumix lx3. Auch wenn die große Kamera nicht immer dabei sein konnte, sind hier
+  ein paar nette Bilder entstanden.
 visibility: public
 portfolio:
   zeigen: false
+  startseite: true
   vorschau: /alben/snapshots-ecuador/images/p1120154.jpg
   fotos:
     - /alben/snapshots-ecuador/images/p1120148.jpg
@@ -49,4 +53,5 @@ images:
     alt: "[PLATZHALTER]"
     hero: false
 albumRequest: false
+gross: false
 ---
