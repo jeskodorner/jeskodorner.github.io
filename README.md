@@ -1004,6 +1004,15 @@ ausprobiert, wirkten wie Präsentations-Effekte). Vorher die Hängung (`Hanging.
 `alte-version-portfolio-haengung`). Weitere ausprobierte Varianten liegen unter `/vorschau-portfolio/` (wischen,
 stapel, projektion; nicht verlinkt, nicht in Suchmaschinen).
 
+### Bildbeschreibungen (Stand 09.12.2026)
+
+Alle Album-Fotos haben eine grobe Bildbeschreibung (was zu sehen ist, 5–12 Wörter), einmalig von Claude nach Ansicht
+der Fotos geschrieben – im CMS jederzeit verbesserbar. Neue Fotos ohne Bildunterschrift aus Lightroom bekommen
+automatisch und kostenlos eine Standard-Beschreibung wie „Pyrenäen 2024, Foto 3 – Querformat, Andorra, Juni 2024“
+(`defaultAlt` in scripts/lib/util.mjs, genutzt von inbox.mjs und fix-album-photos.mjs). Eine KI beim Bauen ist nicht
+eingebaut: GitHubs kostenlose Modelle wurden im Juli 2026 eingestellt; ein bezahlter Dienst (z. B. Claude-API,
+Cent-Beträge) ließe sich später ergänzen.
+
 ### Texte zum Selbst-Ausfüllen (seit 09.12.2026)
 
 Alle Texte in den Alben (Kurzbeschreibung, Mappen-Beschreibung), alle Bildbeschreibungen (Album-Fotos, Film-Standbilder

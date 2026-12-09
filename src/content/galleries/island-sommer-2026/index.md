@@ -11,7 +11,7 @@ showExif: true
 cover: /alben/island-sommer-2026/images/island-pics00171767.jpg
 images:
   - file: /alben/island-sommer-2026/images/island-pics00171767.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Weites Hochlandtal mit rötlichem Moos und Fluss im Dunst"
     hero: false
 albumRequest: false
 ---

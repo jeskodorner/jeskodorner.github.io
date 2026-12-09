@@ -15,7 +15,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseDocument, isSeq, isMap } from 'yaml';
-import { ROOT, loadConfig, slugify, exists, splitFrontmatter, joinFrontmatter } from './lib/util.mjs';
+import { ROOT, loadConfig, slugify, exists, splitFrontmatter, joinFrontmatter, defaultAlt } from './lib/util.mjs';
 
 const config = await loadConfig();
 const galleriesRoot = path.join(ROOT, config.galleriesDir);
@@ -189,13 +189,18 @@ for (const e of await fs.readdir(galleriesRoot, { withFileTypes: true })) {
     }
     const li = latest.get('images', true);
     const title = String(latest.get('title') ?? folder);
+    const metaNow = (await exists(metaPath)) ? JSON.parse(await fs.readFile(metaPath, 'utf8')).images ?? {} : {};
     if (isSeq(li)) {
-      for (const it of li.items) {
-        if (!isMap(it)) continue;
-        it.set('file', own(String(it.get('file')).split('/').pop()));
-        // neues Foto ohne Bildbeschreibung: schlichter Platzhalter wie bei „Fotos hochladen“, sonst baut die Website nicht
-        if (String(it.get('alt') ?? '').trim().length < 3) it.set('alt', '[PLATZHALTER]');
-      }
+      li.items.forEach((it, i) => {
+        if (!isMap(it)) return;
+        const name = String(it.get('file')).split('/').pop();
+        it.set('file', own(name));
+        // neues Foto ohne Bildbeschreibung: grobe Standard-Beschreibung wie bei „Fotos hochladen“ (defaultAlt)
+        if (String(it.get('alt') ?? '').trim().length < 3) {
+          const m = metaNow[name] ?? {};
+          it.set('alt', defaultAlt({ title, index: i + 1, width: m.width, height: m.height, location: latest.get('location'), date: latest.get('date') }));
+        }
+      });
     }
     await fs.writeFile(indexPath, joinFrontmatter(latest.toString({ lineWidth: 0 }), body));
   }

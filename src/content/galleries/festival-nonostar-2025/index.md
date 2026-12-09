@@ -11,19 +11,19 @@ showExif: true
 cover: /alben/festival-nonostar-2025/images/dscf6877.jpg
 images:
   - file: /alben/festival-nonostar-2025/images/dscf6784.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Musiker unter einem Zeltdach hinter einem Lagerfeuer bei Nacht"
     hero: false
   - file: /alben/festival-nonostar-2025/images/dscf6787.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Sänger am Mikrofon vor Keyboard und Kabeln, Feuer im Vordergrund"
     hero: false
   - file: /alben/festival-nonostar-2025/images/dscf6788.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Bühne unter rotem Zeltdach mit Musiker und Lagerfeuer"
     hero: false
   - file: /alben/festival-nonostar-2025/images/dscf6877.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Zwei junge Frauen mit Caps unter einem Zeltdach im farbigen Licht"
     hero: false
   - file: /alben/festival-nonostar-2025/images/dscf6929.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Tanzende Menschen vor einer beleuchteten Zeltbühne am Lagerfeuer"
     hero: false
 albumRequest: false
 gross: false

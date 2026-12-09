@@ -26,6 +26,6 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/silvester-2020/images/dsc00171.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Mann in Parka zündet nachts auf einem Gehweg eine Wunderkerze an"
 cover: /alben/silvester-2020/images/dsc00171.jpg
 ---

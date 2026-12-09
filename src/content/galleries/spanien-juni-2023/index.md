@@ -26,11 +26,11 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/spanien-juni-2023/images/dscf100336.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Zwei schwarze Hunde sitzen in der Dämmerung am Strand"
   - file: /alben/spanien-juni-2023/images/dscf100413.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Kleine Boote an einem Strand mit Steinmole bei Abendlicht"
   - file: /alben/spanien-juni-2023/images/dscf100421.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Steinmole mit Laternen und festgemachten Booten am Meer"
 location: Spanien
 cover: /alben/spanien-juni-2023/images/dscf100336.jpg
 ---

@@ -9,7 +9,7 @@
  *   2. Neues Album: index.md mit Titel, Datum, Ort, Text, Sichtbarkeit anlegen.
  *   3. Fotos nach photos-source/<ordner>/ kopieren und `scripts/optimize.mjs <ordner>` laufen lassen (verkleinern,
  *      Wasserzeichen, GPS weg, Aufnahmedaten, Farbe, Platzhalter, Eintrag in index.md, Alt-Text aus Lightroom).
- *   4. Fotos ohne Bildbeschreibung bekommen den Platzhalter „[PLATZHALTER]“ (seit 09.12.2026; vorher „Foto aus „Titel““), damit die Website baut –
+ *   4. Fotos ohne Bildbeschreibung bekommen eine grobe Standard-Beschreibung wie „Album, Foto 3 – Querformat, Ort, Monat“ (scripts/lib/util.mjs defaultAlt; seit 09.12.2026), damit die Website baut –
  *      im CMS unter „Alben“ lässt er sich jederzeit verbessern.
  *   5. Eintrag und hochgeladene Dateien aus dem Eingang löschen.
  * Ohne Einträge im Eingang tut es nichts.
@@ -18,7 +18,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { parseDocument, isSeq, isMap } from 'yaml';
-import { ROOT, loadConfig, slugify, randomSuffix, exists, splitFrontmatter, joinFrontmatter, galleryTemplate, today, c } from './lib/util.mjs';
+import { ROOT, loadConfig, slugify, randomSuffix, exists, splitFrontmatter, joinFrontmatter, galleryTemplate, today, c, defaultAlt, isPlaceholderAlt } from './lib/util.mjs';
 
 const INBOX = path.join(ROOT, 'photos-inbox');
 const config = await loadConfig();
@@ -113,25 +113,25 @@ for (const entryName of entries.sort()) {
     }
   }
 
-  // 4. Fehlende Bildbeschreibungen: schlichter Platzhalter
+  // 4. Fehlende Bildbeschreibungen: grobe Standard-Beschreibung (Album, Nummer, Format, Ort, Monat)
   const parts = splitFrontmatter(await fs.readFile(indexPath, 'utf8'));
   const doc = parseDocument(parts.yaml);
   const albumTitle = str(doc.get('title')) || title;
   const images = doc.get('images');
+  const metaFile = path.join(galleriesRoot, folder, 'meta.json');
+  const meta = (await exists(metaFile)) ? JSON.parse(await fs.readFile(metaFile, 'utf8')).images ?? {} : {};
   let filled = 0;
   if (isSeq(images)) {
-    for (const item of images.items) {
-      if (!isMap(item)) continue;
-      const alt = str(item.get('alt'));
-      if (alt.length < 3 || /^(todo|tbd|xxx)\b/i.test(alt)) {
-        item.set('alt', '[PLATZHALTER]');
-        filled++;
-      }
-    }
+    images.items.forEach((item, i) => {
+      if (!isMap(item) || !isPlaceholderAlt(item.get('alt'))) return;
+      const m = meta[str(item.get('file')).split('/').pop()] ?? {};
+      item.set('alt', defaultAlt({ title: albumTitle, index: i + 1, width: m.width, height: m.height, location: doc.get('location'), date: doc.get('date') }));
+      filled++;
+    });
   }
   if (filled) {
     await fs.writeFile(indexPath, joinFrontmatter(doc.toString(), parts.body));
-    console.log(c.yellow(`  ! ${filled} Foto(s) ohne Bildbeschreibung – Platzhalter eingetragen (im CMS unter „Alben“ verbessern).`));
+    console.log(c.yellow(`  ! ${filled} Foto(s) ohne Bildbeschreibung – grobe Standard-Beschreibung eingetragen (im CMS unter „Alben“ verbessern).`));
   }
 
   // 5. Eingang aufräumen

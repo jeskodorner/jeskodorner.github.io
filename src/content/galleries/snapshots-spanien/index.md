@@ -17,41 +17,41 @@ showExif: true
 cover: /alben/snapshots-spanien/images/dscf3835.jpg
 images:
   - file: /alben/snapshots-spanien/images/dscf3256.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Maschendrahtzaun vor Holzresten und Containern unter hellem Himmel, schwarzweiß"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3345.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Weiße Häuser, Strommast und blaues Auto auf einem Parkplatz im Abendlicht"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3431.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Weiße Gartenstühle auf einer Terrasse vor Fensterläden"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3496.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Silhouette einer Person mit erhobener Kamera am Meer, schwarzweiß"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3578.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junger Mann mit lockigen Haaren am Meer bei Sonnenuntergang"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3579.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit lockigen Haaren von hinten am Meer bei Abendrot"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3604.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person springt abends vor dunkelblauem Himmel über eine Uferpromenade"
     focus: 50% 20%
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3758.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Rotes Verbotsschild neben Hecke und Palme vor ruhigem Meer"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3835.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Ruhige Bucht mit Haus am Ufer, Felsen und Metalleiter"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3838.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Klares Wasser über algenbewachsenen Felsen am Ufer"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3852.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Blick durch einen Zaun auf weiße Häuser und einen Baum im Hof"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf4008.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Zwei junge Frauen auf einem Felsen über einer Bucht mit Bergen"
     hero: false
 albumRequest: false
 ---

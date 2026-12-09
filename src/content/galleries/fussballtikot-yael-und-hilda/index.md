@@ -12,19 +12,19 @@ portfolio:
 showExif: true
 images:
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7354-3.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau im Fußballtrikot stemmt die Hände in die Hüften auf Kunstrasenplatz"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7361-1.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau im Fußballtrikot steht auf Fußballplatz, im Hintergrund Fernsehturm"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7393-1.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau im Fußballtrikot blickt von oben auf Kunstrasen neben Hütchen"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7397-1.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau von hinten im Trikot auf dem Fußballplatz, Blick über die Schulter"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7427-1.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau liegt im Gras und blickt in die Kamera"
     hero: false
 albumRequest: false
 ---

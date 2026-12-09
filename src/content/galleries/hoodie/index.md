@@ -16,30 +16,30 @@ showExif: true
 cover: /alben/hoodie/images/dsc01438.jpg
 images:
   - file: /alben/hoodie/images/dsc01421.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Person mit roter Kapuze zieht nachts am Kragen"
     focus: 50% 12%
     hero: false
   - file: /alben/hoodie/images/dsc01438.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person im bunten Hoodie sitzt nachts auf einem Fahrrad in der Stadt"
     focus: 50% 15%
     hero: true
   - file: /alben/hoodie/images/dsc01413.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person im roten Licht auf einem Fahrrad, verwischte Gestalt im Vordergrund"
     hero: false
   - file: /alben/hoodie/images/dsc01423.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit roter Kapuze und buntem Pullover nachts auf der Straße"
     hero: false
   - file: /alben/hoodie/images/dsc01447.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Verschwommene Person im rot leuchtenden Pullover nachts vor Geschäften"
     hero: false
   - file: /alben/hoodie/images/dsc01453-1.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person in buntem Pullover neben einer Gestalt in blauer Jacke nachts"
     hero: false
   - file: /alben/hoodie/images/dsc01453.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person im bunten Pullover und Gestalt in blauer Jacke auf nächtlicher Straße"
     hero: false
   - file: /alben/hoodie/images/dsc01457.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit roter Kapuze und Gestalt in blauer Jacke vor beleuchteten Häusern"
     hero: false
 albumRequest: false
 ---

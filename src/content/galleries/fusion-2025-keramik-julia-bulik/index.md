@@ -10,34 +10,34 @@ showExif: true
 cover: /alben/fusion-2025-keramik-julia-bulik/images/dscf0160.jpg
 images:
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0160.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Keramikbrunnen und Tisch mit Skulpturen im Wald am Abend"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0173.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Nahaufnahme eines Keramikbrunnens mit Figuren in warmem Abendlicht"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0175.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Keramikbrunnen mit modellierten Figuren und Wasser im Wald, orangefarbenes Licht"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0182.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Weiße Keramikfiguren auf einem Brunnen im Wald, Person im Hintergrund"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0183.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Keramikbrunnen mit gelber Schale und blauen Details zwischen Bäumen"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0187.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Keramikbrunnen mit liegenden Figuren, dahinter eine Holzhütte im Wald"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0198.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Keramikschale mit Figuren und blauen Noppenformen von oben"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0201.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Rosafarbene Keramikskulpturen auf einem Holztisch im Wald"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0217.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Kleine Keramikfigur neben einer bemalten Schale auf rosa beleuchtetem Tisch"
     hero: false
   - file: /alben/fusion-2025-keramik-julia-bulik/images/dscf0233.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Nahaufnahme von Keramikfiguren, die in einer Brunnenschale liegen"
     hero: false
 albumRequest: false
 ---

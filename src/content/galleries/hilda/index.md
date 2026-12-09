@@ -10,11 +10,11 @@ portfolio:
 showExif: true
 images:
   - file: /alben/hilda/images/dscf6504.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau mit geschlossenen Augen lehnt an einer Wand, Top mit Muster"
     hero: false
   - file: /alben/hilda/images/dscf6515.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Frau in weißem Top mit Löchern lehnt sich über eine Steinbrüstung"
   - file: /alben/hilda/images/dscf6523.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Frau klettert in weißem Top mit Löchern auf eine Steinbrüstung über Wasser"
 albumRequest: false
 ---

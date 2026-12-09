@@ -27,7 +27,7 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/einzelbilder/images/dscf4376.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau in braunem Oberteil in einem Ausstellungsraum, dahinter Personen"
 cover: /alben/einzelbilder/images/dscf4376.jpg
 portfolio:
   # Portfolio: im Portfolio zeigen, Vorschaufoto (zugleich Titelbild), Fotos der Mappe, Name, Beschreibung

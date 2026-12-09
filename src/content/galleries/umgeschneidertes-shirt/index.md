@@ -15,22 +15,22 @@ portfolio:
 showExif: true
 images:
   - file: /alben/umgeschneidertes-shirt/images/dscf7462.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau im Dirndl fasst sich ins Haar vor einem Postkartenständer"
     hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7469.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Frau von hinten in Dirndl-Oberteil vor Postkarten in einem Laden"
     hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7472.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Frau im Dirndl stützt die Hände in die Hüften vor Postkarten"
     hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7526.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Rücken eines Dirndl-Oberteils mit Schnürung, Frau blickt über die Schulter"
     hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7535.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Frau im Dirndl sitzt seitlich und blickt zu einem Postkartenständer"
     hero: false
   - file: /alben/umgeschneidertes-shirt/images/dscf7602.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau im Dirndl lehnt in einem Kiosk vor Postkarten"
     hero: false
 albumRequest: false
 ---

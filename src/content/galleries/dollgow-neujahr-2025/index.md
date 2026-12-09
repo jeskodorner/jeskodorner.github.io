@@ -28,27 +28,27 @@ mappeVideo: dollgow-neujahr-2025.mp4
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/dollgow-neujahr-2025/images/dscf0584.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Zwei Personen in Kapuzenjacken lachen nachts im roten Licht"
   - file: /alben/dollgow-neujahr-2025/images/dscf0797.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Vier Personen gehen nachts im Schneefall einen Feldweg entlang"
   - file: /alben/dollgow-neujahr-2025/images/dscf0821.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau im hellen Mantel nachts im Schneetreiben, daneben Person mit Kamera"
   - file: /alben/dollgow-neujahr-2025/images/dscf0834.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit Kamera und junge Frau im hellen Mantel bei Dämmerung mit Schneeflocken"
   - file: /alben/dollgow-neujahr-2025/images/dscf0849.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Zwei Personen stehen nachts im Schneetreiben, eine hält ein Licht"
   - file: /alben/dollgow-neujahr-2025/images/dscf0857.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Zwei Personen auf verschneiter Wiese nachts, eine hockt im roten Licht"
   - file: /alben/dollgow-neujahr-2025/images/dscf0861.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit Taschenlampe und hockende Person im Schneetreiben auf nachtdunklem Feld"
   - file: /alben/dollgow-neujahr-2025/images/dscf0871.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Stehende Person hält Licht auf eine hockende junge Frau im Schnee"
   - file: /alben/dollgow-neujahr-2025/images/dscf0888.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Hockende junge Frau im roten Licht nachts, daneben stehende Person"
   - file: /alben/dollgow-neujahr-2025/images/dscf0893.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Hockende junge Frau im hellen Blitzlicht bei Schneefall, daneben stehende Person"
   - file: /alben/dollgow-neujahr-2025/images/dscf1066.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Vier Personen in Jacken und Schals stehen nachts im Laternenlicht"
 location: Dollgow
 cover: /alben/dollgow-neujahr-2025/images/dscf0893.jpg
 portfolio:

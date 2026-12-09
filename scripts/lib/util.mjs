@@ -99,3 +99,25 @@ images: []
 ---
 `;
 }
+
+/**
+ * Grobe Standard-Bildbeschreibung für neue Fotos ohne eigene (seit 09.12.2026, kostenlos, ohne KI): Album, Nummer,
+ * Format, Ort und Monat – z. B. „Pyrenäen 2024, Foto 3 – Querformat, Andorra, Juni 2024“. Ersetzt [PLATZHALTER]; eine
+ * Bildunterschrift aus Lightroom hat immer Vorrang. Später im CMS verbessern.
+ */
+export function defaultAlt({ title, index, width, height, location, date }) {
+  const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const parts = [];
+  if (width && height) parts.push(width >= height ? (width === height ? 'quadratisch' : 'Querformat') : 'Hochformat');
+  if (location) parts.push(String(location).trim());
+  const d = date instanceof Date ? date : date ? new Date(String(date)) : undefined;
+  if (d && !Number.isNaN(d.getTime())) parts.push(`${MONATE[d.getUTCMonth()]} ${d.getUTCFullYear()}`);
+  const head = `${String(title || 'Album').replace(/\s*\n\s*/g, ' ').trim()}, Foto ${index}`;
+  return parts.length ? `${head} – ${parts.join(', ')}` : head;
+}
+
+/** Ist das noch keine echte Bildbeschreibung? (leer, Platzhalter, alte Standardtexte) */
+export const isPlaceholderAlt = (alt) => {
+  const a = String(alt ?? '').trim();
+  return a.length < 3 || /^\[PLATZHALTER\]$/i.test(a) || /^(todo|tbd|xxx)\b/i.test(a) || /^Foto aus „/.test(a);
+};

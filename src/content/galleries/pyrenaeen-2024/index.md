@@ -4,8 +4,7 @@ slug: pyrenaeen-2024
 date: 2024-08-07
 location: Pyrenäen
 description: >-
-  Mit der Familie in den Pyrenäen. Fujifilm x-t3 mit xf35 f1.4. Das Licht in den
-  Bergen ist immer besonders.
+  Mit der Familie in den Pyrenäen. Fujifilm x-t3 mit xf35 f1.4. Das Licht in den Bergen ist immer besonders.
 visibility: public
 portfolio:
   zeigen: false
@@ -14,16 +13,16 @@ showExif: true
 cover: /alben/pyrenaeen-2024/images/dscf5482-2.jpg
 images:
   - file: /alben/pyrenaeen-2024/images/dscf4929.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person in Shorts klettert von unten gesehen über Felsen"
     hero: false
   - file: /alben/pyrenaeen-2024/images/dscf4849-2.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Bergtal mit einzelner Kiefer und Gipfeln unter Wolken"
     hero: false
   - file: /alben/pyrenaeen-2024/images/dscf5479-2.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Bach im Tal vor rot angestrahltem Berg im Abendlicht"
     hero: false
   - file: /alben/pyrenaeen-2024/images/dscf5482-2.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Felsiger Berggipfel im roten Abendlicht unter rosa Wolken"
     hero: false
 albumRequest: false
 gross: false

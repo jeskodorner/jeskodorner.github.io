@@ -26,24 +26,24 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/aia/images/dscf0046.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Lagerfeuer mit Funken in der Dunkelheit"
   - file: /alben/aia/images/dscf0276.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Mann mit Zigarette und eine Frau auf einer Terrasse bei Nacht"
   - file: /alben/aia/images/dscf0313.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Mann mit Brille und Hand am Kopf am Sandstrand vor dem Meer"
   - file: /alben/aia/images/dscf0860.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person und zwei schwarze Hunde an einem steinigen Strand"
   - file: /alben/aia/images/dscf1137.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Wellen und Bergsilhouette am Meer im Abendlicht"
   - file: /alben/aia/images/dscf1185.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Steinstrand mit Wellen und Bergen unter rosa Abendhimmel"
   - file: /alben/aia/images/dscf2176.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Zotteliger Hund liegt auf Fliesenboden vor einer gekachelten Wand"
   - file: /alben/aia/images/dscf2236-2.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Fischerboot mit Möwenschwarm auf dem Meer vor einer Küste"
   - file: /alben/aia/images/dscf2261.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Person sitzt auf einer Mauer am Meer neben Taschen"
   - file: /alben/aia/images/dscf9065.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Zwei schwarze Hunde stehen in einer orangefarbenen Wasserpfütze"
 cover: /alben/aia/images/dscf1137.jpg
 ---

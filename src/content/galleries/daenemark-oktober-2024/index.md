@@ -26,9 +26,9 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/daenemark-oktober-2024/images/dscf6734.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Sonnenuntergang über dem Meer mit Gras im Vordergrund"
   - file: /alben/daenemark-oktober-2024/images/dscf6786.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Steile Felswand am Meer, schwarzweiß"
 location: Dänemark
 cover: /alben/daenemark-oktober-2024/images/dscf6734.jpg
 ---

@@ -11,34 +11,34 @@ showExif: true
 cover: /alben/daenemark-februar-2026/images/dscf1361.jpg
 images:
   - file: /alben/daenemark-februar-2026/images/dscf1197.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Küstenlandschaft mit Dünengras unter bewölktem Himmel"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1198.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Doppelbelichtung aus Wolken, Meer und Strukturen"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1227.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Zwei kleine Personen laufen am Strand entlang"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1252.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Drei Personen tragen nachts Äste über einen Weg"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1356.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Beine einer Person im Schnee, überlagert von einer zweiten Gestalt"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1361.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person in schwarzer Kapuzenjacke am verschneiten Strand mit Häusern"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1462.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Verschneiter Parkplatz vor einem Wohnblock mit Fahnenmast"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1476.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Verschneite Glastüren mit Schildern an einem Eingang"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1485.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Passanten mit Einkaufstüten auf einer verschneiten Straße"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1526.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweiß: Fische schwimmen unter Wasser, drei große im Vordergrund"
     hero: false
 albumRequest: false
 ---

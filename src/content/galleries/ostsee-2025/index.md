@@ -26,7 +26,7 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/ostsee-2025/images/dscf6969.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Vier Personen am Ostseestrand, zwei umarmen sich lachend"
 location: Ostsee
 cover: /alben/ostsee-2025/images/dscf6969.jpg
 portfolio:

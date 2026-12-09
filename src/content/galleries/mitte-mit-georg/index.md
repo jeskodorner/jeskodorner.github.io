@@ -26,7 +26,7 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/mitte-mit-georg/images/dscf1990.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Älterer Mann mit Mütze und Rollkoffer steigt eine Treppe hinauf"
 location: Berlin-Mitte
 cover: /alben/mitte-mit-georg/images/dscf1990.jpg
 ---

@@ -26,10 +26,10 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/schilf-2020/images/dsc00002-1.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schilfhalme spiegeln sich im Wasser unter bewölktem Himmel"
   - file: /alben/schilf-2020/images/dsc00016-1.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Hohes Schilf im Gegenlicht vor dunklem Wasser"
   - file: /alben/schilf-2020/images/dsc00039.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Nahaufnahme von Schilfblättern mit Wassertropfen auf dem Wasser"
 cover: /alben/schilf-2020/images/dsc00016-1.jpg
 ---

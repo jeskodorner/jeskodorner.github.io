@@ -14,31 +14,31 @@ showExif: true
 cover: /alben/love-exercise/images/love-exercise-jesko-dorner-31.jpg
 images:
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-52.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person kniet im Atelier vor einem großen Gemälde, links Kameracrew"
     hero: false
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-03.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Mann im weißen Hemd mit Farbspritzern hält eine Farbdose"
     hero: false
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-06.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweißbild einer Person, die hockend mit einem Pinsel auf dem Boden malt"
     hero: false
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-07.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau in weißem Oberteil beugt sich konzentriert über Farbdose"
     hero: false
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-10.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Atelier mit Filmteam, junge Frau sitzt an einem Tisch"
     hero: false
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-27.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Junge Frau kniet im Atelier, eine andere Person hält eine Schachuhr"
     hero: false
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-31.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Mann hockt nachdenklich im Atelier, dahinter Filmteam und Lichtstative"
     hero: false
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-37.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Frau in weißem Kleid beugt sich im Gegenlicht über ein Bild"
     hero: false
   - file: /alben/love-exercise/images/love-exercise-jesko-dorner-55.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Schwarzweißbild von Händen und Farbdosen auf einem Gemälde am Boden"
     hero: false
 albumRequest: true
 ---

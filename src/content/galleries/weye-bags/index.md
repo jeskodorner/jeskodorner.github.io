@@ -26,25 +26,25 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/weye-bags/images/dscf5812.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person in blauer Regenjacke hockt mit Jeanstasche auf einer Brücke"
   - file: /alben/weye-bags/images/dscf5813.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit Kapuze und Jeanstasche hockt auf einem Brückengeländer"
   - file: /alben/weye-bags/images/dscf5823.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person in blauer Jacke hält an einem Geländer eine Jeanstasche"
   - file: /alben/weye-bags/images/dscf5828-cover-bild.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit Cap und Kapuze lehnt mit Jeanstasche an einem Brückengeländer"
   - file: /alben/weye-bags/images/dscf5853.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person auf grüner Bank hält eine Jeanstasche auf dem Schoß"
   - file: /alben/weye-bags/images/dscf5861.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit Cap sitzt auf grüner Bank und öffnet eine Jeanstasche"
   - file: /alben/weye-bags/images/dscf5878.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit Cap und Jeanstasche steht an einem Geländer am Wasser"
   - file: /alben/weye-bags/images/dscf5926-test.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Mehrfachbelichtung: dieselbe Person mit Tasche mehrfach auf einem Parkweg"
   - file: /alben/weye-bags/images/dscf5928.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person von hinten mit Jeanstasche auf einer Straße mit parkenden Autos"
   - file: /alben/weye-bags/images/dscf5935.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit Jeanstasche von hinten in einer offenen Holztür"
 cover: /alben/weye-bags/images/dscf5828-cover-bild.jpg
 portfolio:
   # Portfolio: im Portfolio zeigen, Vorschaufoto (zugleich Titelbild), Fotos der Mappe, Name, Beschreibung

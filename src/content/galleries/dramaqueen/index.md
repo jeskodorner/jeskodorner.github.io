@@ -4,8 +4,7 @@ slug: dramaqueen
 date: 2026-09-23
 location: Berlin
 description: >-
-  Für den Theaterkurs der ESBZ hat Yael als Kostümbildnerin einige Hemden
-  gestaltet. Fotos in Berlin Mitte. Emilian als Model, Fujifilm x-t3. 
+  Für den Theaterkurs der ESBZ hat Yael als Kostümbildnerin einige Hemden gestaltet. Fotos in Berlin Mitte. Emilian als Model, Fujifilm x-t3. 
 visibility: public
 portfolio:
   zeigen: true
@@ -14,13 +13,13 @@ portfolio:
 showExif: true
 images:
   - file: /alben/dramaqueen/images/dscf6951.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person im Rüschenoberteil geht von hinten durch einen dunklen Gang"
     hero: false
   - file: /alben/dramaqueen/images/dscf7192.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person mit bunt bedrucktem Oberteil blickt vor Betonwand nach oben, dahinter weitere Personen"
     hero: false
   - file: /alben/dramaqueen/images/dscf7235.jpg
-    alt: "[PLATZHALTER]"
+    alt: "Person im verzierten Oberteil geht an einer Laderampe entlang"
     hero: false
 albumRequest: false
 gross: false
