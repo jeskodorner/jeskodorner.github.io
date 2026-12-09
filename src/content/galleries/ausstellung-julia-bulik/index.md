@@ -50,5 +50,5 @@ images:
     alt: Künstlerin und Bekannte
     hero: false
 albumRequest: false
-gross: true
+gross: false
 ---
