@@ -51,11 +51,24 @@ const galleryImage = z
     ),
     /** Als Hero-Bild auf der Startseite verwenden */
     hero: z.boolean().default(false),
-    /** Wichtigster Bildbereich bei Vollbild-Zuschnitt, z. B. "50% 30%" (waagerecht senkrecht). Standard: Mitte */
-    focus: opt(
-      z.string().regex(/^\d{1,3}% \d{1,3}%$/, {
-        error: 'focus bitte als "50% 30%" angeben (waagerecht senkrecht).',
-      }),
+    /** Wichtigster Bildbereich bei Vollbild-Zuschnitt. Seit 09.12.2026 einfach „x;y“ von -5 bis 5 (auch „x:y“):
+     *  x -5 = ganz links, 5 = ganz rechts; y 5 = ganz oben, -5 = ganz unten; „0;0“ = Mitte. Wird intern zu „50% 30%“
+     *  (das alte Format geht weiter). Standard: Mitte */
+    focus: z.preprocess(
+      (v) => {
+        const t = String(v ?? '').trim();
+        const m = /^(-?\d+(?:[.,]\d+)?)\s*[;:]\s*(-?\d+(?:[.,]\d+)?)$/.exec(t);
+        if (!m) return v;
+        const clamp = (n: number) => Math.max(-5, Math.min(5, n));
+        const x = clamp(Number(m[1].replace(',', '.')));
+        const y = clamp(Number(m[2].replace(',', '.')));
+        return `${Math.round(50 + x * 10)}% ${Math.round(50 - y * 10)}%`;
+      },
+      opt(
+        z.string().regex(/^\d{1,3}% \d{1,3}%$/, {
+          error: 'Ausschnitt bitte als „x;y“ von -5 bis 5 angeben, z. B. „0;3“ (etwas oberhalb der Mitte).',
+        }),
+      ),
     ),
     exif: opt(exifOverride),
   })

@@ -6,6 +6,8 @@
 # im README und in der Git-Geschichte).
 
 settings:
+  # Seite „Cache“ im CMS: zwischengespeicherte Daten leeren, falls Alben/Fotos veraltet oder unvollständig erscheinen
+  cache: true
   commit:
     templates:
       create: "Neu im CMS: {path}"
@@ -89,11 +91,9 @@ content:
     # seit 09.12.2026: in Etappen laden – vorher brach das Laden der vielen Album-Ordner (mit allen Fotos) ab, und
     # die Hälfte der Alben erschien nur als Ordner ohne Titel, ließ sich nicht öffnen
     large: true
+    # Liste statt Baum (seit 09.12.2026): im Baum erkannte das CMS viele Album-Ordner nicht als Album (nur Ordner,
+    # nicht zu öffnen). Die Liste zeigt jedes Album direkt mit Titel.
     view:
-      layout: tree
-      node:
-        filename: index.md
-        hideDirs: others
       fields: [title, slug, date, visibility]
     # Löschen seit 23.11.2026 erlaubt: das CMS löscht nur index.md, Fotos und meta.json räumt GitHub danach auf
     # (scripts/cleanup-albums.mjs). Neue Alben entstehen über „Fotos hochladen“, Ordner umbenennen bleibt gesperrt
@@ -209,7 +209,7 @@ content:
           - name: focus
             label: Ausschnitt (optional)
             type: string
-            description: Wichtigster Bereich, waagerecht und senkrecht, z. B. „50% 20%“ (oben), „50% 50%“ (Mitte).
+            description: "Wichtigster Bereich als x;y von -5 bis 5. x: -5 links, 5 rechts. y: 5 oben, -5 unten. Mitte = 0;0, etwas weiter oben = 0;3."
           - { name: originalUrl, label: Link zum Original (optional), type: string, hidden: true }
           - { name: hero, label: Hero-Bild (alt), type: boolean, hidden: true }
       - { name: body, label: Text unter dem Titel (optional), type: rich-text }

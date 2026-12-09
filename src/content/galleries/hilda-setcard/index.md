@@ -20,7 +20,7 @@ cover: /alben/hilda-setcard/images/hilda-setcard-gesicht.jpg
 images:
   - file: /alben/hilda-setcard/images/hilda-setcard-gesicht.jpg
     alt: Porträt einer jungen Frau in schwarzem Top vor rostiger Wand
-    focus: 50% 30%
+    focus: "0;2"
     hero: false
   - file: /alben/hilda-setcard/images/hilda-setcard-profil.jpg
     alt: Junge Frau im Profil in schwarzem Top vor rostiger Wand

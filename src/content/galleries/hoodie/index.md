@@ -17,11 +17,11 @@ cover: /alben/hoodie/images/dsc01438.jpg
 images:
   - file: /alben/hoodie/images/dsc01421.jpg
     alt: "Junge Person mit roter Kapuze zieht nachts am Kragen"
-    focus: 50% 12%
+    focus: "0;3,8"
     hero: false
   - file: /alben/hoodie/images/dsc01438.jpg
     alt: "Person im bunten Hoodie sitzt nachts auf einem Fahrrad in der Stadt"
-    focus: 50% 15%
+    focus: "0;3,5"
     hero: true
   - file: /alben/hoodie/images/dsc01413.jpg
     alt: "Person im roten Licht auf einem Fahrrad, verwischte Gestalt im Vordergrund"

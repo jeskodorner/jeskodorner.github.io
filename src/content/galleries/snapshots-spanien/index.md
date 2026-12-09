@@ -36,7 +36,7 @@ images:
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3604.jpg
     alt: "Person springt abends vor dunkelblauem Himmel über eine Uferpromenade"
-    focus: 50% 20%
+    focus: "0;3"
     hero: false
   - file: /alben/snapshots-spanien/images/dscf3758.jpg
     alt: "Rotes Verbotsschild neben Hecke und Palme vor ruhigem Meer"
