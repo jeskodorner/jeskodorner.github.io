@@ -3,7 +3,7 @@ title: "Marseille 2026 "
 slug: marseille-2026
 date: 2026-07-17
 location: Marseille
-description: "[PLATZHALTER]"
+description: Sommerurlaub in Marsille. 9 Tage, 35°C, Essen, Meer und gute Laune
 visibility: public
 portfolio:
   zeigen: false
@@ -47,6 +47,6 @@ images:
   - file: /alben/snapshots-marseille-2026/images/p1090423.jpg
     alt: "[PLATZHALTER]"
     hero: false
-albumRequest: false
+albumRequest: true
 gross: false
 ---
