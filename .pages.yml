@@ -86,6 +86,9 @@ content:
     type: collection
     path: src/content/galleries
     subfolders: true
+    # seit 09.12.2026: in Etappen laden – vorher brach das Laden der vielen Album-Ordner (mit allen Fotos) ab, und
+    # die Hälfte der Alben erschien nur als Ordner ohne Titel, ließ sich nicht öffnen
+    large: true
     view:
       layout: tree
       node:
