@@ -60,9 +60,14 @@
     "frueher": []
   },
   "fussballtikot-yael-und-hilda": {
-    "slug": "fussballtikot-yael-und-hilda",
+    "slug": "fussballtikot",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "fussballtikot-yael-und-hilda",
+        "visibility": "public"
+      }
+    ]
   },
   "hiddensee-mit-yael": {
     "slug": "hiddensee",
