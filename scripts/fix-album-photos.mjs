@@ -55,6 +55,30 @@ for (const e of await fs.readdir(galleriesRoot, { withFileTypes: true })) {
   const listed = new Set(
     (doc.get('images')?.toJSON?.() ?? []).map((i) => String(i?.file ?? '').split('/').pop()).filter(Boolean),
   );
+  // Unterscheiden (seit 09.12.2026): Steht ein Foto nicht in der Liste, aber in meta.json, war es schon aufbereitet und
+  // wurde im CMS aus der Liste gelöscht → Datei und Eintrag weg. Nur Dateien, die auch meta.json nicht kennt, sind neue
+  // Uploads. (Vorher galt jede nicht gelistete Datei als Upload – gelöschte Fotos kamen beim Bauen zurück.)
+  const metaPath = path.join(dir, 'meta.json');
+  const meta = (await exists(metaPath)) ? JSON.parse(await fs.readFile(metaPath, 'utf8')) : { images: {} };
+  const known = new Set(Object.keys(meta.images ?? {}));
+  const removed = [];
+  for (const f of await listFiles()) {
+    if (listed.has(f) || !known.has(f)) continue;
+    await fs.rm(path.join(imagesDir, f), { force: true });
+    delete meta.images[f];
+    removed.push(f);
+  }
+  if (removed.length) {
+    await fs.writeFile(metaPath, `${JSON.stringify(meta, null, 2)}\n`);
+    console.log(`  − ${folder}: ${removed.length} im CMS gelöschte(s) Foto(s) entfernt: ${removed.join(', ')}`);
+    // Verweise darauf (Vorschaufoto, Titelbild, Mappe) entfernen – dann gilt wieder das erste Foto
+    const gone = (v) => removed.includes(String(v ?? '').split('/').pop());
+    if (gone(doc.getIn(['portfolio', 'vorschau']))) doc.deleteIn(['portfolio', 'vorschau']);
+    if (gone(doc.get('cover'))) doc.delete('cover');
+    const fotos = doc.getIn(['portfolio', 'fotos'], true);
+    if (fotos?.items) fotos.items = fotos.items.filter((n) => !gone(n?.value ?? n));
+    await fs.writeFile(indexPath, joinFrontmatter(doc.toString({ lineWidth: 0 }), body));
+  }
   const raw = (await listFiles()).filter((f) => !listed.has(f));
   // Feld „Neue Fotos hinzufügen“ im Album (CMS, seit 09.12.2026): per Drag & Drop in photos-uploads/ hochgeladen.
   // Die Fotos kommen ins Album, das Feld wird danach geleert.
