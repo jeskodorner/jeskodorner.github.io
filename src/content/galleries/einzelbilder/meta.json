@@ -1,11 +1,11 @@
 {
   "images": {
     "dscf4376.jpg": {
-      "source": "DSCF4376.jpg",
+      "source": "dscf4376.jpg",
       "width": 2400,
       "height": 1579,
-      "color": "#816c59",
-      "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADwAwCdASoYABAAPt1gp00opaOiMAgBEBuJQBOmUABpDZ6bqvocxFlgAP3Ll+sR5K8tUBrFPIPXQQk1SrrG0gipujS0KweDs/ZVLWsPwyUDJFbhzHaW/5r+wSdlYqaa74TZq0qB+SPEeXUAAAA=",
+      "color": "#7a6757",
+      "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwAwCdASoYABAALqVut1ujKKioiICkSyAE6A7gDxqsBsD5CxdSHjgAAP3MY+O931ztnPR48vM0xnHkPPIz2FD8AhaqbdzJFE99wUpXKwkuXJup9Tk3FIlq+EUpFn7vPHikPc5KdSX9OHd1gNV/eNzwAAA=",
       "exif": {
         "camera": "Fujifilm X-T3",
         "lens": "XF18-55mmF2.8-4 R LM OIS",
@@ -14,6 +14,22 @@
         "iso": 2500,
         "focalLength": 18,
         "date": "2025-02-10T14:28:42"
+      }
+    },
+    "dscf4388.jpg": {
+      "source": "dscf4388.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#504234",
+      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADwBACdASoYABIAPtFapUyoJaOiMAwBABoJYwC06B7G0LECASR3NISULFvCRPOEnAAA/FD3K0uQNpZg7Bz55w9Fg9ENNyzix8g/R6sIcOb3M38MfnihzFFG/vYbeitcKZtFQy2ElJ8knRSSTntpOrGEQmAAAA==",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF18-55mmF2.8-4 R LM OIS",
+        "aperture": 4,
+        "shutter": "1/125",
+        "iso": 3200,
+        "focalLength": 55,
+        "date": "2025-02-10T14:29:42"
       }
     }
   }
