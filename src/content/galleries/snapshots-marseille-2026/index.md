@@ -5,7 +5,7 @@ date: 2026-07-17
 location: Marseille
 description: >-
   Sommerurlaub in Marsille. 9 Tage, 35°C, Essen, Meer und gute Laune. Viel mit
-  Spiegelungen experimentiert
+  Spiegelungen experimentiert.
 visibility: public
 portfolio:
   zeigen: false
@@ -28,9 +28,6 @@ images:
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090283.jpg
     alt: Schatten von Tauben auf einer Zeltplane
-    hero: false
-  - file: /alben/snapshots-marseille-2026/images/p1090298.jpg
-    alt: Kugel und convexe Spiegelung
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090301.jpg
     alt: Kugel und convexe Spiegelung nah
