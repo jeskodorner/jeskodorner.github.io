@@ -7,7 +7,7 @@ year: 2024
 # roles: ["Kamera", "Schnitt"]
 # Vorschaubild (lokal gespeichert, damit beim Seitenaufruf nichts von YouTube geladen wird)
 still: ./images/wuschewier.jpg
-stillAlt: "[PLATZHALTER]"
+stillAlt: "Zwei junge Männer mit Helmen an einem Moped auf einem Feldweg in der Abenddämmerung"
 color: orange
 order: 5
 ---

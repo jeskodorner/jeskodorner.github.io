@@ -7,7 +7,7 @@ youtube: "https://youtu.be/yESSsgfX_DA"
 # roles: ["Kamera", "Schnitt"]
 # Vorschaubild (lokal gespeichert, damit beim Seitenaufruf nichts von YouTube geladen wird)
 still: ./images/protectora-el-cau.jpg
-stillAlt: "[PLATZHALTER]"
+stillAlt: "Fröhlicher Hund mit offenem Maul schaut nach oben in die Kamera"
 color: green
 order: 0
 ---

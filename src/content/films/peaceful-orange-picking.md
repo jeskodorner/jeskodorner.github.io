@@ -7,7 +7,7 @@ youtube: "https://youtu.be/L_KqwPinNzI"
 # roles: ["Kamera", "Schnitt"]
 # Vorschaubild (lokal gespeichert, damit beim Seitenaufruf nichts von YouTube geladen wird)
 still: ./images/peaceful-orange-picking.jpg
-stillAlt: "[PLATZHALTER]"
+stillAlt: "Junger Mann pflückt Orangen von einem Baum"
 color: orange
 order: 4
 ---

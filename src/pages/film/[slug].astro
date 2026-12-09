@@ -20,7 +20,7 @@ import { responsive } from '../../lib/images';
 import { useTranslations } from '../../i18n';
 import { tidyTitle } from '../../lib/text';
 import { cardImage } from '../../lib/og';
-import { getFilms, filmTeaser, filmUrl, filmPreview, type Film } from '../../lib/films';
+import { getFilms, filmTeaser, filmUrl, filmPreview, filmAlt, type Film } from '../../lib/films';
 import { videoInfo } from '../../lib/video';
 
 export async function getStaticPaths() {
@@ -76,7 +76,7 @@ const bts = await Promise.all(
 );
 ---
 
-<BaseLayout title={d.title} description={filmTeaser(film) || t.film.intro} image={cardImage(`film/${film.id}`, d.stillAlt ?? d.coverAlt)}>
+<BaseLayout title={d.title} description={filmTeaser(film) || t.film.intro} image={cardImage(`film/${film.id}`, filmAlt(film, 'still'))}>
   <article>
     <div class="g-band">
       <div class="container container--wide film">
@@ -106,14 +106,14 @@ const bts = await Promise.all(
             d.video && d.still ? (
               <LoopVideo file={d.video} poster={d.still} alt={`Film „${d.title}“, ohne Ton, läuft in Schleife`} class="still" />
             ) : d.youtube ? (
-              <YouTube id={d.youtube} title={isTrailer ? `${d.title} (${t.film.trailer})` : d.title} still={d.still} stillAlt={d.stillAlt} color={d.color} eager sizes={playerSizes} />
+              <YouTube id={d.youtube} title={isTrailer ? `${d.title} (${t.film.trailer})` : d.title} still={d.still} stillAlt={filmAlt(film, 'still')} color={d.color} eager sizes={playerSizes} />
             ) : (
               <>
                 {posterOnly && d.poster && (
-                  <Picture src={d.poster} alt={d.posterAlt ?? ''} sizes="(min-width: 1000px) 30vw, 70vw" loading="eager" fetchpriority="high" class="still poster" />
+                  <Picture src={d.poster} alt={filmAlt(film, 'poster')} sizes="(min-width: 1000px) 30vw, 70vw" loading="eager" fetchpriority="high" class="still poster" />
                 )}
                 {!posterOnly && d.still && (
-                  <Picture src={d.still} alt={d.stillAlt ?? ''} sizes={playerSizes} loading="eager" fetchpriority="high" class="still" />
+                  <Picture src={d.still} alt={filmAlt(film, 'still')} sizes={playerSizes} loading="eager" fetchpriority="high" class="still" />
                 )}
                 {d.link && (
                   <a class="btn btn--solid watch" href={d.link} target="_blank" rel="noopener noreferrer">

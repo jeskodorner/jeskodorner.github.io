@@ -7,7 +7,7 @@ youtube: "https://youtu.be/BGQW-PVmkUM"
 # roles: ["Kamera", "Schnitt"]
 # Vorschaubild (lokal gespeichert, damit beim Seitenaufruf nichts von YouTube geladen wird)
 still: ./images/kunst-kel.jpg
-stillAlt: "[PLATZHALTER]"
+stillAlt: "Junge Frau in einem Zimmer mit Kleiderstange, Fahrrad und Pflanzen"
 color: green
 order: 1
 ---
