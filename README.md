@@ -219,9 +219,6 @@ Die Formulare stehen in `.pages.yml`. Jede Speicherung ist ein Commit auf `main`
   eigenen Umbruch setzt man im CMS mit Enter im Feld „Titel“ (Album) oder „Name der Mappe“, z. B. „Matvey –“ ⏎
   „Love Exercise“ – er gilt in den großen Überschriften (Album, Mappe, Portfolio, Galerie, Vorher/Nächste); im
   Seitentitel des Browsers und in der Vorschau beim Teilen wird daraus ein Leerzeichen (`titleHtml` in src/lib/text.ts).
-- **Steckbrief** (Album → „Steckbrief“, seit 09.12.2026): Kamera, Model, Kostümdesign/Styling, weitere Beteiligte
-  (Rolle + Name, beliebig viele), Intention und ein freier Satz; dazu der Ort aus „Ort“. Steht auf der Albumseite unter
-  dem Kopf, nur ausgefüllte Angaben; ohne eigene Angaben erscheint er nicht.
 - **Fotos zu einem bestehenden Album** (seit 09.12.2026): unter „Alben“ das Album öffnen, Fotos ins Feld „Neue Fotos
   hinzufügen“ ziehen, speichern. GitHub nimmt sie beim Bauen ins Album auf (`scripts/fix-album-photos.mjs`: verkleinern,
   GPS weg, Beschreibung aus Lightroom oder `[PLATZHALTER]`) und leert das Feld. Unter „Fotos hochladen“ erkennt das Feld
