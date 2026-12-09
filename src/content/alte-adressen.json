@@ -170,9 +170,14 @@
     "frueher": []
   },
   "snapshots-marseille-2026": {
-    "slug": "snapshots-marseille-2026",
+    "slug": "marseille-2026",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "snapshots-marseille-2026",
+        "visibility": "public"
+      }
+    ]
   },
   "snapshots-spanien": {
     "slug": "spanien-strand",
