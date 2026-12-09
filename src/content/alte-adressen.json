@@ -45,9 +45,14 @@
     "frueher": []
   },
   "festival-nonostar-2025": {
-    "slug": "festival-nonostar-2025",
+    "slug": "nonostar-festival-2025",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "festival-nonostar-2025",
+        "visibility": "public"
+      }
+    ]
   },
   "fusion-2025-keramik-julia-bulik": {
     "slug": "fusion-2025-keramik-julia-bulik",
@@ -165,9 +170,14 @@
     "frueher": []
   },
   "snapshots-marseille-2026": {
-    "slug": "snapshots-marseille-2026",
+    "slug": "marseille-2026",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "snapshots-marseille-2026",
+        "visibility": "public"
+      }
+    ]
   },
   "snapshots-spanien": {
     "slug": "spanien-strand",
