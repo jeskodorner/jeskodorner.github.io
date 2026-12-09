@@ -18,6 +18,7 @@ images:
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6712.jpg
     alt: Junge Frau in grauem Kleid lehnt an einem Fotoautomaten
+    focus: 0:-2
     hero: false
 albumRequest: false
 gross: false
