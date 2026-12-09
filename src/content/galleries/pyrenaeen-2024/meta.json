@@ -1,7 +1,7 @@
 {
   "images": {
     "dscf4849.jpg": {
-      "source": "DSCF4849.jpg",
+      "source": "dscf4849.jpg",
       "width": 2400,
       "height": 1600,
       "color": "#919d8c",
@@ -17,7 +17,7 @@
       }
     },
     "dscf4929.jpg": {
-      "source": "DSCF4929.jpg",
+      "source": "dscf4929.jpg",
       "width": 1600,
       "height": 2400,
       "color": "#b79962",
@@ -33,11 +33,11 @@
       }
     },
     "dscf4930.jpg": {
-      "source": "DSCF4930.jpg",
+      "source": "dscf4930.jpg",
       "width": 1600,
       "height": 2400,
       "color": "#a1976e",
-      "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoQABgAPt1ep00opSOiMAgBEBuJbACdMoRwAGUUaxjcVywaAAD5tIZnTOjIDyY1mDWfou+xy8dCQj25KZTe9YXxlbUebZNh+v+4oqzfgPSDXRcyWHFtVPb9Es/8Dr2Yagki1TZCvVDSyMCKJr2M0YAA",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwBACdASoQABgAPt1ap0yopSOiMAgBEBuJbACdMoRwAGUUcV8YjBzlbAAA+bSGqmNwTFsdUNKrz2IVYcLehObQz5qzs6O+KxTf0LjzbJsP1/3FFWb8B6Qa/eZZ3No5l0dk4HXYGR1eqQYKWCez8sg8bTTxsdKAAAA=",
       "exif": {
         "camera": "Fujifilm X-T3",
         "lens": "XF18-55mmF2.8-4 R LM OIS",
@@ -49,7 +49,7 @@
       }
     },
     "dscf4932.jpg": {
-      "source": "DSCF4932.jpg",
+      "source": "dscf4932.jpg",
       "width": 1600,
       "height": 2400,
       "color": "#a39a71",
@@ -65,11 +65,11 @@
       }
     },
     "dscf4934.jpg": {
-      "source": "DSCF4934.jpg",
+      "source": "dscf4934.jpg",
       "width": 1600,
       "height": 2400,
       "color": "#c2b281",
-      "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoQABgAPt1cp0yopSOiMAgBEBuJZAC06A6qyfqI6sY2pmgAAPnWEThxIuxdwYTSyKkGUyqvEwtf5t5FjbSInAec61rXnjyZqkL8erGYAAA=",
+      "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoQABgAPt1cpkyopSOiMAgBEBuJZAC06A6qyfqI6sY2pmgAAPnWEThxIuxdwYTSyKkGUyqvEwtf5t5FjbSInAec61rXnjyZqkL8erGYAAA=",
       "exif": {
         "camera": "Fujifilm X-T3",
         "lens": "XF18-55mmF2.8-4 R LM OIS",
@@ -81,11 +81,11 @@
       }
     },
     "dscf5100.jpg": {
-      "source": "DSCF5100.jpg",
+      "source": "dscf5100.jpg",
       "width": 1600,
       "height": 2400,
       "color": "#9d9176",
-      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwAwCdASoQABgAPt1cpkyopSOiMAgBEBuJZQAAMPA113/MpLKuAAD93zPomXBVZgtqXvW4qP95P/LYeXKBGQqkFJmP7lA23P5idcdtXXr9XeQo1gC30E1rFGKxW/z/aQEFzq89h0AAAA==",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwAwCdASoQABgAPt1cpkyopSOiMAgBEBuJZQAASV0URODRNvwIAAD93zPojQWzk7EFraGENmra3xjilqeBEIyRF3LX7lA23PqjvUqHtyu/IfEBGh4lZ7l22LRtLLW+c5V/eFWVUMyAAA==",
       "exif": {
         "camera": "Fujifilm X-T3",
         "lens": "XF18-55mmF2.8-4 R LM OIS",
@@ -97,7 +97,7 @@
       }
     },
     "dscf5479.jpg": {
-      "source": "DSCF5479.jpg",
+      "source": "dscf5479.jpg",
       "width": 1600,
       "height": 2400,
       "color": "#4f4c40",
@@ -113,7 +113,7 @@
       }
     },
     "dscf5482.jpg": {
-      "source": "DSCF5482.jpg",
+      "source": "dscf5482.jpg",
       "width": 2400,
       "height": 1600,
       "color": "#8d877d",
@@ -129,11 +129,11 @@
       }
     },
     "dscf5836.jpg": {
-      "source": "DSCF5836.jpg",
+      "source": "dscf5836.jpg",
       "width": 2400,
       "height": 1600,
       "color": "#48565f",
-      "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASoYABAAPt1ep00opSOiMAgBEBuJQBOmUABHP2uxFoR2mQagAP0Lh9e/6YRA+pkRiAHuqdEjBgmvZ+rTUmFCydGO+ficifnMwfqMPRizcoAAAA==",
+      "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASoYABAAPt1ep00opSOiMAgBEBuJQBOmUABHP2uxFoR2gCIAAP0Lh9e/6YRA+pkRiAHuqdEjBgmvZ+rTUmFCydGO+ficifnMwfqMPRizcoAAAA==",
       "exif": {
         "camera": "Fujifilm X-T3",
         "lens": "XF18-55mmF2.8-4 R LM OIS",
