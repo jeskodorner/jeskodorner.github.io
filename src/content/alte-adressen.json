@@ -155,9 +155,14 @@
     "frueher": []
   },
   "snapshots-ecuador": {
-    "slug": "snapshots-ecuador",
+    "slug": "ecuador-2026",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "snapshots-ecuador",
+        "visibility": "public"
+      }
+    ]
   },
   "snapshots-marseille-2026": {
     "slug": "marseille-2026",
