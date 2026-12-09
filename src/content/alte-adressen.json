@@ -134,11 +134,6 @@
     "visibility": "public",
     "frueher": []
   },
-  "random-kollektion": {
-    "slug": "random-kollektion",
-    "visibility": "public",
-    "frueher": []
-  },
   "schilf-2020": {
     "slug": "schilf-2020",
     "visibility": "public",
@@ -156,11 +151,6 @@
   },
   "snapshots-andorra": {
     "slug": "snapshots-andorra",
-    "visibility": "public",
-    "frueher": []
-  },
-  "snapshots-berlin": {
-    "slug": "snapshots-berlin",
     "visibility": "public",
     "frueher": []
   },
