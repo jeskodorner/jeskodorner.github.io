@@ -116,6 +116,24 @@ content:
       - { name: date, label: Datum, type: date }
       - { name: location, label: Ort, type: string }
       - { name: description, label: Kurzbeschreibung, type: text, required: true }
+      - name: steckbrief
+        label: Steckbrief
+        type: object
+        description: Steht auf der Albumseite unter dem Titel. Leere Felder werden nicht angezeigt. Der Ort kommt aus dem Feld „Ort“ oben.
+        fields:
+          - { name: kamera, label: Kamera, type: string, description: "z. B. Fujifilm X-T3, 35 mm" }
+          - { name: model, label: Model, type: string }
+          - { name: kostuem, label: Kostümdesign / Styling, type: string }
+          - name: beteiligte
+            label: Weitere Beteiligte
+            type: object
+            list: true
+            description: Je Person die Rolle und den Namen, z. B. „Licht“ – „Ole“.
+            fields:
+              - { name: rolle, label: Rolle, type: string }
+              - { name: name, label: Name, type: string }
+          - { name: intention, label: Intention, type: text, description: Worum ging es dir bei diesen Fotos? }
+          - { name: frei, label: Ein freier Satz, type: text }
       - name: neueFotos
         label: Neue Fotos hinzufügen
         type: image

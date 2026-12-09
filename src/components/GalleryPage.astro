@@ -26,6 +26,17 @@ const { prev, next } = await getNeighbours(gallery);
 const og = cardImage(`album/${gallery.slug}`, gallery.cover.alt);
 const absUrl = new URL(gallery.url, Astro.site ?? site.url).href;
 const hasBody = Boolean(gallery.entry.body?.trim());
+// Steckbrief (seit 09.12.2026): nur ausgefüllte Angaben, Ort aus `location`
+const sb = gallery.entry.data.steckbrief;
+const facts: [string, string][] = [
+  ['Kamera', sb?.kamera],
+  ['Model', sb?.model],
+  ['Kostümdesign', sb?.kostuem],
+  ...(sb?.beteiligte ?? []).map((b) => [b.rolle, b.name] as [string | undefined, string | undefined]),
+  ['Ort', gallery.location],
+].filter((f): f is [string, string] => Boolean(f[0]?.trim() && f[1]?.trim()));
+// erst zeigen, wenn im Steckbrief selbst etwas steht (nur der Ort allein reicht nicht)
+const hasSteckbrief = Boolean(facts.some(([k]) => k !== 'Ort') || sb?.intention || sb?.frei);
 const { Content } = hasBody ? await render(gallery.entry) : { Content: null };
 // Ausschnitt des Fotos im Band oben: `focus` aus index.md, sonst bei Hochformaten das obere Drittel (dort sind meist
 // die Gesichter – mittig schnitt das breite Band sie oft ab), bei Querformaten etwas über der Mitte (seit 23.11.2026,
@@ -125,9 +136,32 @@ const jsonLd = gallery.isUnlisted
     </header>
 
     {
-      (Content || (!gallery.albumRequest && gallery.download) || gallery.isUnlisted) && (
+      (hasSteckbrief || Content || (!gallery.albumRequest && gallery.download) || gallery.isUnlisted) && (
         <div class="g-head container container--wide">
           <div class="intro rise">
+            {
+              hasSteckbrief && (
+                <section class="steckbrief" aria-label="Steckbrief">
+                  {facts.length > 0 && (
+                    <dl class="sb-facts">
+                      {facts.map(([k, v]) => (
+                        <div class="sb-row">
+                          <dt class="label">{k}</dt>
+                          <dd>{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {sb?.intention && (
+                    <div class="sb-text">
+                      <p class="label">Intention</p>
+                      <p>{sb.intention}</p>
+                    </div>
+                  )}
+                  {sb?.frei && <p class="sb-free">{sb.frei}</p>}
+                </section>
+              )
+            }
             {
               Content && (
                 <div class="text prose body">
@@ -320,5 +354,44 @@ const jsonLd = gallery.isUnlisted
   .private :global(svg) {
     flex: none;
     translate: 0 0.15em;
+  }
+  /* Steckbrief: Angaben als ruhige Liste (Bezeichnung klein darüber), darunter Intention und ein freier Satz */
+  .steckbrief {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+    max-width: 62rem;
+  }
+  .sb-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); /* am Handy zwei Spalten */
+    gap: 1rem clamp(1.25rem, 3vw, 2.5rem);
+    margin: 0;
+  }
+  .sb-row dt {
+    color: var(--ink-soft);
+    margin-bottom: 0.2rem;
+  }
+  .sb-row dd {
+    margin: 0;
+    font-size: var(--fs-base);
+    line-height: 1.35;
+  }
+  .sb-text {
+    max-width: 60ch;
+  }
+  .sb-text .label {
+    color: var(--ink-soft);
+    margin-bottom: 0.3rem;
+  }
+  .sb-text p:last-child,
+  .sb-free {
+    font-size: var(--fs-lead);
+    line-height: 1.35;
+    max-width: 50ch;
+  }
+  .sb-free {
+    font-family: var(--font-display);
+    font-weight: var(--display-wght);
+    font-synthesis-weight: none;
   }
 </style>

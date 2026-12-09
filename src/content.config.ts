@@ -107,6 +107,23 @@ const galleries = defineCollection({
        * Mit downloadUrl erscheint zusätzlich „Album öffnen“ – das Passwort setzt du beim Anbieter, nie hier.
        */
       albumRequest: opt(z.boolean()),
+      /** Steckbrief zum Album (seit 09.12.2026): feste Angaben plus weitere Beteiligte, Intention und ein freier Satz.
+       *  Steht auf der Albumseite unter dem Kopf; leere Angaben werden nicht gezeigt. Der Ort kommt aus `location`. */
+      steckbrief: opt(
+        z
+          .object({
+            kamera: opt(z.string().trim()),
+            model: opt(z.string().trim()),
+            kostuem: opt(z.string().trim()),
+            beteiligte: z.preprocess(
+              empty,
+              z.array(z.object({ rolle: opt(z.string().trim()), name: opt(z.string().trim()) })).default([]),
+            ),
+            intention: opt(z.string().trim()),
+            frei: opt(z.string().trim()),
+          })
+          .strict(),
+      ),
       /** CMS „Neue Fotos hinzufügen“ (seit 09.12.2026): hochgeladene Fotos, die GitHub beim Bauen ins Album aufnimmt
        *  (scripts/fix-album-photos.mjs) – danach ist das Feld wieder leer */
       neueFotos: z.preprocess(empty, z.union([z.string(), z.array(z.string())]).optional()),
