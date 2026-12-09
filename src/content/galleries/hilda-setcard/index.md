@@ -1,8 +1,10 @@
 ---
-title: Hilda – Setcard
+title: Hilda Kuhn – Setcard
 slug: hilda-setcard
 date: 2026-05-07
-description: "[PLATZHALTER]"
+description: >-
+  Setcard Fotos mit Hilda im Wedding. Hida Kuhn, Fujifilm x-t3. Macht mir immer
+  spaß mit dir!
 visibility: public
 portfolio:
   zeigen: true
