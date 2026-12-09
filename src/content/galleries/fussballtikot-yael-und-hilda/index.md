@@ -1,9 +1,11 @@
 ---
-title: Fußballtikot | Yael und Hilda
-slug: fussballtikot-yael-und-hilda
+title: "Fußballtikot "
+slug: fussballtikot
 date: 2026-09-17
 location: Berlin
-description: "Kindertrikot von Yael zerschnitten und neu zusammengenäht"
+description: >
+  Kindertrikot von Yael Bulik zerschnitten und neu zusammengenäht. Mit Hilda
+  Kuhn als Model.
 visibility: public
 portfolio:
   zeigen: true
@@ -12,19 +14,26 @@ portfolio:
 showExif: true
 images:
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7354-3.jpg
-    alt: "Junge Frau im Fußballtrikot stemmt die Hände in die Hüften auf Kunstrasenplatz"
+    alt: >-
+      Junge Frau im Fußballtrikot stemmt die Hände in die Hüften auf
+      Kunstrasenplatz
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7361-1.jpg
-    alt: "Junge Frau im Fußballtrikot steht auf Fußballplatz, im Hintergrund Fernsehturm"
+    alt: >-
+      Junge Frau im Fußballtrikot steht auf Fußballplatz, im Hintergrund
+      Fernsehturm
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7393-1.jpg
-    alt: "Junge Frau im Fußballtrikot blickt von oben auf Kunstrasen neben Hütchen"
+    alt: Junge Frau im Fußballtrikot blickt von oben auf Kunstrasen neben Hütchen
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7397-1.jpg
-    alt: "Junge Frau von hinten im Trikot auf dem Fußballplatz, Blick über die Schulter"
+    alt: >-
+      Junge Frau von hinten im Trikot auf dem Fußballplatz, Blick über die
+      Schulter
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7427-1.jpg
-    alt: "Junge Frau liegt im Gras und blickt in die Kamera"
+    alt: Junge Frau liegt im Gras und blickt in die Kamera
     hero: false
 albumRequest: false
+gross: false
 ---
