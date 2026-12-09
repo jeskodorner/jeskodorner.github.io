@@ -52,7 +52,7 @@ content:
       - name: album
         label: Zu einem bestehenden Album hinzufügen (optional)
         type: string
-        description: Leer lassen für ein neues Album. Sonst der Kurzname aus der Adresse, z. B. „hoodie“ für /galerien/hoodie/.
+        description: "Leer lassen für ein neues Album. Einfacher für bestehende Alben: unter „Alben“ das Album öffnen und die Fotos ins Feld „Neue Fotos hinzufügen“ ziehen. Hier geht auch der Kurzname oder Link, z. B. „pyrenaeen-2024“ oder „/galerien/pyrenaeen-2024/“."
       - name: date
         label: Datum
         type: date
@@ -116,6 +116,14 @@ content:
       - { name: date, label: Datum, type: date }
       - { name: location, label: Ort, type: string }
       - { name: description, label: Kurzbeschreibung, type: text, required: true }
+      - name: neueFotos
+        label: Neue Fotos hinzufügen
+        type: image
+        description: "Fotos einfach hierher ziehen (oder „Upload“ und im Fenster alle markieren, ⌘A), dann unten speichern. GitHub nimmt sie beim nächsten Bauen ins Album auf – verkleinert, ohne GPS, Bildbeschreibung aus Lightroom (sonst [PLATZHALTER]) – und leert das Feld wieder. Nach ein paar Minuten stehen sie unten unter „Fotos“."
+        options:
+          media: eingang
+          multiple:
+            max: 300
       - name: visibility
         label: Sichtbarkeit
         type: select

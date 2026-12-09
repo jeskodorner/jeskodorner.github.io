@@ -107,6 +107,9 @@ const galleries = defineCollection({
        * Mit downloadUrl erscheint zusätzlich „Album öffnen“ – das Passwort setzt du beim Anbieter, nie hier.
        */
       albumRequest: opt(z.boolean()),
+      /** CMS „Neue Fotos hinzufügen“ (seit 09.12.2026): hochgeladene Fotos, die GitHub beim Bauen ins Album aufnimmt
+       *  (scripts/fix-album-photos.mjs) – danach ist das Feld wieder leer */
+      neueFotos: z.preprocess(empty, z.union([z.string(), z.array(z.string())]).optional()),
       /** In der Galerie-Übersicht groß und vorne (CMS: „Groß in der Galerie zeigen“, seit 06.12.2026) */
       gross: opt(z.boolean()),
       /** Eigener Teilen-Text; {title} und {url} werden ersetzt */

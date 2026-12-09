@@ -56,12 +56,33 @@ for (const e of await fs.readdir(galleriesRoot, { withFileTypes: true })) {
     (doc.get('images')?.toJSON?.() ?? []).map((i) => String(i?.file ?? '').split('/').pop()).filter(Boolean),
   );
   const raw = (await listFiles()).filter((f) => !listed.has(f));
-  if (raw.length) {
+  // Feld „Neue Fotos hinzufügen“ im Album (CMS, seit 09.12.2026): per Drag & Drop in photos-uploads/ hochgeladen.
+  // Die Fotos kommen ins Album, das Feld wird danach geleert.
+  const neu = (doc.get('neueFotos')?.toJSON?.() ?? doc.get('neueFotos') ?? []);
+  const neuFiles = (Array.isArray(neu) ? neu : [neu])
+    .map((p) => String(p ?? '').trim())
+    .filter(Boolean)
+    .map((p) => {
+      const clean = p.replace(/^\/+/, '');
+      return clean.includes('/') ? path.join(ROOT, clean) : path.join(ROOT, 'photos-uploads', clean);
+    });
+  if (doc.has('neueFotos')) {
+    doc.delete('neueFotos');
+    await fs.writeFile(indexPath, joinFrontmatter(doc.toString({ lineWidth: 0 }), body));
+  }
+  const neuReady = [];
+  for (const f of neuFiles) if (await exists(f)) neuReady.push(f);
+  if (raw.length || neuReady.length) {
     const src = path.join(sourceRoot, folder);
     await fs.mkdir(src, { recursive: true });
     for (const f of raw) {
       await fs.copyFile(path.join(imagesDir, f), path.join(src, f));
       await fs.rm(path.join(imagesDir, f), { force: true });
+    }
+    for (const f of neuReady) {
+      await fs.copyFile(f, path.join(src, path.basename(f)));
+      await fs.rm(f, { force: true });
+      raw.push(path.basename(f));
     }
     const run = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'optimize.mjs'), folder], { stdio: 'inherit', cwd: ROOT });
     if (run.status === 0) console.log(`  + ${folder}: ${raw.length} hochgeladene(s) Foto(s) aufbereitet: ${raw.join(', ')}`);

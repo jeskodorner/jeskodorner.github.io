@@ -61,7 +61,9 @@ for (const entryName of entries.sort()) {
 
   // 1. Album-Ordner
   const existing = (await fs.readdir(galleriesRoot, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
-  const wanted = str(d.album);
+  // Album als Kurzname, Adresse oder ganzer Link („pyrenaeen-2024“, „/galerien/pyrenaeen-2024/“,
+  // „https://jeskodorner.de/galerien/pyrenaeen-2024/“) – zählt nur der letzte Teil (seit 09.12.2026)
+  const wanted = str(d.album).replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop() ?? '';
   let folder = wanted && existing.includes(wanted) ? wanted : wanted ? slugify(wanted) : slugify(title);
   // Bestehendes Album auch über seinen Kurznamen (slug) finden
   if (!existing.includes(folder)) {
