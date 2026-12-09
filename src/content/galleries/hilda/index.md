@@ -3,7 +3,7 @@ title: Hilda
 slug: hilda
 date: 2026-09-09
 description: >-
-  Mode shoot mit Hilda und Yael auf der Museumsinsel. Kostüm: Yael Bulik, Model:
+  Modeshoot mit Hilda und Yael auf der Museumsinsel. Kostüm: Yael Bulik, Model:
   Hilda Kuhn.
 visibility: public
 portfolio:
