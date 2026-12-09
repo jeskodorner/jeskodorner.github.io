@@ -3,7 +3,9 @@ title: "Marseille 2026 "
 slug: marseille-2026
 date: 2026-07-17
 location: Marseille
-description: Sommerurlaub in Marsille. 9 Tage, 35°C, Essen, Meer und gute Laune
+description: >-
+  Sommerurlaub in Marsille. 9 Tage, 35°C, Essen, Meer und gute Laune. Viel mit
+  Spiegelungen experimentiert
 visibility: public
 portfolio:
   zeigen: false
@@ -28,13 +30,13 @@ images:
     alt: Schatten von Tauben auf einer Zeltplane
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090298.jpg
-    alt: Kugel und convexe Spiegellung
+    alt: Kugel und convexe Spiegelung
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090301.jpg
-    alt: Kugel und convexe Spiegellung nah
+    alt: Kugel und convexe Spiegelung nah
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090315.jpg
-    alt: Schatten beim gehen und Metallspiegellung
+    alt: Schatten beim gehen und Metallspiegelung
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090333.jpg
     alt: Dunkler Gang mit bunten Türen
