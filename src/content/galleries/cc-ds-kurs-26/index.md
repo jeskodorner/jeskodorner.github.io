@@ -4,8 +4,7 @@ title: |-
   DS-Kurs ESBZ 2026
 slug: chemistry-check-ds-kurs-esbz-26
 date: 2026-07-05
-description: >-
-  [PLATZHALTER]
+description: "\"Chemistry Check\" Theaterstück des 13. Jahrgangs der ESBZ. Kostüm: Yael Bulik."
 visibility: public
 portfolio:
   zeigen: true
@@ -31,124 +30,94 @@ showExif: true
 cover: /alben/cc-ds-kurs-26/images/cc-jeskodorner-29.jpg
 images:
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-0.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-1.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-2.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-3.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-4.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-5.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-6.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-7.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-8.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-9.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-10.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-11.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-12.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-13.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-14.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-15.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-16.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-17.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-18.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-19.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-20.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-21.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-22.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-23.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-24.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-25.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-26.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-27.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-28.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-29.jpg
-    alt: >-
-      [PLATZHALTER]
+    alt: "[PLATZHALTER]"
     hero: false
 albumRequest: true
 gross: false
