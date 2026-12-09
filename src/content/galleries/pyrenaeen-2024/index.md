@@ -4,11 +4,6 @@ slug: pyrenaeen-2024
 date: 2024-08-07
 location: Pyrenäen
 description: "[PLATZHALTER]"
-neueFotos:
-  - /photos-uploads/dscf4849-2.jpg
-  - /photos-uploads/dscf4929.jpg
-  - /photos-uploads/dscf5479-2.jpg
-  - /photos-uploads/dscf5482-2.jpg
 visibility: public
 portfolio:
   zeigen: false
@@ -42,6 +37,12 @@ images:
   - file: /alben/pyrenaeen-2024/images/dscf5836.jpg
     alt: "[PLATZHALTER]"
     hero: false
+  - file: /alben/pyrenaeen-2024/images/dscf4849-2.jpg
+    alt: "[PLATZHALTER]"
+  - file: /alben/pyrenaeen-2024/images/dscf5479-2.jpg
+    alt: "[PLATZHALTER]"
+  - file: /alben/pyrenaeen-2024/images/dscf5482-2.jpg
+    alt: "[PLATZHALTER]"
 albumRequest: false
 gross: false
 ---
