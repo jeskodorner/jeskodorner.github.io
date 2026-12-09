@@ -5,7 +5,7 @@ title: |-
 slug: love-exercise
 date: 2026-01-15
 description: >-
-  [PLATZHALTER]
+  Die Stimmung am Filmset ist immer besonders: Wie alle zusammen an einer Sache arbeiten, sich die Zeit verliert. Hier meine Fotos am Set von „Love Exercise“.
 visibility: public
 portfolio:
   zeigen: true

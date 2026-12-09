@@ -2,7 +2,7 @@
 title: umgeschneidertes Dirndl
 slug: umgeschneidertes-dirndl
 date: 2026-07-18
-description: "[PLATZHALTER]"
+description: "wilde umdesingung"
 visibility: public
 portfolio:
   zeigen: true

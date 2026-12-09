@@ -3,7 +3,7 @@ title: Dramaqueen
 slug: dramaqueen
 date: 2026-09-23
 location: Berlin
-description: "[PLATZHALTER]"
+description: "Für den Theaterkurs der ESBZ hat Yael als Kostümbildnerin einige Hemden gestaltet. Eines davon ist dieses. Emilian als Model"
 visibility: public
 portfolio:
   zeigen: true

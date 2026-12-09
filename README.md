@@ -1001,7 +1001,8 @@ stapel, projektion; nicht verlinkt, nicht in Suchmaschinen).
 Alle Texte in den Alben (Kurzbeschreibung, Mappen-Beschreibung), alle Bildbeschreibungen (Album-Fotos, Film-Standbilder
 und -Plakate, Porträt „Über mich“) und die von der KI geschriebenen Film-Texte stehen auf `[PLATZHALTER]` – Jesko
 füllt sie selbst im CMS aus. Auch neu hochgeladene Fotos bekommen `[PLATZHALTER]` als Bildbeschreibung. Selbst
-geschriebene Texte (Über mich, „siehst du dich?“, „Kopfkino im Dauerlauf“, Seiten-Einleitungen) blieben. Stand davor:
+geschriebene Texte blieben bzw. wurden am selben Tag zurückgeholt (alles, was zuletzt im CMS geändert wurde: 13
+Album-Kurzbeschreibungen, eine Mappen-Beschreibung, die Plakat-Beschreibungen der Filme, Über mich, Seiten-Einleitungen). Stand davor:
 Tag `alte-version-vor-platzhaltern`. Offene Stellen finden: im Repo nach `[PLATZHALTER]` suchen.
 
 ### Design-Durchgang vom 23.11.2026

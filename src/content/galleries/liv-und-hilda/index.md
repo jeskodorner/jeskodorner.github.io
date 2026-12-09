@@ -2,7 +2,7 @@
 title: Liv und Hilda
 slug: liv-und-hilda
 date: 2026-09-10
-description: "[PLATZHALTER]"
+description: "bunt"
 visibility: public
 portfolio:
   zeigen: false

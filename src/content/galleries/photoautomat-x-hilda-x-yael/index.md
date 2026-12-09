@@ -3,7 +3,7 @@ title: Photoautomat x Hilda x Yael
 slug: photoautomat-x-hilda-x-yael
 date: 2026-09-09
 location: Berlin
-description: "[PLATZHALTER]"
+description: "Berliner Kultur lebt durch den Photoautomat"
 visibility: public
 portfolio:
   zeigen: true

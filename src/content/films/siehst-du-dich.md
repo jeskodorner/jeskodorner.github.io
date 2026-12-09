@@ -5,7 +5,7 @@ format: Kurzfilm
 youtubeArt: film
 anfrage: false
 poster: ./images/siehst-du-dich-poster-1-scaled.jpg
-posterAlt: "[PLATZHALTER]"
+posterAlt: Collage von verschiednen ausschnitten aus dem Film, dunkele Stimmung
 bts:
   - ./images/img-2888.jpg
 ---

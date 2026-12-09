@@ -3,7 +3,7 @@ title: Dänemark, Februar 2026
 slug: daenemark-februar-2026
 date: 2026-02-01
 location: Dänemark
-description: "[PLATZHALTER]"
+description: "Dänemark im Februar, viel Schwarzweiß. Macht mir immer wieder spaß mich im Urlaub neu zu erfinden."
 visibility: public
 portfolio:
   zeigen: false

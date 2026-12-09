@@ -3,7 +3,7 @@ title: Hiddensee
 slug: hiddensee
 date: 2026-04-01
 location: Hiddensee
-description: "[PLATZHALTER]"
+description: "Diese Insel hat mir schon oft in stillen Momenten wärme ins Herz gezaubert."
 visibility: public
 portfolio:
   zeigen: false

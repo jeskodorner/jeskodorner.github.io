@@ -3,7 +3,7 @@ title: Island 2026
 slug: island-2026
 date: 2026-07-01
 location: Island
-description: "[PLATZHALTER]"
+description: "Tausende Male habe ich gehört, wie schön Island sein soll. Dann selber auf einem Berg in der Steinwüste zu stehen, lässt trotzdem meinen Atem stocken:"
 visibility: public
 portfolio:
   zeigen: false

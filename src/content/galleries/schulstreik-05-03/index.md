@@ -3,7 +3,7 @@ title: Schulstreik Wehrpflicht 05.03.26
 slug: schulstreik-05-03
 date: 2026-03-05
 location: Berlin
-description: "[PLATZHALTER]"
+description: "Schulstreik gegen die Wehrpflicht zum und am Potsdamer Platz."
 visibility: public
 portfolio:
   zeigen: true

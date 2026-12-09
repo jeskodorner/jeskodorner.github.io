@@ -2,7 +2,7 @@
 title: Anouk Hoodie
 slug: anouk-hoodie
 date: 2026-01-18
-description: "[PLATZHALTER]"
+description: "Manche Shootings müssen nicht geplant werden. Hoodie von Yael, Model Anouk."
 visibility: public
 portfolio:
   zeigen: true
