@@ -12,40 +12,41 @@ showExif: true
 cover: /alben/snapshots-marseille-2026/images/p1090091.jpg
 images:
   - file: /alben/snapshots-marseille-2026/images/p1090091.jpg
-    alt: "[PLATZHALTER]"
+    alt: Silhouette vor Grafitti
+    caption: Test Bildunterschrift
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090113.jpg
-    alt: "[PLATZHALTER]"
+    alt: Strand durch Zaun
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090117.jpg
-    alt: "[PLATZHALTER]"
+    alt: Meer mit Vorder- und Hintergrund
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090185.jpg
-    alt: "[PLATZHALTER]"
+    alt: Verrückte Spiegelung und Himmel
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090283.jpg
-    alt: "[PLATZHALTER]"
+    alt: Schatten von Tauben auf einer Zeltplane
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090298.jpg
-    alt: "[PLATZHALTER]"
+    alt: Kugel und convexe Spiegellung
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090301.jpg
-    alt: "[PLATZHALTER]"
+    alt: Kugel und convexe Spiegellung nah
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090315.jpg
-    alt: "[PLATZHALTER]"
+    alt: Schatten beim gehen und Metallspiegellung
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090333.jpg
-    alt: "[PLATZHALTER]"
+    alt: Dunkler Gang mit bunten Türen
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090393.jpg
-    alt: "[PLATZHALTER]"
+    alt: Nackte Fußabdrücke auf Boden
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090410.jpg
-    alt: "[PLATZHALTER]"
+    alt: Kinder im Meer
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090423.jpg
-    alt: "[PLATZHALTER]"
+    alt: Menschen am Strand
     hero: false
 albumRequest: true
 gross: false
