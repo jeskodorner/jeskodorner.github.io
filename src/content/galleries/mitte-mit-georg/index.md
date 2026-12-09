@@ -6,8 +6,7 @@ slug: mitte-mit-georg
 date: 2026-05-10
 # location: "Ort"
 # Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "Unterwegs mit Georg in Berlin-Mitte: Straßenfotografie im warmen
-  Licht, ein Mann mit Koffer auf einer Treppe unter Stahlträgern."
+description: "[PLATZHALTER]"
 # Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex
@@ -27,8 +26,7 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/mitte-mit-georg/images/dscf1990.jpg
-    alt: "Mann mit Kappe, Sonnenbrille und Rucksack trägt einen Koffer eine Treppe
-      unter Stahlträgern hinauf."
+    alt: "[PLATZHALTER]"
 location: Berlin-Mitte
 cover: /alben/mitte-mit-georg/images/dscf1990.jpg
 ---

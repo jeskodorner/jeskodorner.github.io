@@ -6,8 +6,7 @@ slug: spanien-juni-2023
 date: 2023-06-25
 # location: "Ort"
 # Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "Spanien im Juni 2023: zwei Hunde am Strand im Abendlicht und ein
-  kleiner Bootshafen mit Steinmole im Dunst."
+description: "[PLATZHALTER]"
 # Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex
@@ -27,14 +26,11 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/spanien-juni-2023/images/dscf100336.jpg
-    alt: "Zwei schwarze Hunde mit Brustgeschirr sitzen am Strand vor dem Meer im
-      Abendlicht"
+    alt: "[PLATZHALTER]"
   - file: /alben/spanien-juni-2023/images/dscf100413.jpg
-    alt: "Kleine Motorboote und Schlauchboote in einem Hafenbecken am Sandstrand,
-      auf der Steinmole stehen Menschen mit Angeln"
+    alt: "[PLATZHALTER]"
   - file: /alben/spanien-juni-2023/images/dscf100421.jpg
-    alt: "Mole aus Felsblöcken mit hohen Straßenlaternen, rechts vertäute
-      Motorboote, am Ende sitzen Menschen beim Angeln"
+    alt: "[PLATZHALTER]"
 location: Spanien
 cover: /alben/spanien-juni-2023/images/dscf100336.jpg
 ---

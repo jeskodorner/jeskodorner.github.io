@@ -7,9 +7,9 @@ youtube: "https://youtu.be/Qm-xUZpwJ7M"
 # roles: ["Kamera", "Schnitt"]
 # Vorschaubild (lokal gespeichert, damit beim Seitenaufruf nichts von YouTube geladen wird)
 still: ./images/lass-ma-pasta-kochn.jpg
-stillAlt: "Lachende Person auf dem Fahrrad unter blauem Himmel mit Wolken, aufgenommen aus der eigenen Perspektive."
+stillAlt: "[PLATZHALTER]"
 color: orange
 order: 3
 ---
 
-Ein Video übers Pasta-Kochen.
+[PLATZHALTER]

@@ -996,6 +996,14 @@ ausprobiert, wirkten wie Präsentations-Effekte). Vorher die Hängung (`Hanging.
 `alte-version-portfolio-haengung`). Weitere ausprobierte Varianten liegen unter `/vorschau-portfolio/` (wischen,
 stapel, projektion; nicht verlinkt, nicht in Suchmaschinen).
 
+### Texte zum Selbst-Ausfüllen (seit 09.12.2026)
+
+Alle Texte in den Alben (Kurzbeschreibung, Mappen-Beschreibung), alle Bildbeschreibungen (Album-Fotos, Film-Standbilder
+und -Plakate, Porträt „Über mich“) und die von der KI geschriebenen Film-Texte stehen auf `[PLATZHALTER]` – Jesko
+füllt sie selbst im CMS aus. Auch neu hochgeladene Fotos bekommen `[PLATZHALTER]` als Bildbeschreibung. Selbst
+geschriebene Texte (Über mich, „siehst du dich?“, „Kopfkino im Dauerlauf“, Seiten-Einleitungen) blieben. Stand davor:
+Tag `alte-version-vor-platzhaltern`. Offene Stellen finden: im Repo nach `[PLATZHALTER]` suchen.
+
 ### Design-Durchgang vom 23.11.2026
 
 Ganze Seite geprüft (Laptop, Tablet, Handy; Prüfregeln der Skills „impeccable“ und „emil-design-eng“, Stand davor im

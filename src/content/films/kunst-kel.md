@@ -7,9 +7,9 @@ youtube: "https://youtu.be/BGQW-PVmkUM"
 # roles: ["Kamera", "Schnitt"]
 # Vorschaubild (lokal gespeichert, damit beim Seitenaufruf nichts von YouTube geladen wird)
 still: ./images/kunst-kel.jpg
-stillAlt: "Eine Person steht in einem hellen Zimmer mit Kleiderständer, Fahrrad und Zimmerpflanzen."
+stillAlt: "[PLATZHALTER]"
 color: green
 order: 1
 ---
 
-Video über Malerei bei Kunst KEL.
+[PLATZHALTER]

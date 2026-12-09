@@ -6,8 +6,7 @@ slug: dollgow-neujahr-2025
 date: 2025-01-03
 # location: "Ort"
 # Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "Neujahr 2025 in Dollgow: unterwegs in einer verschneiten Nacht,
-  mit Taschenlampen und rotem Licht zwischen Schneeflocken und Dunkelheit."
+description: "[PLATZHALTER]"
 # Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex
@@ -29,38 +28,27 @@ mappeVideo: dollgow-neujahr-2025.mp4
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/dollgow-neujahr-2025/images/dscf0584.jpg
-    alt: "Zwei Personen mit Kapuzen lachen in rotem Licht, dahinter kahle Bäume in
-      der Dämmerung."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0797.jpg
-    alt: "Vier Personen auf einem verschneiten Weg bei Nacht, eine Taschenlampe
-      beleuchtet zwei von ihnen, Schnee fällt."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0821.jpg
-    alt: "Person fotografiert mit Kamera und Lampe, daneben eine Person im hellen
-      Mantel im Schneegestöber."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0834.jpg
-    alt: "Dunkle Silhouette einer fotografierenden Person, rechts am Rand eine
-      Person im hellen Mantel, Schnee in violetter Nacht."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0849.jpg
-    alt: "Zwei Personen auf verschneiter Wiese, eine leuchtet die andere mit einer
-      Taschenlampe an, Schnee fällt."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0857.jpg
-    alt: "Eine Person leuchtet mit rotem Licht auf eine kniende Person,
-      Schneeflocken glühen rot, Waldrand bei Nacht."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0861.jpg
-    alt: "Zwei Personen im dichten Schneetreiben, eine grelle Lampe erzeugt Lichthof
-      und Lichtreflexe."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0871.jpg
-    alt: "Eine Person leuchtet mit einer Lampe auf eine hockende, lächelnde Person,
-      Schneeflocken im Licht."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0888.jpg
-    alt: "Hockende Person mit Schal blickt nach oben, rot angestrahlt, daneben die
-      dunkle Silhouette einer stehenden Person."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf0893.jpg
-    alt: "Hockende Person mit Schal blickt in grelles Licht, Schneeflocken leuchten,
-      daneben eine stehende Gestalt im Schatten."
+    alt: "[PLATZHALTER]"
   - file: /alben/dollgow-neujahr-2025/images/dscf1066.jpg
-    alt: "Vier Personen in Winterjacken bei Nacht an einem Zaun, verwischt im
-      Schneefall unter einer Laterne."
+    alt: "[PLATZHALTER]"
 location: Dollgow
 cover: /alben/dollgow-neujahr-2025/images/dscf0893.jpg
 portfolio:

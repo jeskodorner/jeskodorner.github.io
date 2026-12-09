@@ -149,7 +149,7 @@ for (const e of await fs.readdir(galleriesRoot, { withFileTypes: true })) {
         if (!isMap(it)) continue;
         it.set('file', own(String(it.get('file')).split('/').pop()));
         // neues Foto ohne Bildbeschreibung: schlichter Platzhalter wie bei „Fotos hochladen“, sonst baut die Website nicht
-        if (String(it.get('alt') ?? '').trim().length < 3) it.set('alt', `Foto aus „${title}“`);
+        if (String(it.get('alt') ?? '').trim().length < 3) it.set('alt', '[PLATZHALTER]');
       }
     }
     await fs.writeFile(indexPath, joinFrontmatter(latest.toString({ lineWidth: 0 }), body));

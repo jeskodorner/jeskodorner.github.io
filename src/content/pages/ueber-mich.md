@@ -1,8 +1,7 @@
 ---
 lead: Fotografie mit bewegter Perspektive.
 portraitAlt: >-
-  Porträt von Jesko Dorner in orangefarbener Fleecejacke vor dichtem Grün, Blick
-  zur Seite
+  [PLATZHALTER]
 ---
 Ich bin Jesko Dorner und seit vielen Jahren Fotograf aus Leidenschaft. Die Kamera ist bei mir immer dabei. Ob bei Theaterstücken, an Filmsets, bei Porträts und mitten im Alltag. Aus meiner Neugier und dem Wunsch besondere Momente festzuhalten, sind über die Zeit viele Fotoserien und Filmprojekte in zusammenarbeit mit vielen tollen Menschen entstanden.
 

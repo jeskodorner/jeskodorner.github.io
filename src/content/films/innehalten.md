@@ -7,9 +7,9 @@ year: 2025
 # roles: ["Kamera", "Schnitt"]
 # Vorschaubild (lokal gespeichert, damit beim Seitenaufruf nichts von YouTube geladen wird)
 still: ./images/innehalten.jpg
-stillAlt: "Titelkarte des Films „Innehalten“ in gelber Schrift, darunter „von Yael Bulik und Jesko Dorner“."
+stillAlt: "[PLATZHALTER]"
 color: green
 order: 2
 ---
 
-Ein Kurzfilm von Yael Bulik und Jesko Dorner.
+[PLATZHALTER]

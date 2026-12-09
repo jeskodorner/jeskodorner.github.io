@@ -9,7 +9,7 @@
  *   2. Neues Album: index.md mit Titel, Datum, Ort, Text, Sichtbarkeit anlegen.
  *   3. Fotos nach photos-source/<ordner>/ kopieren und `scripts/optimize.mjs <ordner>` laufen lassen (verkleinern,
  *      Wasserzeichen, GPS weg, Aufnahmedaten, Farbe, Platzhalter, Eintrag in index.md, Alt-Text aus Lightroom).
- *   4. Fotos ohne Bildbeschreibung bekommen einen schlichten Platzhalter („Foto aus „Titel““), damit die Website baut –
+ *   4. Fotos ohne Bildbeschreibung bekommen den Platzhalter „[PLATZHALTER]“ (seit 09.12.2026; vorher „Foto aus „Titel““), damit die Website baut –
  *      im CMS unter „Alben“ lässt er sich jederzeit verbessern.
  *   5. Eintrag und hochgeladene Dateien aus dem Eingang löschen.
  * Ohne Einträge im Eingang tut es nichts.
@@ -122,7 +122,7 @@ for (const entryName of entries.sort()) {
       if (!isMap(item)) continue;
       const alt = str(item.get('alt'));
       if (alt.length < 3 || /^(todo|tbd|xxx)\b/i.test(alt)) {
-        item.set('alt', `Foto aus „${albumTitle}“`);
+        item.set('alt', '[PLATZHALTER]');
         filled++;
       }
     }

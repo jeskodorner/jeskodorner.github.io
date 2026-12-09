@@ -3,7 +3,7 @@ title: Fußballtikot | Yael und Hilda
 slug: fussballtikot-yael-und-hilda
 date: 2026-09-17
 location: Berlin
-description: Kindertrikot von Yael zerschnitten und neu zusammengenäht
+description: "[PLATZHALTER]"
 visibility: public
 portfolio:
   zeigen: true
@@ -12,19 +12,19 @@ portfolio:
 showExif: true
 images:
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7354-3.jpg
-    alt: Foto aus „Fußballtikot | Yael und Hilda“
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7361-1.jpg
-    alt: Foto aus „Fußballtikot | Yael und Hilda“
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7393-1.jpg
-    alt: Foto aus „Fußballtikot | Yael und Hilda“
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7397-1.jpg
-    alt: Foto aus „Fußballtikot | Yael und Hilda“
+    alt: "[PLATZHALTER]"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7427-1.jpg
-    alt: Foto aus „Fußballtikot | Yael und Hilda“
+    alt: "[PLATZHALTER]"
     hero: false
 albumRequest: false
 ---

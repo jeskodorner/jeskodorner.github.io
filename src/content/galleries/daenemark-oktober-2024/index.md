@@ -6,9 +6,7 @@ slug: daenemark-oktober-2024
 date: 2024-10-22
 # location: "Ort"
 # Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "Zwei Blicke auf die Küste im Oktober: goldenes Licht über dem Meer
-  mit Wasservögeln zwischen den Steinen und eine steile Felsklippe in
-  Schwarzweiß."
+description: "[PLATZHALTER]"
 # Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex
@@ -28,11 +26,9 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/daenemark-oktober-2024/images/dscf6734.jpg
-    alt: "Goldener Himmel über dem Meer, Wasservögel zwischen Steinen im flachen
-      Wasser, vorn dunkles Ufergras."
+    alt: "[PLATZHALTER]"
   - file: /alben/daenemark-oktober-2024/images/dscf6786.jpg
-    alt: "Steile Felsklippe über dem Meer in Schwarzweiß, auf den Vorsprüngen sitzen
-      dunkle Seevögel."
+    alt: "[PLATZHALTER]"
 location: Dänemark
 cover: /alben/daenemark-oktober-2024/images/dscf6734.jpg
 ---

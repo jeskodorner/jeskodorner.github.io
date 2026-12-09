@@ -6,8 +6,7 @@ slug: ostsee-2025
 date: 2025-04-20
 # location: "Ort"
 # Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "Ein sonniger Tag am Ostseestrand: vier Personen im Sand, zwei
-  davon in einer lachenden Umarmung."
+description: "[PLATZHALTER]"
 # Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex
@@ -27,8 +26,7 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/ostsee-2025/images/dscf6969.jpg
-    alt: "Vier Personen an einem sonnigen Ostseestrand, zwei umarmen sich lachend,
-      daneben zwei weitere Personen."
+    alt: "[PLATZHALTER]"
 location: Ostsee
 cover: /alben/ostsee-2025/images/dscf6969.jpg
 portfolio:

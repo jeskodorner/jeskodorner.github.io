@@ -6,8 +6,7 @@ slug: silvester-2020
 date: 2020-12-31
 # location: "Ort"
 # Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "Ein Bild aus der Silvesternacht 2020: Funken von Feuerwerk auf
-  einem nächtlichen Gehweg."
+description: "[PLATZHALTER]"
 # Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex
@@ -27,7 +26,6 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/silvester-2020/images/dsc00171.jpg
-    alt: "Junge Person beugt sich nachts auf einem Gehweg mit sprühenden Funken über
-      eine Glasflasche"
+    alt: "[PLATZHALTER]"
 cover: /alben/silvester-2020/images/dsc00171.jpg
 ---

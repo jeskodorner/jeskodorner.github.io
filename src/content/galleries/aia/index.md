@@ -6,8 +6,7 @@ slug: aia
 date: 2024-04-23
 # location: "Ort"
 # Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "Eindrücke am Meer: Küste im Abendlicht, ein Fischerboot mit Möwen,
-  Hunde am Wasser, ein Lagerfeuer und Menschen – in Farbe und Schwarzweiß."
+description: "[PLATZHALTER]"
 # Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex
@@ -27,33 +26,24 @@ showExif: true
 # Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/aia/images/dscf0046.jpg
-    alt: "Lagerfeuer bei Nacht, Funken steigen über brennenden Holzscheiten auf."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf0276.jpg
-    alt: "Schwarzweiß: Eine Person mit Brille raucht nachts auf einer Terrasse,
-      daneben eine zweite Person am Tisch."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf0313.jpg
-    alt: "Person mit Brille und wehenden Haaren steht am Sandstrand vor
-      türkisfarbenem Meer, eine Hand an der Stirn."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf0860.jpg
-    alt: "Person läuft am steinigen Ufer und wirft einen Ball Richtung Meer, drei
-      schwarze Hunde rennen mit."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf1137.jpg
-    alt: "Wellen auf dem Meer in der Abenddämmerung, dahinter eine Bergkette unter
-      rosa Himmel."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf1185.jpg
-    alt: "Steiniger Strand mit auslaufenden Wellen, am Horizont Berge im
-      Abendlicht."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf2176.jpg
-    alt: "Zotteliger heller Hund liegt auf rotem Fliesenboden an einer gekachelten
-      Wand."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf2236-2.jpg
-    alt: "Schwarzweiß: Fischerboot auf dem Meer, umkreist von Möwen, im Hintergrund
-      Küste mit Häusern und Bergen."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf2261.jpg
-    alt: "Schwarzweiß: Person sitzt auf einer Kaimauer neben Taschen und blickt aufs
-      Meer, unten Graffiti und ein Fahrrad."
+    alt: "[PLATZHALTER]"
   - file: /alben/aia/images/dscf9065.jpg
-    alt: "Zwei schwarze Hunde stehen in einem Becken mit trübem, ockerfarbenem
-      Wasser."
+    alt: "[PLATZHALTER]"
 cover: /alben/aia/images/dscf1137.jpg
 ---
