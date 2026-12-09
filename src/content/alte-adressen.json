@@ -125,9 +125,14 @@
     "frueher": []
   },
   "photoautomat-x-hilda-x-yael": {
-    "slug": "photoautomat-x-hilda-x-yael",
+    "slug": "photoautomat-berlin",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "photoautomat-x-hilda-x-yael",
+        "visibility": "public"
+      }
+    ]
   },
   "pyrenaeen-2024": {
     "slug": "pyrenaeen-2024",
