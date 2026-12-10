@@ -229,6 +229,8 @@ content:
         label: Groß in der Galerie zeigen
         type: boolean
         description: Das Album steht in der Galerie-Übersicht vorne in einer eigenen Reihe mit großen Titelbildern.
+      # Sammelalbum „Einzelfotos“ (seit 10.12.2026): am Ende der Galerie, neueste Fotos zuerst – nur dort gesetzt
+      - { name: sammlung, label: Sammelalbum Einzelfotos, type: boolean, hidden: true }
 
   # ---------------------------------------------------------------- Filme
   - name: filme

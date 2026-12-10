@@ -125,6 +125,10 @@ const galleries = defineCollection({
       neueFotos: z.preprocess(empty, z.union([z.string(), z.array(z.string())]).optional()),
       /** In der Galerie-Übersicht groß und vorne (CMS: „Groß in der Galerie zeigen“, seit 06.12.2026) */
       gross: opt(z.boolean()),
+      /** Sammelalbum für Einzelfotos, die in kein Album passen (seit 10.12.2026, Album „Einzelfotos“): steht immer
+       *  am Ende der Galerie, neueste Fotos zuerst (nach Aufnahmedatum), jedes Foto zeigt in der Großansicht Monat
+       *  und Jahr (plus eigene Bildunterschrift, z. B. den Ort). Darf leer sein – dann erscheint es nicht. */
+      sammlung: opt(z.boolean()),
       /** Eigener Teilen-Text; {title} und {url} werden ersetzt */
       shareText: opt(z.string()),
       /** Portfolio (seit 22.11.2026 im Album statt in startseite.md): Schalter „Im Portfolio anzeigen“, Vorschaufoto
@@ -143,10 +147,11 @@ const galleries = defineCollection({
           })
           .strict(),
       ),
-      images: z.array(galleryImage).min(1, { error: 'Die Galerie braucht mindestens ein Bild.' }),
+      images: z.preprocess(empty, z.array(galleryImage).default([])),
     })
     .strict()
     .superRefine((g, ctx) => {
+      if (!g.images.length && !g.sammlung) ctx.addIssue({ code: 'custom', path: ['images'], message: 'Die Galerie braucht mindestens ein Bild.' });
       if (g.visibility === 'unlisted' && !/-[a-z0-9]{6,}$/.test(g.slug)) {
         ctx.addIssue({
           code: 'custom',

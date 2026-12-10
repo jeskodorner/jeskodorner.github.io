@@ -65,6 +65,8 @@ export interface Gallery {
   albumRequest: boolean;
   /** In der Galerie-Übersicht groß und vorne */
   featured: boolean;
+  /** Sammelalbum (Einzelfotos): am Ende der Galerie, neueste Fotos zuerst */
+  sammlung: boolean;
   shareText: string;
   entry: CollectionEntry<'galleries'>;
 }
@@ -115,7 +117,13 @@ async function load(): Promise<Gallery[]> {
     if (key && bild && !portfolioCover.has(key)) portfolioCover.set(key, bild);
   }
 
-  const galleries = entries.map((entry) => {
+  const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const shotDate = (e: RawExif) => {
+    const d = e.date ? new Date(e.date) : undefined;
+    return d && !Number.isNaN(d.getTime()) ? d : undefined;
+  };
+  // Leere Sammelalben (Einzelfotos ohne Fotos) erscheinen nicht
+  const galleries = entries.filter((e) => e.data.images.length).map((entry) => {
     const d = entry.data;
     const folder = folderOf(entry);
     if (seen.has(d.slug)) {
@@ -128,7 +136,7 @@ async function load(): Promise<Gallery[]> {
     const meta = metaModules[`/src/content/galleries/${folder}/meta.json`]?.default?.images ?? {};
     const url = `${galleryBasePath(d.visibility)}${d.slug}/`;
 
-    const images: GalleryImage[] = d.images.map((img, i) => {
+    let images: GalleryImage[] = d.images.map((img, i) => {
       const mod = imageModules[`/src/content/galleries/${folder}/images/${img.file}`];
       if (!mod) {
         throw new Error(
@@ -156,6 +164,23 @@ async function load(): Promise<Gallery[]> {
       };
     });
 
+    // Sammelalbum (Einzelfotos): neueste Aufnahme zuerst, Monat und Jahr als Bildunterschrift (vor die eigene)
+    if (d.sammlung) {
+      images = images
+        .map((img, i) => ({ img, i, t: shotDate(img.exif)?.getTime() }))
+        .sort((a, b) => (b.t ?? -Infinity) - (a.t ?? -Infinity) || b.i - a.i)
+        .map(({ img }, i) => {
+          const when = shotDate(img.exif);
+          const month = when ? `${MONATE[when.getMonth()]} ${when.getFullYear()}` : undefined;
+          return {
+            ...img,
+            index: i + 1,
+            hashUrl: `${url}#bild-${i + 1}`,
+            caption: [img.caption, month].filter(Boolean).join(', ') || undefined,
+          };
+        });
+    }
+
     const fromPortfolio = (d.portfolio?.zeigen ? fileOf(d.portfolio.vorschau) : undefined) ?? portfolioCover.get(d.slug) ?? portfolioCover.get(folder);
     const cover =
       (fromPortfolio && images.find((i) => i.file === fromPortfolio)) ||
@@ -167,7 +192,8 @@ async function load(): Promise<Gallery[]> {
       folder,
       slug: d.slug,
       title: d.title,
-      date: d.date,
+      // Sammelalbum: Datum der neuesten Aufnahme
+      date: (d.sammlung && shotDate(images[0]!.exif)) || d.date,
       location: d.location,
       description: d.description,
       color: d.color ?? 'green',
@@ -183,12 +209,14 @@ async function load(): Promise<Gallery[]> {
       // Kasten „Ganzes Album anfordern“: seit 22.11.2026 standardmäßig aus, nur wo eingeschaltet (z. B. CC DS-Kurs)
       albumRequest: d.albumRequest ?? false,
       featured: d.gross ?? false,
+      sammlung: d.sammlung ?? false,
       shareText: d.shareText ?? site.shareText,
       entry,
     } satisfies Gallery;
   });
 
-  galleries.sort((a, b) => b.date.getTime() - a.date.getTime());
+  // neueste zuerst; Sammelalben (Einzelfotos) immer am Ende
+  galleries.sort((a, b) => Number(a.sammlung) - Number(b.sammlung) || b.date.getTime() - a.date.getTime());
   return galleries;
 }
 

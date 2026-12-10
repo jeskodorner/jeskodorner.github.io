@@ -1004,6 +1004,13 @@ ausprobiert, wirkten wie Präsentations-Effekte). Vorher die Hängung (`Hanging.
 `alte-version-portfolio-haengung`). Weitere ausprobierte Varianten liegen unter `/vorschau-portfolio/` (wischen,
 stapel, projektion; nicht verlinkt, nicht in Suchmaschinen).
 
+### Album „Einzelfotos“ (seit 10.12.2026)
+
+Sammelalbum für Fotos, die in kein Album passen (Ordner src/content/galleries/einzelfotos, Feld `sammlung: true`).
+Fotos kommen wie bei jedem Album über „Neue Fotos hinzufügen“ dazu. Es steht immer am Ende der Galerie, die neueste
+Aufnahme zuerst (Aufnahmedatum aus den Bilddaten); in der Großansicht steht unter jedem Foto Monat und Jahr, davor
+die eigene Bildunterschrift (z. B. den Ort dort eintragen). Solange es keine Fotos hat, erscheint es nicht.
+
 ### Bildbeschreibungen (Stand 09.12.2026)
 
 Alle Album-Fotos haben eine grobe Bildbeschreibung (was zu sehen ist, 5–12 Wörter), einmalig von Claude nach Ansicht
