@@ -44,6 +44,11 @@
     "visibility": "public",
     "frueher": []
   },
+  "einzelfotos": {
+    "slug": "einzelfotos",
+    "visibility": "public",
+    "frueher": []
+  },
   "festival-nonostar-2025": {
     "slug": "nonostar-festival-2025",
     "visibility": "public",
