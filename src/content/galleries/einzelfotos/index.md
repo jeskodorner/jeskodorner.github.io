@@ -2,6 +2,7 @@
 title: Einzelfotos
 slug: einzelfotos
 date: 2026-12-10
+datumZeigen: false
 description: "[PLATZHALTER]"
 visibility: public
 showExif: true
@@ -31,9 +32,6 @@ images:
   - file: /alben/einzelfotos/images/dscf8468.jpg
     alt: "Personen an einem langen dunklen Tisch von oben gesehen"
     caption: Menschen
-  - file: /alben/einzelfotos/images/dscf9954.jpg
-    alt: "Junger Mann ohne Hemd in einer Badewanne bekommt die Haare geschnitten"
-    caption: Haarschnitt Georg
   - file: /alben/einzelfotos/images/p1070910.jpg
     alt: "Zwei Personen heben rosa Nudeln in einer Großküche aus dem Topf"
     caption: Küche für alle

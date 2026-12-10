@@ -40,7 +40,7 @@ export async function getSelectedWorks(): Promise<WorkItem[]> {
     album: g.title,
     name,
     // Unter dem Titel nur das Datum – überall auf der Website ohne Anzahl der Fotos und ohne Ort (seit 20.11.2026)
-    meta: formatMonth(g.date),
+    meta: g.showDate ? formatMonth(g.date) : '',
   });
   const error = (msg: string) => new Error(`startseite.md → showroom: ${msg}`);
   // Nach dem Datum des Albums, das neueste zuerst (seit 22.11.2026); bei gleichem Datum bleibt die Reihenfolge der

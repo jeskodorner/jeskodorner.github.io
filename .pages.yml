@@ -123,6 +123,11 @@ content:
           regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
           message: Nur Kleinbuchstaben, Ziffern und Bindestriche (keine Leerzeichen, keine Umlaute).
       - { name: date, label: Datum, type: date }
+      - name: datumZeigen
+        label: Datum anzeigen
+        type: boolean
+        default: true
+        description: Aus für Alben, die über längere Zeit entstanden sind – dann steht nirgends ein Monat. Sortiert wird trotzdem nach dem Datum.
       - { name: location, label: Ort, type: string }
       - { name: description, label: Kurzbeschreibung, type: text, required: true }
       - name: neueFotos

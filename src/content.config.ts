@@ -129,6 +129,9 @@ const galleries = defineCollection({
        *  am Ende der Galerie, neueste Fotos zuerst (nach Aufnahmedatum), jedes Foto zeigt in der Großansicht Monat
        *  und Jahr (plus eigene Bildunterschrift, z. B. den Ort). Darf leer sein – dann erscheint es nicht. */
       sammlung: opt(z.boolean()),
+      /** Datum (Monat und Jahr) zeigen (seit 10.12.2026, CMS „Datum anzeigen“). Aus für Alben, die über längere Zeit
+       *  entstanden sind; sortiert wird trotzdem nach dem Datum. Ohne Angabe: an */
+      datumZeigen: opt(z.boolean()),
       /** Eigener Teilen-Text; {title} und {url} werden ersetzt */
       shareText: opt(z.string()),
       /** Portfolio (seit 22.11.2026 im Album statt in startseite.md): Schalter „Im Portfolio anzeigen“, Vorschaufoto

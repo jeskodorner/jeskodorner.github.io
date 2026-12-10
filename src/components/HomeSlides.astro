@@ -32,7 +32,7 @@ const { works } = Astro.props;
 const all = works.map((w, i) => ({
   w,
   title: tidyTitle(w.name ?? w.album),
-  meta: formatMonth(w.gallery.date),
+  meta: w.gallery.showDate ? formatMonth(w.gallery.date) : '',
   href: `/portfolio/#werk-${i + 1}`,
 }));
 const chosen = all.filter((s) => s.w.startseite !== false);

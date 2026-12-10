@@ -115,9 +115,11 @@ const jsonLd = gallery.isUnlisted
         <div class="g-text">
           {/* Nur das Datum (bis 20.11.2026 auch Anzahl der Fotos und Ort; der Ort steht weiter unsichtbar für
               Suchmaschinen in den Strukturdaten oben) */}
-          <p class="label meta-row">
-            <span>{formatMonth(gallery.date)}</span>
-          </p>
+          {gallery.showDate && (
+            <p class="label meta-row">
+              <span>{formatMonth(gallery.date)}</span>
+            </p>
+          )}
           <h1 class="display display-1 display-compact title" style={`view-transition-name: gt-${gallery.slug}`} set:html={titleHtml(gallery.title)} />
           <p class="band-lead">{gallery.description}</p>
         </div>

@@ -2,6 +2,7 @@
 title: Berlin
 slug: berlin
 date: 2025-02-25
+datumZeigen: false
 location: Berlin
 description: "[PLATZHALTER]"
 visibility: public

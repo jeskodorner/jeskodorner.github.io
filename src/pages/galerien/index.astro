@@ -58,7 +58,7 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
                   </span>
                   <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
                   {/* Unter dem Titel nur Monat und Jahr; geschütztes Leerzeichen: nie zwischen Monat und Jahr umbrechen */}
-                  <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>
+                  {g.showDate && <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>}
                 </a>
               </li>
             );

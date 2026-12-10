@@ -67,7 +67,7 @@ const images = mappeImages(g, lead, mappe);
 const albumCount = g.images.length;
 const showAlbum = albumCount > images.length;
 // Unter dem Titel nur das Datum, wie auf der Albumseite (bis 20.11.2026 auch der Ort)
-const meta = formatMonth(g.date);
+const meta = g.showDate ? formatMonth(g.date) : '';
 // Lightbox-Daten nur der Fotos dieser Mappe (unsichtbar), in ihrer Reihenfolge und eigener Zählung
 const items = await Promise.all(images.map((img) => photoData(g, img)));
 const og = cardImage(`album/${g.slug}`, g.cover.alt);
@@ -84,7 +84,7 @@ const mappeVideo = g.entry.data.mappeVideo;
       <Icon name="arrow-left" /> {t.back}
     </a>
     <h1 class="display display-1 display-compact" set:html={titleHtml(title)} />
-    <p class="label muted">{meta}</p>
+    {meta && <p class="label muted">{meta}</p>}
     {beschreibung && <p class="mappe-text">{beschreibung}</p>}
   </section>
 

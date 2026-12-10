@@ -67,6 +67,8 @@ export interface Gallery {
   featured: boolean;
   /** Sammelalbum (Einzelfotos): am Ende der Galerie, neueste Fotos zuerst */
   sammlung: boolean;
+  /** Monat und Jahr zeigen (Feld `datumZeigen`) */
+  showDate: boolean;
   shareText: string;
   entry: CollectionEntry<'galleries'>;
 }
@@ -210,6 +212,7 @@ async function load(): Promise<Gallery[]> {
       albumRequest: d.albumRequest ?? false,
       featured: d.gross ?? false,
       sammlung: d.sammlung ?? false,
+      showDate: d.datumZeigen ?? true,
       shareText: d.shareText ?? site.shareText,
       entry,
     } satisfies Gallery;
@@ -246,3 +249,4 @@ export async function getHeroImages() {
 export function fillShareText(template: string, title: string, url: string) {
   return template.replaceAll('{title}', title).replaceAll('{url}', url);
 }
+
