@@ -1,0 +1,36 @@
+{
+  "images": {
+    "dscf6695.jpg": {
+      "source": "dscf6695.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#878787",
+      "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoYABAAPt1ep00opSOiMAgBEBuJaQAAUp1f6BTQHLKbKwAA/vOCz78VGZqadAGap9YweEX8uC2pwWVeIRe4IYivylA3Xo2PepCkOmhQB+9urs3RetYl/l6QAAA=",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF18-55mmF2.8-4 R LM OIS",
+        "aperture": 14,
+        "shutter": "1/500",
+        "iso": 800,
+        "focalLength": 18,
+        "date": "2025-08-15T18:08:17"
+      }
+    },
+    "dscf6711.jpg": {
+      "source": "dscf6711.jpg",
+      "width": 1600,
+      "height": 2400,
+      "color": "#2b2b2b",
+      "lqip": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAwCdASoQABgAPt1cp0yopSOiMAgBEBuJaQAAQUKY+ovIyOVyEAAA/ukcEN2FExjHoZVga4MK3v2EHmi+VdKC5PDLu+UmkyJYqWqFGX46T7A42WMAAAAA",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF18-55mmF2.8-4 R LM OIS",
+        "aperture": 8,
+        "shutter": "1/500",
+        "iso": 6400,
+        "focalLength": 18,
+        "date": "2025-08-15T18:13:42"
+      }
+    }
+  }
+}

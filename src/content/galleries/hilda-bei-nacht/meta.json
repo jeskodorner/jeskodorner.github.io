@@ -1,0 +1,20 @@
+{
+  "images": {
+    "dsc01257.jpg": {
+      "source": "dsc01257.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#020005",
+      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACQAwCdASoYABAAPt1apkyopSOiMAgBEBuJbACw7CHcpUpPk2oAAP7xEJFy6A9+kw8So0ZHTOyL4n6scwA+GP1sDTYUatlY1ci384R8YQWWMNB6IDnL3zeC99VQjy+awqQQelYUAAA=",
+      "exif": {}
+    },
+    "dsc01279.jpg": {
+      "source": "dsc01279.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#450e0c",
+      "lqip": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAACQBACdASoYABAAPt1gqU2opaQiMAgBEBuJaAC7MoMrZEmikMgR3h6f7j6tQAAA/vaIi6fqkEHDr5gLJ4zT4Mi++8C5tqgJq7oTd8FaFgGGHe0QEVAv0cZIZblGCS+e/nCQTJFGWFMZtNRKB8OL879r7+87921a7D3ILf2ru1ptksAA",
+      "exif": {}
+    }
+  }
+}

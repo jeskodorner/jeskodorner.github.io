@@ -1,0 +1,34 @@
+{
+  "images": {
+    "p1080229.jpg": {
+      "source": "p1080229.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#673734",
+      "lqip": "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAACQBQCdASoYABIAPt1kqlCopSOiqAgBEBuJbACdMzQ8mtYxSQB4ViYBenHJ4ktvQBMbAEWD8AD+27cGXU3OFiGoZptEM357MW4F7MOUsLu5HExNgfSNpmIJ/gvnksJc5By64NzPMli7PNWYhxSOoqRiLvJnD0m8lZv95w3h5nIvsOq/EJGUfZaTiDEl5zd0NxO8KqK+DHo5mqfcJyEJgQFZq5FVW89Gg+2FB+OdJyeDUbW5JeDUbgCCOaycGXrmwXH5hIx3gkSPF/6pb/H0OAAA",
+      "exif": {
+        "camera": "Panasonic DMC-LX3",
+        "aperture": 2.4,
+        "shutter": "1/200",
+        "iso": 100,
+        "focalLength": 8,
+        "date": "2026-06-20T21:41:08"
+      }
+    },
+    "p1080237.jpg": {
+      "source": "p1080237.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#938575",
+      "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAADQBACdASoYABIAPt1mp0+opaMiKAqpEBuJYwC7ABDOW6A5C0G9vXm6F8fJ3o0nAAD+6oUwy9U+To/Jx+18KLJL0llhn4tzobGxZ/itfN3MbQ5Ya2VvAe2691Na+ysLjEKvHGG1jVmBxSixrvhETk0vqa4F8wYRtjECukczVmja8oMGfiCDiAAA",
+      "exif": {
+        "camera": "Panasonic DMC-LX3",
+        "aperture": 2.4,
+        "shutter": "1/50",
+        "iso": 400,
+        "focalLength": 8,
+        "date": "2026-06-21T01:37:21"
+      }
+    }
+  }
+}

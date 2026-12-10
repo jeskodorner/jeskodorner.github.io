@@ -507,6 +507,12 @@ a:hover .arrow,
   flex-wrap: wrap;
   gap: clamp(3px, 0.1rem + 0.35vw, 8px);
 }
+/* Sammelalbum „Einzelfotos“ (seit 10.12.2026): jedes Foto steht für sich, darum deutlich größer – am Handy eins pro
+   Reihe, am Laptop zwei bis drei */
+.tiles--gross {
+  --row: clamp(260px, 140px + 30vw, 560px);
+  gap: clamp(8px, 0.3rem + 1vw, 20px);
+}
 .tiles::after {
   content: '';
   flex-grow: 1000000;

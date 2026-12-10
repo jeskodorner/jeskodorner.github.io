@@ -1,0 +1,36 @@
+{
+  "images": {
+    "dscf7034.jpg": {
+      "source": "dscf7034.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#4a4b35",
+      "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAABwBACdASoYABAAPt1qqU4opqQiMAgBEBuJZQC7BrAA8WN36Pyn8EEkYG0vAAD+uTNUPVom4QmnSJnLV4gSZAibrYi0Ant9G7v5UgLR0sjLe+FF6ZlNkOOrgYB+RqxJ5vFcH3Ub7LrRN359ASczNFmpaQTjzqUuqVD2CUAA",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "21.0 mm",
+        "aperture": 1,
+        "shutter": "1/60",
+        "iso": 640,
+        "focalLength": 21,
+        "date": "2024-10-31T17:05:40"
+      }
+    },
+    "dscf7044.jpg": {
+      "source": "dscf7044.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#4e4c4b",
+      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYABAAPt1ep00opSOiMAgBEBuJYwDImCGvwxYiG9aX8R7kAAD+9NFc95KsxPMrBlO1CXrKTgCW79fjdZncr8Pqh9uR8F92pmbtwPP/l9itD0gvmVgMVXjwPG5+VmkACm3DHkKknyxBgKfJIFwAAA==",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "21.0 mm",
+        "aperture": 1,
+        "shutter": "1/4",
+        "iso": 640,
+        "focalLength": 21,
+        "date": "2024-10-31T17:07:47"
+      }
+    }
+  }
+}

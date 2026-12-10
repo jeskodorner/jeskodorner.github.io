@@ -30,7 +30,7 @@ const items = await Promise.all(
 <div class="container container--wide">
   <ul
     id="gallery"
-    class="tiles"
+    class:list={['tiles', gallery.sammlung && 'tiles--gross']}
     role="list"
     data-gallery
     data-justify

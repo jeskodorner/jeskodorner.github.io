@@ -1,19 +1,5 @@
 {
   "images": {
-    "cimg0291.jpg": {
-      "source": "cimg0291.jpg",
-      "width": 2034,
-      "height": 1336,
-      "color": "#263835",
-      "lqip": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAwBACdASoYABAAPt1apkyopSOiMAgBEBuJZACsAB6Rocdusut2JAgw8AAA/u9Ihb12+0ZDqLO3n1nXuG3Zv1+0oqn3J+NqFWNa8oO2J3/hPSSOTaEQ4CvfW+tIiAdsBXICxjaP8azhLXhdI6yKdL+zF8PaGy4CbUBh7848sAA=",
-      "exif": {
-        "camera": "Casio computer EX-Z30",
-        "aperture": 2.6,
-        "shutter": "1/60",
-        "focalLength": 6,
-        "date": "2024-12-07T12:06:44"
-      }
-    },
     "dsc00041.jpg": {
       "source": "dsc00041.jpg",
       "width": 2400,
@@ -30,92 +16,6 @@
         "date": "2024-12-13T20:34:47"
       }
     },
-    "dsc01257.jpg": {
-      "source": "dsc01257.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#020005",
-      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAACQAwCdASoYABAAPt1apkyopSOiMAgBEBuJbACw7CHcpUpPk2oAAP7xEJFy6A9+kw8So0ZHTOyL4n6scwA+GP1sDTYUatlY1ci384R8YQWWMNB6IDnL3zeC99VQjy+awqQQelYUAAA=",
-      "exif": {}
-    },
-    "dsc01279.jpg": {
-      "source": "dsc01279.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#450e0c",
-      "lqip": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAACQBACdASoYABAAPt1gqU2opaQiMAgBEBuJaAC7MoMrZEmikMgR3h6f7j6tQAAA/vaIi6fqkEHDr5gLJ4zT4Mi++8C5tqgJq7oTd8FaFgGGHe0QEVAv0cZIZblGCS+e/nCQTJFGWFMZtNRKB8OL879r7+87921a7D3ILf2ru1ptksAA",
-      "exif": {}
-    },
-    "dsc05176.jpg": {
-      "source": "dsc05176.jpg",
-      "width": 2400,
-      "height": 1028,
-      "color": "#535045",
-      "lqip": "data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAADQAwCdASoYAAoAPt1apkyopSOiMAgBEBuJYwC7ABZP9fDD4L9lIgAA/oLZGV7mrVM+VFMHorm1m76xsGvu77/9HciWO3y71yu7pHK7KAROPoqap3T/1LeMWco9n3x/Azt3ijASwRzsKrCSYa3wQAAA",
-      "exif": {
-        "camera": "Sony ILCE-6000",
-        "lens": "E PZ 16-50mm F3.5-5.6 OSS",
-        "aperture": 3.5,
-        "shutter": "1/160",
-        "iso": 2500,
-        "focalLength": 16,
-        "date": "2024-12-08T14:55:33"
-      }
-    },
-    "dsc09009.jpg": {
-      "source": "dsc09009.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#ababab",
-      "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAACwAwCdASoYABAAPt1ap0yopSOiMAgBEBuJaQAAW9DTLbZfjxBMAAD+82/8ZuXLG+XFoQwmNnHPsO8La4Qlr8VtUVvDGUMz0Wbk9KMmCHXFcmt+grspZsrYqd2I+GXQZXr2yq9N8Yap2y91MvAGmaSv3ewyFUpk8ixut1VVkiAq5e0AAAA=",
-      "exif": {
-        "camera": "Sony ILCE-6000",
-        "lens": "----",
-        "shutter": "1/60",
-        "iso": 100,
-        "date": "2025-02-14T15:48:33"
-      }
-    },
-    "dscf0039.jpg": {
-      "source": "dscf0039.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#4b3e23",
-      "lqip": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABwBACdASoYABAAPt1cpkyopSOiMAgBEBuJagCdMoR3BSAA1npL8PUf2m35QAD+RTq0VPb+mg2fA+mMns62GNQgC0MQGrSNw7h4k22ie9iV5bJUCHDkeol7PNM2PafGn6NtIjZN1FmWCCqGuJ/WqafFSKx2PMPvK/yNTlmwqwAAAA==",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 2.8,
-        "shutter": "1/60",
-        "iso": 640,
-        "focalLength": 18,
-        "date": "2025-06-17T11:30:01"
-      }
-    },
-    "dscf0114.jpg": {
-      "source": "dscf0114.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#3f3a35",
-      "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAABQBACdASoYABAAPt1iqUyopiQiMAgBEBuJYwDG9GlgCu9vnVfa43nGeqbwAP7+n/VkPqz3z0vZbWKUKel2iwBFa7UE3UhqEWi28iBoKaO+oYmQ6bCJkoLVIr5eFlrm1yKkXpnA5TEZGx7iaC2Yc7Yhs49utMuIwdfVH2g4XqKhm2XJGAJ7TqwQAAA=",
-      "exif": {}
-    },
-    "dscf0137.jpg": {
-      "source": "dscf0137.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#2c2420",
-      "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoYABAAPt1apkyopSOiMAgBEBuJZgCxDMgDANyPq40BzwdzDAD+5ZF15+koS99CtsoRTAJo4VFNk7/UgBMCNpo3D0ibJZ18rz1PCcEBIXKe5s1Et4/fflwrn5Ghmgm44jmo/MY1yzQAAA==",
-      "exif": {}
-    },
-    "dscf0256.jpg": {
-      "source": "dscf0256.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#35190d",
-      "lqip": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAwCdASoYABAAPt1apkyopSOiMAgBEBuJYgCdACHf/RkRcY0lCQAA/vDIJ24sBq4HuD+OyXoss75/tuh3Jj9wVZ7zkxk+FphEh0YxvHtMawlZtbO6qgAA",
-      "exif": {}
-    },
     "dscf1178.jpg": {
       "source": "dscf1178.jpg",
       "width": 2400,
@@ -130,38 +30,6 @@
         "iso": 1600,
         "focalLength": 35,
         "date": "2025-01-05T16:40:08"
-      }
-    },
-    "dscf1277.jpg": {
-      "source": "dscf1277.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#312b27",
-      "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAwBACdASoYABAAPt1cpkyopSOiMAgBEBuJZQCo9CK5WUEfWY+ETGMqfgAA/tjqezK3IFKd0Y3JBLgzdsayOCcklLYt3+ZGctuGfKOMAhGbl5/ZcpziDYw30OSwsbWoDXPrTsNralffoAQ4AAA=",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF35mmF1.4 R",
-        "aperture": 3.2,
-        "shutter": "1/60",
-        "iso": 2000,
-        "focalLength": 35,
-        "date": "2025-01-11T16:13:14"
-      }
-    },
-    "dscf1545.jpg": {
-      "source": "dscf1545.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#477192",
-      "lqip": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAABwAwCdASoYABAAPt1cpkyopSOiMAgBEBuJQBOmUACM4jeiAoAA/t6hhybNZcCPQ9VadL/qikT+GlBtuyRZ6f/KAAA=",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF35mmF1.4 R",
-        "aperture": 4.5,
-        "shutter": "1/60",
-        "iso": 2500,
-        "focalLength": 35,
-        "date": "2025-01-11T16:24:19"
       }
     },
     "dscf1780.jpg": {
@@ -180,86 +48,6 @@
         "date": "2026-04-18T22:44:14"
       }
     },
-    "dscf2819.jpg": {
-      "source": "dscf2819.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#181818",
-      "lqip": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoYABAAPt1kqU2opaQiMAgBEBuJaQAAUYAAVLvBonHAAP7pK+6MtShqp4genTiKGs5Y6rPNMJP9AKgJmnemgAAA",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 11,
-        "shutter": "1/30",
-        "iso": 2500,
-        "focalLength": 18,
-        "date": "2025-01-23T18:51:58"
-      }
-    },
-    "dscf2876.jpg": {
-      "source": "dscf2876.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#5a593a",
-      "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACwBACdASoYABAAPt1cp0yopSOiMAgBEBuJYgC7MoKOOPoAfiynpoykpC1oBCwQAP54zTju1c5BTbwg71cE0l7/WSJdIwgQ84RfsTczWJWdVcSsIoqf2RZun1NVd+9+quzxIzm6qU/ruoCEDAJE8CEljIkW78YG22ZUgTprG6Y5AIgTbG7dkEAA",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "21.0 mm",
-        "aperture": 1,
-        "shutter": "1/250",
-        "iso": 640,
-        "focalLength": 21,
-        "date": "2025-01-25T15:28:05"
-      }
-    },
-    "dscf4435.jpg": {
-      "source": "dscf4435.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#5f5958",
-      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYABAAPt1apkyopSOiMAgBEBuJYgCdACIAEWGUvLFvW8oNIAD+uk+MPxjfRxZUAixELhC/pMv9Jsb5KgbO4eVBL1jAJkY06hiP+vt8Kbac8ee58zz5cvZ4jhDlA4abU+C7UCtPwJf+k47Tz/VAAA==",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 6.4,
-        "shutter": "1/125",
-        "iso": 640,
-        "focalLength": 30,
-        "date": "2025-02-10T15:52:14"
-      }
-    },
-    "dscf4565.jpg": {
-      "source": "dscf4565.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#16141b",
-      "lqip": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACQAwCdASoYABAAPt1cp0yopSOiMAgBEBuJZwAAW+oFeUclFgAQAP71c2FFXY2OPaupKXVfu1NwE5wa5iI35FYWaX901ZKXVb2ozPNdQfF0AAAA",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 2.8,
-        "shutter": "1/30",
-        "iso": 640,
-        "focalLength": 19,
-        "date": "2025-02-14T17:41:01"
-      }
-    },
-    "dscf5648.jpg": {
-      "source": "dscf5648.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#23130b",
-      "lqip": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAABwAwCdASoYABAAPt1apkyopSOiMAgBEBuJQAALfVQkEsObxcAA/vVtuO7jaHcacMH6dB/YD/86mlarRijxRdG42F6lqclxK1+/6XrMesUAAA==",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 3.6,
-        "shutter": "1/250",
-        "iso": 3200,
-        "focalLength": 28,
-        "date": "2025-03-05T18:18:25"
-      }
-    },
     "dscf5867.jpg": {
       "source": "dscf5867.jpg",
       "width": 2400,
@@ -274,38 +62,6 @@
         "iso": 6400,
         "focalLength": 28,
         "date": "2026-07-24T00:01:38"
-      }
-    },
-    "dscf5963.jpg": {
-      "source": "dscf5963.jpg",
-      "width": 2400,
-      "height": 2400,
-      "color": "#2f2f2f",
-      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABwBACdASoYABgAPt1epkyopSOiMAgBEBuJaQAAW+nvEgCiBgWiqhlQSIDdgAD+8ppvqKt68TQk0I8NUo7a+NGyZvd+EViJLjFsQoOPoyclboFMX98VI6hJy7hyy9ywJFMeT8AAAAA=",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 13,
-        "shutter": "1/2000",
-        "iso": 640,
-        "focalLength": 18,
-        "date": "2025-04-03T17:44:51"
-      }
-    },
-    "dscf5970.jpg": {
-      "source": "dscf5970.jpg",
-      "width": 2400,
-      "height": 2400,
-      "color": "#4e4e4e",
-      "lqip": "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAADwBACdASoYABgAPt1mrFCopSQiqAgBEBuJaQAAJaNVXZbBukwdsx+Sf7+GW18YBQAA/oaJZc0VBm9A4Vb3sLgUTjyrffkz2bc12U2IfX3yq+IwlNq6FTAU9Jzki4JB8BuaE3Ig8SPIrfuWYKKs2aPO8slal316cyy1lJ7VPOsaQJeNu4wRFgCuQtHzfVXtNFgAAAAA",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 10,
-        "shutter": "1/1250",
-        "iso": 640,
-        "focalLength": 25,
-        "date": "2025-04-03T17:49:28"
       }
     },
     "dscf6048.jpg": {
@@ -324,78 +80,6 @@
         "date": "2025-07-24T20:38:04"
       }
     },
-    "dscf6695.jpg": {
-      "source": "dscf6695.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#878787",
-      "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoYABAAPt1ep00opSOiMAgBEBuJaQAAUp1f6BTQHLKbKwAA/vOCz78VGZqadAGap9YweEX8uC2pwWVeIRe4IYivylA3Xo2PepCkOmhQB+9urs3RetYl/l6QAAA=",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 14,
-        "shutter": "1/500",
-        "iso": 800,
-        "focalLength": 18,
-        "date": "2025-08-15T18:08:17"
-      }
-    },
-    "dscf6711.jpg": {
-      "source": "dscf6711.jpg",
-      "width": 1600,
-      "height": 2400,
-      "color": "#2b2b2b",
-      "lqip": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADQAwCdASoQABgAPt1cp0yopSOiMAgBEBuJaQAAQUKY+ovIyOVyEAAA/ukcEN2FExjHoZVga4MK3v2EHmi+VdKC5PDLu+UmkyJYqWqFGX46T7A42WMAAAAA",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 8,
-        "shutter": "1/500",
-        "iso": 6400,
-        "focalLength": 18,
-        "date": "2025-08-15T18:13:42"
-      }
-    },
-    "dscf7034.jpg": {
-      "source": "dscf7034.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#4a4b35",
-      "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAABwBACdASoYABAAPt1qqU4opqQiMAgBEBuJZQC7BrAA8WN36Pyn8EEkYG0vAAD+uTNUPVom4QmnSJnLV4gSZAibrYi0Ant9G7v5UgLR0sjLe+FF6ZlNkOOrgYB+RqxJ5vFcH3Ub7LrRN359ASczNFmpaQTjzqUuqVD2CUAA",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "21.0 mm",
-        "aperture": 1,
-        "shutter": "1/60",
-        "iso": 640,
-        "focalLength": 21,
-        "date": "2024-10-31T17:05:40"
-      }
-    },
-    "dscf7044.jpg": {
-      "source": "dscf7044.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#4e4c4b",
-      "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYABAAPt1ep00opSOiMAgBEBuJYwDImCGvwxYiG9aX8R7kAAD+9NFc95KsxPMrBlO1CXrKTgCW79fjdZncr8Pqh9uR8F92pmbtwPP/l9itD0gvmVgMVXjwPG5+VmkACm3DHkKknyxBgKfJIFwAAA==",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "21.0 mm",
-        "aperture": 1,
-        "shutter": "1/4",
-        "iso": 640,
-        "focalLength": 21,
-        "date": "2024-10-31T17:07:47"
-      }
-    },
-    "dscf7094.jpg": {
-      "source": "dscf7094.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#71684f",
-      "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAAAwBACdASoYABAAPt1cpkyopSOiMAgBEBuJZACdACF4x7Rs8WPMYfEaRwAA/oSin5R/fvZdTp9x87DQPrSb/uOURS5VEsk3ad96S6zNT9dBWp09xw++ah0VcmL4xDRKvyAMmCv9p9/HuRksz61vERKm7RrFfwLiLNoHUAAA",
-      "exif": {}
-    },
     "dscf7096.jpg": {
       "source": "dscf7096.jpg",
       "width": 2400,
@@ -411,38 +95,6 @@
       "color": "#422e1c",
       "lqip": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAADQBACdASoYABIAPt1ipk6opaMiKA1REBuJQBYhkBAwWus0nPOCbd/m/GBjrMDZQAD+9W/TnBjtovEl0DWNGj/Yj6nwwScICkM0De3KC+gy9B/ZNT8RAtFMzqYUGtkFxe3B+q2Agx1+eWwvSVGobuZ8MDyh0YiLSgpt240x9ukbGZmYZzHg6VsEwzdzZBQhssjgxRT5xu8/D7PJtXX/wyRAAAA=",
       "exif": {}
-    },
-    "dscf7433.jpg": {
-      "source": "dscf7433.jpg",
-      "width": 2400,
-      "height": 1614,
-      "color": "#503e1c",
-      "lqip": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAACwBACdASoYABAAPt1cpkyopSOiMAgBEBuJbACdL1EMgmf8DHtF4euLY5gO9ekgAP7SabYaLoYZZWerqlkds6FysuTwqiBHbQcVNl9MofyV61nhrPt2zVGrKtCBwPNXJp9lECenogsc3pvAQKd24vZxfj2bSyFXEPQwO9qxuMUz6tTRdspKtB5fK7XInqxsIAA=",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 3.2,
-        "shutter": "1/250",
-        "iso": 5000,
-        "focalLength": 25,
-        "date": "2024-11-16T17:17:47"
-      }
-    },
-    "dscf8463.jpg": {
-      "source": "dscf8463.jpg",
-      "width": 2400,
-      "height": 1600,
-      "color": "#454770",
-      "lqip": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQBACdASoYABAAPt1apkyopSOiMAgBEBuJQBOmUABpspKkAoZJS8YPKAD+6+ni144Da89l2a8pJZpEIq50M/Q/7L5OTXMIfx6cfOWsAAA=",
-      "exif": {
-        "camera": "Fujifilm X-T3",
-        "lens": "XF18-55mmF2.8-4 R LM OIS",
-        "aperture": 3.6,
-        "shutter": "1/60",
-        "iso": 10000,
-        "focalLength": 34,
-        "date": "2025-05-10T14:09:15"
-      }
     },
     "dscf8468.jpg": {
       "source": "dscf8468.jpg",
@@ -476,36 +128,6 @@
         "date": "2025-06-06T21:34:59"
       }
     },
-    "p1070583.jpg": {
-      "source": "p1070583.jpg",
-      "width": 1800,
-      "height": 2400,
-      "color": "#312835",
-      "lqip": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAABwBACdASoSABgAPt1kqk+opaOqKAqpQBuJZAC7M47BqhrPcgbMsisGpuNz8AD+7o1hf4tBdb04sksfSidrztpjdfzZeoepP5IxC/j+efl8BOBDOLUYMN6igZis5HkV0XGXmpT3NeN3cI6f366xERJWAAA=",
-      "exif": {
-        "camera": "Panasonic DMC-LX3",
-        "aperture": 2,
-        "shutter": "1/30",
-        "iso": 800,
-        "focalLength": 5,
-        "date": "2026-05-13T21:29:07"
-      }
-    },
-    "p1070776.jpg": {
-      "source": "p1070776.jpg",
-      "width": 2400,
-      "height": 1800,
-      "color": "#484746",
-      "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADwBACdASoYABIAPt1orFCopiQiqAgBEBuJZQDGQBEcngfG4RCnl2UlgXxCNN4hJKAA/u8cE2rTRzzirPqS4IkHJhFWpsRBhMgKAz/YI+gYkgndDG9tCX6tRsmicnGiSRbNtouvidp5QLsXhNtSdrGsp8lf8U2sUDvHVaqyQCcn+okEAAA=",
-      "exif": {
-        "camera": "Panasonic DMC-LX3",
-        "aperture": 2.2,
-        "shutter": "1/125",
-        "iso": 100,
-        "focalLength": 7,
-        "date": "2026-05-19T21:11:40"
-      }
-    },
     "p1070910.jpg": {
       "source": "p1070910.jpg",
       "width": 2400,
@@ -534,66 +156,6 @@
         "iso": 320,
         "focalLength": 5,
         "date": "2026-06-04T18:21:39"
-      }
-    },
-    "p1080229.jpg": {
-      "source": "p1080229.jpg",
-      "width": 2400,
-      "height": 1800,
-      "color": "#673734",
-      "lqip": "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAACQBQCdASoYABIAPt1kqlCopSOiqAgBEBuJbACdMzQ8mtYxSQB4ViYBenHJ4ktvQBMbAEWD8AD+27cGXU3OFiGoZptEM357MW4F7MOUsLu5HExNgfSNpmIJ/gvnksJc5By64NzPMli7PNWYhxSOoqRiLvJnD0m8lZv95w3h5nIvsOq/EJGUfZaTiDEl5zd0NxO8KqK+DHo5mqfcJyEJgQFZq5FVW89Gg+2FB+OdJyeDUbW5JeDUbgCCOaycGXrmwXH5hIx3gkSPF/6pb/H0OAAA",
-      "exif": {
-        "camera": "Panasonic DMC-LX3",
-        "aperture": 2.4,
-        "shutter": "1/200",
-        "iso": 100,
-        "focalLength": 8,
-        "date": "2026-06-20T21:41:08"
-      }
-    },
-    "p1080237.jpg": {
-      "source": "p1080237.jpg",
-      "width": 2400,
-      "height": 1800,
-      "color": "#938575",
-      "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAADQBACdASoYABIAPt1mp0+opaMiKAqpEBuJYwC7ABDOW6A5C0G9vXm6F8fJ3o0nAAD+6oUwy9U+To/Jx+18KLJL0llhn4tzobGxZ/itfN3MbQ5Ya2VvAe2691Na+ysLjEKvHGG1jVmBxSixrvhETk0vqa4F8wYRtjECukczVmja8oMGfiCDiAAA",
-      "exif": {
-        "camera": "Panasonic DMC-LX3",
-        "aperture": 2.4,
-        "shutter": "1/50",
-        "iso": 400,
-        "focalLength": 8,
-        "date": "2026-06-21T01:37:21"
-      }
-    },
-    "p1090505.jpg": {
-      "source": "p1090505.jpg",
-      "width": 1800,
-      "height": 2400,
-      "color": "#3e3d2b",
-      "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAQBACdASoSABgAPt1cqU6opKOiMBgIARAbiWUAzNAQNln92QwIMujwAADyl//UMAXGNfLD0XV8QdC2/B6rk98AFW9NRnHqqQv/AoQM6libKZwJOCJu+zV6vITm+qjfSSGcm7tlsjrmCx9ufBmEZpheVqHpx7JKZAgu/4QjJ6X0SRh04xAAAA==",
-      "exif": {
-        "camera": "Panasonic DMC-LX3",
-        "aperture": 2.8,
-        "shutter": "1/250",
-        "iso": 80,
-        "focalLength": 13,
-        "date": "2026-07-29T19:19:24"
-      }
-    },
-    "p1090553.jpg": {
-      "source": "p1090553.jpg",
-      "width": 2400,
-      "height": 1800,
-      "color": "#777777",
-      "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQBACdASoYABIAPt1cp0yopSOiMBgMARAbiWkAACmAo51WAPG5kZePD0DgAP6Qmk4/7L5zJspcUMsCdOj6YNKURRK4iWNONC3555OToJPa5C/kR1zZhj78W4so7AtVez1ufI4X3w880xNmIAAAAA==",
-      "exif": {
-        "camera": "Panasonic DMC-LX3",
-        "aperture": 5,
-        "shutter": "1/1000",
-        "iso": 80,
-        "focalLength": 5,
-        "date": "2026-07-31T14:47:36"
       }
     }
   }
