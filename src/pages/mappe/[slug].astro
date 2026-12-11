@@ -308,7 +308,7 @@ const mappeVideo = g.entry.data.mappeVideo;
   }
   /* Leises Teilen am Ende: Textlink statt Knopfreihe */
   .share-link {
-    justify-self: center;
+    justify-self: start;
     display: inline-flex;
     align-items: center;
     gap: 0.45em;
@@ -329,10 +329,11 @@ const mappeVideo = g.entry.data.mappeVideo;
   }
   /* Ende: Knopf unter dem letzten Foto (Laptop linksbündig, Handy in voller Breite). Bis 20.11.2026 stand darunter,
      wie viele Bilder das Album hat. */
-  /* mittig unter den Blättern (die Abzüge stehen auch mittig) */
+  /* Am Computer linksbündig wie die Knöpfe auf allen anderen Seiten (kurz mittig probiert, 11.12.2026 – fiel aus der
+     Reihe) */
   .end {
     display: grid;
-    justify-items: center;
+    justify-items: start;
     gap: 0.9rem;
     padding-top: clamp(3rem, 10vh, 6rem);
   }
@@ -346,6 +347,11 @@ const mappeVideo = g.entry.data.mappeVideo;
   @media (max-width: 599.98px) {
     .end {
       justify-items: stretch;
+    }
+  }
+  @media (max-width: 899.98px) {
+    .share-link {
+      justify-self: center;
     }
   }
 </style>
