@@ -1,6 +1,6 @@
 ---
-title: "Fußballtikot "
-slug: fussballtikot
+title: "Fußballtrikot"
+slug: fussballtrikot
 date: 2026-09-17
 location: Berlin
 description: >
@@ -25,7 +25,7 @@ images:
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7393-1.jpg
     alt: Junge Frau im Fußballtrikot blickt von oben auf Kunstrasen neben Hütchen
-    focus: 0;-2
+    focus: "0;0"
     hero: false
   - file: /alben/fussballtikot-yael-und-hilda/images/dscf7397-1.jpg
     alt: >-

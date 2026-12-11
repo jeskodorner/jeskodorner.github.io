@@ -173,7 +173,8 @@ export function initLightbox(opts: LightboxOptions = {}) {
     arrowPrev: false,
     arrowNext: false,
     errorMsg: de.lightbox.error,
-    indexIndicatorSep: ' / ',
+    // Keine sichtbare Nummerierung („2 / 4“) – seit 11.12.2026, Jeskos Wunsch (wie im Portfolio)
+    counter: false,
     paddingFn: paddingFor,
   });
 
@@ -183,7 +184,7 @@ export function initLightbox(opts: LightboxOptions = {}) {
     const a = pswp.getItemData(pswp.currIndex).element as HTMLElement | undefined;
     panel.replaceChildren();
     const head = el('div', 'jd-d-head');
-    head.append(el('p', 'jd-d-title', albumTitle), el('p', 'jd-d-num', de.image.of(pswp.currIndex + 1, count)));
+    head.append(el('p', 'jd-d-title', albumTitle));
     panel.append(head);
     if (!a) return;
     if (a.dataset.caption) panel.append(el('p', 'jd-d-caption', a.dataset.caption));

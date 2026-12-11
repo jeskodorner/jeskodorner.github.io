@@ -7,6 +7,8 @@
  * ausprobiert (06.12.2026): Foto und Schild wechselnd links/rechts/oben/unten bzw. links/rechts/mittig – wirkte
  * unruhig und versetzt.
  * Ohne Einblend-Animationen (kurz ausprobiert, wirkten wie Präsentations-Effekte) – die Fotos stehen einfach da.
+ * Seit 11.12.2026 teilen sich Seitenkopf (Slot „head“) und erstes Foto den ersten Bildschirm: vorher lag das erste
+ * Foto halb unter der Falz. Das erste Foto ist dadurch etwas kleiner, steht aber beim Öffnen ganz da.
  */
 import type { WorkItem } from '../lib/showroom';
 import Picture from './Picture.astro';
@@ -23,8 +25,7 @@ const { items } = Astro.props;
   {
     items.map((it, i) => {
       const r = it.image.src.width / it.image.src.height;
-      return (
-        <li class="scene" id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
+      const link = (
           <a class="scene-link" href={mappeUrl(it.gallery)}>
             <span class="scene-frame">
               <Picture
@@ -44,6 +45,17 @@ const { items } = Astro.props;
               {it.meta && <span class="label scene-meta">{it.meta}</span>}
             </span>
           </a>
+      );
+      return i === 0 && Astro.slots.has('head') ? (
+        <li class="scene scene--first" id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
+          <div class="scene-head">
+            <slot name="head" />
+          </div>
+          <div class="scene-fill">{link}</div>
+        </li>
+      ) : (
+        <li class="scene" id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
+          {link}
         </li>
       );
     })
@@ -194,6 +206,29 @@ const { items } = Astro.props;
   }
   .scene-link {
     justify-self: center;
+  }
+  /* Erster Bildschirm: Kopf oben, das Foto füllt den Rest (Containerhöhe statt Bildschirmhöhe) */
+  .scene--first {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 0;
+  }
+  .scene-head {
+    width: 100%;
+    max-width: 2400px;
+    margin-inline: auto;
+  }
+  .scene-fill {
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    align-items: center;
+    padding-top: clamp(0.75rem, 2vh, 1.5rem);
+  }
+  .scene--first .scene-link {
+    width: min(100cqw, (100cqh - 6.5rem) * var(--r));
   }
   .scene-frame {
     display: block;

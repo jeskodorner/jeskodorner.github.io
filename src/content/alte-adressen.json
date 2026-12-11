@@ -75,11 +75,15 @@
     "frueher": []
   },
   "fussballtikot-yael-und-hilda": {
-    "slug": "fussballtikot",
+    "slug": "fussballtrikot",
     "visibility": "public",
     "frueher": [
       {
         "slug": "fussballtikot-yael-und-hilda",
+        "visibility": "public"
+      },
+      {
+        "slug": "fussballtikot",
         "visibility": "public"
       }
     ]

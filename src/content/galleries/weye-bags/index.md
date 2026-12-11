@@ -31,7 +31,7 @@ images:
     hero: false
   - file: /alben/weye-bags/images/dscf5828-cover-bild.jpg
     alt: Person mit Cap und Kapuze lehnt mit Jeanstasche an einem Brückengeländer
-    focus: 0;-1
+    focus: "0;1,5"
     hero: false
   - file: /alben/weye-bags/images/dscf5853.jpg
     alt: Person auf grüner Bank hält eine Jeanstasche auf dem Schoß

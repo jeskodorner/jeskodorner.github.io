@@ -56,6 +56,8 @@ export const de = {
     prev: 'Vorherige Mappe',
     next: 'Nächste Mappe',
     more: 'Weitere Mappen',
+    /** leiser Textlink am Ende der Mappe */
+    share: 'Link teilen',
   },
   galleries: {
     title: 'Galerie',

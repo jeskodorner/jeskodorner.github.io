@@ -23,16 +23,15 @@ const hero = first ? await preloadImage(first, workSizes(first.width / first.hei
 ---
 
 <BaseLayout title={t.selected.title} description={t.selected.intro} image={og} preload={hero}>
-  <section class="container container--wide head">
-    <h1 class="display display-1 display-compact">{t.selected.title}</h1>
-    <p class="lead muted rise">
-      {t.selected.intro}
-    </p>
-  </section>
-
   {/* Seit 06.12.2026 die „Bühne“: ein Foto pro Bildschirm, rastet immer ein (PortfolioStage.astro). Vorher die
       Hängung (Hanging.astro, Tag alte-version-portfolio-haengung). */}
-  <PortfolioStage items={works} />
+  <PortfolioStage items={works}>
+    {/* Kopf teilt sich den ersten Bildschirm mit dem ersten Foto (seit 11.12.2026) */}
+    <div class="head" slot="head">
+      <h1 class="display display-1">{t.selected.title}</h1>
+      <p class="lead muted rise">{t.selected.intro}</p>
+    </div>
+  </PortfolioStage>
 
   {/* Abschluss: erst die wichtigste Handlung (schreiben), daneben der Weg zu allen Fotos */}
   <p class="container container--wide more btn-row">
@@ -46,11 +45,7 @@ const hero = first ? await preloadImage(first, workSizes(first.width / first.hei
 <style>
   /* Überschrift kompakt, damit das erste Foto gleich folgt; Überschrift, Abschluss und Fußzeile sind – wie jedes
      Foto – Halte beim Einrasten, sonst käme man dort nicht hin */
-  .head {
-    padding-top: clamp(1rem, 2.5vw, 2rem);
-    padding-bottom: clamp(1rem, 2.5vw, 2rem);
-    scroll-snap-align: start;
-  }
+  /* Titel wie auf allen Hauptseiten (seit 11.12.2026 einheitlich, vorher kleiner und höher) */
   .more {
     scroll-snap-align: end;
   }

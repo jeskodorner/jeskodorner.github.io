@@ -16,10 +16,20 @@ const all = await getPublicGalleries();
 const featured = all.filter((g) => g.featured);
 const rest = all.filter((g) => !g.featured);
 const galleries = [...featured, ...rest];
-const groups = [
+// Seit 11.12.2026 nach Jahren gegliedert statt einer Wand aus gleichen Karten: vorne die großen Alben, dann je Jahr
+// eine Gruppe mit dem Jahr als Zwischenüberschrift, am Ende die Sammelalben (Einzelfotos) ohne Jahr. Unter dem Titel
+// steht dann nur noch der Monat (das Jahr steht darüber).
+const byYear = new Map<number, typeof rest>();
+for (const g of rest.filter((g) => !g.sammlung)) {
+  const y = g.date.getFullYear();
+  byYear.set(y, [...(byYear.get(y) ?? []), g]);
+}
+const groups: { list: typeof rest; big: boolean; year?: number }[] = [
   { list: featured, big: true },
-  { list: rest, big: false },
+  ...[...byYear.entries()].sort((a, b) => b[0] - a[0]).map(([year, list]) => ({ list, big: false, year })),
+  { list: rest.filter((g) => g.sammlung), big: false },
 ].filter((gr) => gr.list.length);
+const monthOnly = (d: Date) => formatMonth(d).split(' ')[0];
 const og = cardImage('galerie', galleries[0]?.cover.alt);
 // erstes Titelbild schon im Kopf ankündigen (gleiche Größenangabe und Höchstbreite wie in der Kachel)
 const c0 = galleries[0]?.cover.src;
@@ -37,7 +47,9 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
   <!-- Alle Galerien wie in Lightroom in gleich hohen, randvollen Reihen; ein Klick öffnet das Album -->
   <div class="container container--wide">
     {
-      groups.map(({ list, big }) => (
+      groups.map(({ list, big, year }) => (
+        <section class:list={['group', { 'group--big': big }]} aria-labelledby={year ? `jahr-${year}` : undefined}>
+        {year && <h2 class="year display" id={`jahr-${year}`}>{year}</h2>}
         <ul class:list={['cards', { 'cards--big': big }]} role="list" data-justify>
           {list.map((g) => {
             const i = galleries.indexOf(g);
@@ -58,12 +70,13 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
                   </span>
                   <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
                   {/* Unter dem Titel nur Monat und Jahr; geschütztes Leerzeichen: nie zwischen Monat und Jahr umbrechen */}
-                  {g.showDate && <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>}
+                  {g.showDate && <span class="label card-meta">{year ? monthOnly(g.date) : formatMonth(g.date).replace(' ', '\u00A0')}</span>}
                 </a>
               </li>
             );
           })}
         </ul>
+        </section>
       ))
     }
     {/* Reihen sofort verteilen, noch vor dem ersten Bild */}
@@ -129,10 +142,26 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
   /* ---------- Übersicht: Titelbilder in gleich hohen Reihen (wie Lightroom) ----------
      Jedes Bild bleibt im Originalformat. Pro Reihe sind alle Bilder gleich hoch und füllen die Breite:
      Breite ∝ Seitenverhältnis (flex-grow). scripts/justify.ts füllt jede Reihe, ohne JS bleibt die letzte ungestreckt (::after). */
+  /* Jahresgruppen: das Jahr als ruhige Zwischenüberschrift, viel Luft zwischen den Jahren */
+  .group + .group {
+    margin-top: clamp(3rem, 7vw, 6.5rem);
+  }
+  .group--big + .group {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+  .year {
+    font-size: var(--fs-h3);
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: clamp(1rem, 2vw, 1.75rem);
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
   .cards {
-    --row: clamp(118px, 45px + 19vw, 340px);
+    /* am Handy höhere Reihen (seit 11.12.2026): vorher 118 px – Karten wurden 111 px schmal, das Datum ragte hinaus */
+    --row: clamp(165px, 45px + 19vw, 340px);
     /* So schmal wird kein Titelbild (Hochformate bleiben groß genug, der Titel passt darunter) */
-    --min-w: clamp(150px, 40vw, 200px);
+    --min-w: clamp(150px, 42vw, 200px);
     list-style: none;
     padding: 0;
     display: flex;
@@ -191,9 +220,11 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     letter-spacing: -0.005em;
     text-wrap: pretty;
     overflow-wrap: break-word;
-    hyphens: auto;
+    /* keine automatische Silbentrennung mehr („Photoauto-mat“) – bewusste Umbrüche nur per Enter im CMS */
+    hyphens: manual;
   }
   .card-meta {
+    white-space: nowrap;
     color: var(--ink-soft);
     font-size: clamp(0.72rem, 0.66rem + 0.25vw, var(--fs-xs));
   }

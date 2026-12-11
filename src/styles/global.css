@@ -322,7 +322,7 @@ html:not(.js) .js-only {
   font-size: var(--fs-sm);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-decoration: none;
   line-height: 1.1;
   transition:
@@ -516,6 +516,15 @@ a:hover .arrow,
 .tiles::after {
   content: '';
   flex-grow: 1000000;
+}
+/* Alben mit nur einem oder zwei Fotos (seit 11.12.2026): groß und mittig statt klein links mit leerem Rest */
+.tiles--few {
+  --row: calc(100svh - var(--header-h) - 4rem);
+  justify-content: center;
+  gap: clamp(8px, 0.3rem + 1vw, 20px);
+}
+.tiles--few::after {
+  display: none;
 }
 .tile-cell {
   flex-grow: calc(var(--r) * 100);

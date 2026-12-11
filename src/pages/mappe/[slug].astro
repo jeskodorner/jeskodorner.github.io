@@ -9,12 +9,16 @@
  * Mappe und Album sind zwei getrennte Orte (Jesko, 22.11.2026): Die einzige Verbindung ist „Ganzes Album ansehen“
  * unten. Vorher blätterte die Großansicht durchs ganze Album, und ohne JavaScript führte ein Foto ins Album – jetzt
  * öffnet es dann nur das große Bild.
+ * Seit 11.12.2026 „Blätter“ statt Raster (Jesko: klarer, weniger praktisch, mehr wie eine physische Mappe oder eine
+ * Ausstellung): Jedes Foto liegt als Abzug mit hellem Rand und leichtem Schatten einzeln auf der Wand, so groß wie der
+ * Bildschirm erlaubt, mittig, mit viel Luft dazwischen. Zwei Hochformate hintereinander liegen am Laptop als
+ * Doppelseite nebeneinander. Teilen nur als kleiner Textlink am Ende. Vorher Reihen wie in der Galerie (Git-Tag
+ * alte-version-vor-design-runde-dez).
  * Hat das Album ein Video für die Mappe (Feld `mappeVideo` in index.md, z. B. Dollgow), läuft es über den Fotos groß
  * in Schleife (seit 22.11.2026). Es gehört nur zur Mappe, nicht in den Bereich „Film“.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Picture from '../../components/Picture.astro';
-import JustifyNow from '../../components/JustifyNow.astro';
 import Icon from '../../components/Icon.astro';
 import LoopVideo from '../../components/LoopVideo.astro';
 import NeighbourNav from '../../components/NeighbourNav.astro';
@@ -24,7 +28,6 @@ import type { Gallery, GalleryImage } from '../../lib/galleries';
 import { photoData } from '../../lib/lightbox-data';
 import { cardImage } from '../../lib/og';
 import { tidyTitle, titleHtml } from '../../lib/text';
-import { mappeSizes } from '../../lib/sizes';
 import { useTranslations, formatMonth } from '../../i18n';
 
 export async function getStaticPaths() {
@@ -68,6 +71,16 @@ const albumCount = g.images.length;
 const showAlbum = albumCount > images.length;
 // Unter dem Titel nur das Datum, wie auf der Albumseite (bis 20.11.2026 auch der Ort)
 const meta = g.showDate ? formatMonth(g.date) : '';
+// Blätter: je ein Foto, zwei Hochformate hintereinander als Doppelseite (am Handy untereinander)
+const portrait = (img: GalleryImage) => img.src.width / img.src.height < 0.9;
+const sheets: number[][] = [];
+for (let i = 0; i < images.length; i++) {
+  if (portrait(images[i]!) && images[i + 1] && portrait(images[i + 1]!)) {
+    sheets.push([i, i + 1]);
+    i++;
+  } else sheets.push([i]);
+}
+const absUrl = new URL(mappeUrl(g), Astro.site ?? 'https://jeskodorner.de').href;
 // Lightbox-Daten nur der Fotos dieser Mappe (unsichtbar), in ihrer Reihenfolge und eigener Zählung
 const items = await Promise.all(images.map((img) => photoData(g, img)));
 const og = cardImage(`album/${g.slug}`, g.cover.alt);
@@ -101,35 +114,40 @@ const mappeVideo = g.entry.data.mappeVideo;
     )
   }
 
-  {/* Fotos in gleich hohen, randvollen Reihen wie auf der Galerie-Seite (seit 22.11.2026; vorher gleich große Felder
-      mit Abzügen und Schatten) – verteilt von justify-layout.js, schon beim Aufbau der Seite (JustifyNow) */}
-  <div class="container container--wide">
-    <ol class:list={['mappe', { 'mappe--few': images.length <= 3 }]} role="list" data-justify>
-      {
-        images.map((img, i) => {
-          const r = img.src.width / img.src.height;
-          return (
-            <li class="sheet" style={`--r:${r.toFixed(4)}`}>
-              <a class="sheet-link reveal" href={items[i]!.set.largest.url} data-open-album={g.slug} data-photo={i + 1}>
-                <Picture
-                  src={img.src}
-                  alt={img.alt}
-                  sizes={mappeSizes(r)}
-                  color={img.color}
-                  lqip={img.lqip}
-                  loading={i < 4 ? 'eager' : 'lazy'}
-                  fetchpriority={i === 0 ? 'high' : undefined}
-                  maxWidth={1600}
-                  class="sheet-img"
-                />
-              </a>
-            </li>
-          );
-        })
-      }
-    </ol>
-    <JustifyNow />
-  </div>
+  {/* Blätter: jedes Foto (oder jede Doppelseite) mit Luft auf der Wand; ein Klick öffnet die Großansicht */}
+  <ol class="sheets" role="list">
+    {
+      sheets.map((idx) => {
+        const rs = idx.map((i) => images[i]!.src.width / images[i]!.src.height);
+        const sum = rs.reduce((a, b) => a + b, 0);
+        return (
+          <li class:list={['wall', { 'wall--spread': idx.length > 1 }]} style={`--sum:${sum.toFixed(4)};--n:${idx.length}`}>
+            <div class="spread">
+              {idx.map((i, k) => {
+                const img = images[i]!;
+                const r = rs[k]!;
+                return (
+                  <a class="print" style={`--r:${r.toFixed(4)}`} href={items[i]!.set.largest.url} data-open-album={g.slug} data-photo={i + 1}>
+                    <Picture
+                      src={img.src}
+                      alt={img.alt}
+                      sizes={idx.length > 1 ? '(min-width: 700px) 40vw, 92vw' : r < 1 ? '(min-width: 700px) 50vw, 92vw' : '(min-width: 700px) 80vw, 92vw'}
+                      color={img.color}
+                      lqip={img.lqip}
+                      loading={i < 2 ? 'eager' : 'lazy'}
+                      fetchpriority={i === 0 ? 'high' : undefined}
+                      maxWidth={2000}
+                      class="print-img"
+                    />
+                  </a>
+                );
+              })}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
 
   <ul class="album-src" hidden data-album-src={g.slug} data-count={images.length} data-title={title}>
     {
@@ -143,16 +161,20 @@ const mappeVideo = g.entry.data.mappeVideo;
     }
   </ul>
 
-  {/* Ende der Mappe: der Weg ins ganze Album – nur wenn es dort mehr Fotos gibt (seit 23.11.2026) */}
-  {
-    showAlbum && (
-      <div class="container container--wide end">
+  {/* Ende der Mappe: der Weg ins ganze Album – nur wenn es dort mehr Fotos gibt (seit 23.11.2026); daneben ganz leise
+      „Link teilen“ (seit 11.12.2026) */}
+  <div class="container container--wide end">
+    {
+      showAlbum && (
         <a class="btn btn--solid" href={g.url}>
           {t.mappe.toAlbum} <Icon name="arrow-right" class="arrow" />
         </a>
-      </div>
-    )
-  }
+      )
+    }
+    <button class="share-link js-only" type="button" data-mappe-share={absUrl} data-title={title}>
+      <Icon name="link" /> <span data-label>{t.mappe.share}</span>
+    </button>
+  </div>
 
   <NeighbourNav prev={prev} next={next} prevLabel={t.mappe.prev} nextLabel={t.mappe.next} label={t.mappe.more} />
 </BaseLayout>
@@ -160,12 +182,32 @@ const mappeVideo = g.entry.data.mappeVideo;
 <script>
   import { initAlbumLinks } from '../../scripts/open-album';
   import { initBackLinks } from '../../scripts/back-link';
-  import { initJustify } from '../../scripts/justify';
   initAlbumLinks();
   // „Zurück“: kam man von dieser Website (Startseite, Portfolio), geht es genau dorthin zurück – samt Stelle auf der Seite
   initBackLinks();
-  // Reihen neu verteilen, wenn sich die Breite ändert (Fenster, Drehen des Handys)
-  initJustify();
+  // Leises Teilen: am Handy das Teilen-Menü des Systems, sonst Link kopieren
+  document.querySelectorAll<HTMLButtonElement>('[data-mappe-share]').forEach((b) => {
+    const label = b.querySelector<HTMLElement>('[data-label]');
+    const text = label?.textContent ?? '';
+    b.addEventListener('click', async () => {
+      const url = b.dataset.mappeShare!;
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ title: b.dataset.title, url });
+        } catch {
+          /* abgebrochen */
+        }
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        if (label) label.textContent = 'Link kopiert';
+        setTimeout(() => label && (label.textContent = text), 2200);
+      } catch {
+        prompt('Link zur Mappe', url);
+      }
+    });
+  });
 </script>
 
 <style>
@@ -198,79 +240,92 @@ const mappeVideo = g.entry.data.mappeVideo;
   .film-top :global(.mappe-video) {
     width: 100%;
   }
-  /* Fotos wie auf der Galerie-Seite: gleich hohe Reihen, die die Breite füllen, jedes Foto im Originalformat, ohne
-     Schatten. Reihenhöhe und schmalstes Foto wie dort (--row, --min-w); zwischen den Fotos überall derselbe schmale
-     Abstand (dort ist er nach unten größer, weil Titel unter den Fotos stehen). Ohne JavaScript verteilt CSS
-     (flex-grow), dann ist nur die letzte Reihe nicht gestreckt. Bis 22.11.2026: gleich große Felder in Spalten, jedes
-     Foto als Abzug mit Schatten darin. */
   .container {
-    --mappe-gap: clamp(0.45rem, 0.8vw, 0.8rem);
+    --mappe-gap: clamp(1.5rem, 4vh, 3rem);
   }
-  /* Mappen zeigen wenige, ausgewählte Fotos – deshalb größer als in der Galerie (seit 23.11.2026; vorher dieselbe
-     Reihenhöhe wie die Galerie-Übersicht, bis 340 px): am Laptop gut die halbe Bildschirmhöhe. Am Handy steht jedes
-     Foto allein in voller Breite (Regel unten). */
-  .mappe {
-    --row: max(170px, min(55svh, 40px + 30vw));
-    /* Nie höher als der Bildschirm unter der Kopfleiste (seit 06.12.2026: ein einzelnes Querformat wie Ostsee wurde
-       auf volle Breite gezogen und war höher als der Bildschirm) */
-    --row-max: calc(100svh - var(--header-h) - 3rem);
-    --min-w: clamp(150px, 40vw, 260px);
+  /* ---------- Blätter ----------
+     Jedes Blatt bekommt seine Wandfläche: Abzug mittig, so groß, dass er samt Rand ganz auf den Bildschirm passt,
+     mit viel Luft davor und danach. Der helle Rand (Passepartout) und der Schatten machen aus dem Foto einen Abzug. */
+  .sheets {
+    --mat: clamp(8px, 1.1vw, 18px);
+    --gap: clamp(1rem, 2.4vw, 2.5rem);
+    /* Platz für das Foto in der Höhe: Bildschirm ohne Kopfleiste, Luft und Rand */
+    --avail-h: calc(100svh - var(--header-h) - 2 * clamp(1.5rem, 6vh, 4rem) - 2 * var(--mat));
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 var(--gutter);
+    display: grid;
+    gap: clamp(3rem, 12vh, 8rem);
+  }
+  .wall {
+    display: grid;
+    justify-items: center;
+  }
+  /* Breite der Doppelseite (oder des Einzelblatts) aus Höhe × Seitenverhältnissen; nie breiter als die Wand */
+  .spread {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--mappe-gap);
+    gap: var(--gap);
+    width: min(100%, var(--avail-h) * var(--sum) + (var(--n) - 1) * var(--gap) + var(--n) * 2 * var(--mat));
   }
-  /* Handy: jedes Foto allein in voller Breite (seit 23.11.2026 für alle Mappen; vorher nur bei zwei oder drei Fotos,
-     sonst standen sie im 2×2-Raster nur 165 px breit) */
-  @media (max-width: 699.98px) {
-    .mappe {
-      --row: 100vw;
-    }
-  }
-  .mappe::after {
-    content: '';
-    flex-grow: 1000000;
-  }
-  /* Nur ein Foto (z. B. Ostsee): mittig statt links mit leerem Rest */
-  .mappe:has(> .sheet:only-child) {
-    justify-content: center;
-  }
-  .mappe:has(> .sheet:only-child)::after {
-    display: none;
-  }
-  .sheet {
-    flex-grow: calc(var(--r) * 100);
-    flex-basis: calc(var(--r) * var(--row));
-    min-width: 0;
-  }
-  .sheet-link {
+  .print {
+    flex: var(--r) 1 0;
     display: block;
-    overflow: hidden;
-    background: var(--wall-3);
+    padding: var(--mat);
+    background: color-mix(in srgb, var(--wall) 55%, white);
+    box-shadow: var(--hang-shadow);
     cursor: zoom-in;
-    outline-offset: 4px;
+    outline-offset: 6px;
   }
-  .sheet-link :global(.sheet-img) {
+  .print :global(.print-img) {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: var(--r);
-    transition: transform 0.9s var(--ease);
+    object-fit: cover;
+  }
+  /* Handy: jedes Foto allein in voller Breite, Doppelseiten untereinander */
+  @media (max-width: 699.98px) {
+    .sheets {
+      gap: clamp(2.5rem, 8vh, 4rem);
+    }
+    .spread {
+      flex-direction: column;
+      width: 100%;
+      gap: clamp(2.5rem, 8vh, 4rem);
+    }
+    .print {
+      flex: none;
+    }
+  }
+  /* Leises Teilen am Ende: Textlink statt Knopfreihe */
+  .share-link {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.4rem 0;
+    border: 0;
+    background: none;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
   }
   @media (hover: hover) {
-    .sheet-link:hover :global(.sheet-img) {
-      transform: scale(var(--hover-zoom));
+    .share-link:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
     }
   }
   /* Ende: Knopf unter dem letzten Foto (Laptop linksbündig, Handy in voller Breite). Bis 20.11.2026 stand darunter,
      wie viele Bilder das Album hat. */
+  /* mittig unter den Blättern (die Abzüge stehen auch mittig) */
   .end {
     display: grid;
-    justify-items: start;
+    justify-items: center;
     gap: 0.9rem;
-    padding-top: clamp(2.5rem, 5vw, 4.5rem);
+    padding-top: clamp(3rem, 10vh, 6rem);
   }
   @media (max-width: 899.98px) {
     .end {
