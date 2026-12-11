@@ -250,7 +250,9 @@ const mappeVideo = g.entry.data.mappeVideo;
     --mat: clamp(8px, 1.1vw, 18px);
     --gap: clamp(1rem, 2.4vw, 2.5rem);
     /* Platz für das Foto in der Höhe: Bildschirm ohne Kopfleiste, Luft und Rand */
-    --avail-h: calc(100svh - var(--header-h) - 2 * clamp(1.5rem, 6vh, 4rem) - 2 * var(--mat));
+    /* Seit 11.12.2026 (Jesko: Hochformate am Computer zu klein) fast die ganze Höhe: nur ein schmaler Rand oben und
+       unten, die Luft zwischen den Blättern bleibt groß. Vorher 2 × bis zu 4rem. */
+    --avail-h: calc(100svh - var(--header-h) - 2 * clamp(0.75rem, 2vh, 1.25rem) - 2 * var(--mat));
     list-style: none;
     margin: 0;
     padding: 0 var(--gutter);
@@ -261,6 +263,11 @@ const mappeVideo = g.entry.data.mappeVideo;
     display: grid;
     justify-items: center;
   }
+  /* Einzelnes Hochformat zwischen Querformaten: ganz ausgefüllte Höhe (ohne Rand oben und unten), sonst wirkt es neben
+     den breiten Querformaten verloren */
+  .wall:not(.wall--spread):has(.print[style*='--r:0.']) {
+    --avail-h: calc(100svh - var(--header-h) - 2 * var(--mat) - 0.5rem);
+  }
   /* Breite der Doppelseite (oder des Einzelblatts) aus Höhe × Seitenverhältnissen; nie breiter als die Wand */
   .spread {
     display: flex;
@@ -268,7 +275,8 @@ const mappeVideo = g.entry.data.mappeVideo;
     width: min(100%, var(--avail-h) * var(--sum) + (var(--n) - 1) * var(--gap) + var(--n) * 2 * var(--mat));
   }
   .print {
-    flex: var(--r) 1 0;
+    /* × 100: Ein Anteil unter 1 (einzelnes Hochformat) füllte sonst nur einen Teil der Breite (gefunden 11.12.2026) */
+    flex: calc(var(--r) * 100) 1 0;
     display: block;
     padding: var(--mat);
     background: color-mix(in srgb, var(--wall) 55%, white);

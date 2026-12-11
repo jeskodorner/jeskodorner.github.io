@@ -68,8 +68,13 @@ const { items } = Astro.props;
   {
     const stage = document.querySelector<HTMLElement>('[data-stage]');
     if (stage) {
+      // Computer: Kopf und erstes Foto sind zwei Halte (das Foto in voller Größe), Handy: ein gemeinsamer Bildschirm
+      const wide = matchMedia('(min-width: 900px)');
       const stops = (): HTMLElement[] =>
-        [document.querySelector<HTMLElement>('main > .head'), ...([...stage.children] as HTMLElement[]), document.querySelector<HTMLElement>('.site-footer')].filter(
+        [
+          ...([...stage.querySelectorAll(wide.matches ? ':scope > .scene, .scene--first > .scene-fill' : ':scope > .scene')] as HTMLElement[]),
+          document.querySelector<HTMLElement>('.site-footer'),
+        ].filter(
           (e): e is HTMLElement => Boolean(e),
         );
       const scroller = () => document.scrollingElement as HTMLElement;
@@ -225,10 +230,28 @@ const { items } = Astro.props;
     container-type: size;
     display: grid;
     align-items: center;
-    padding-top: clamp(0.75rem, 2vh, 1.5rem);
+    padding-top: clamp(0.5rem, 1.5vh, 1.25rem);
   }
   .scene--first .scene-link {
     width: min(100cqw, (100cqh - 6.5rem) * var(--r));
+  }
+  /* Computer: das erste Foto so groß wie alle anderen (Jesko, 11.12.2026: sonst zu klein). Der Kopf steht darüber, das
+     Foto hat seinen eigenen Bildschirm und ist ein eigener Halt; beim Öffnen sieht man es schon fast ganz. */
+  @media (min-width: 900px) {
+    .scene--first {
+      height: auto;
+      padding-bottom: 0;
+    }
+    .scene-fill {
+      flex: none;
+      height: calc(100lvh - var(--header-h));
+      padding-block: var(--pad);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    .scene--first .scene-link {
+      width: min(100cqw, (100cqh - 8rem) * var(--r));
+    }
   }
   .scene-frame {
     display: block;
