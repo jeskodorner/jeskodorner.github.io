@@ -233,7 +233,8 @@ const isCurrent = (match: string[]) => current(path, match);
   }
   @media (prefers-reduced-motion: no-preference) {
     .menu:popover-open {
-      animation: menu-in 0.45s var(--ease);
+      /* langsam und weich wie das Scrollen (seit 12.12.2026, vorher 0,45 s): schneller Anfang, langes Auslaufen */
+      animation: menu-in 0.95s cubic-bezier(0.16, 1, 0.3, 1);
     }
   }
   /* Das Menü wächst als Kreis aus dem Menüknopf (Mittelpunkt setzt das Skript unten, sonst ungefähr dort) */
