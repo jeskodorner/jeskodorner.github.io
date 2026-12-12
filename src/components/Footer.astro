@@ -113,9 +113,9 @@ const onContact = Astro.url.pathname.startsWith('/kontakt');
   .legal a {
     text-decoration: none;
   }
-  /* Der Schriftzug ist der Name wie auf der Startseite (Migha Black, Großbuchstaben) und füllt die Breite des
-     Inhaltsbereichs (cqi = 1 % davon): „JESKO DORNER“ ist 5,90 × so breit wie die Schriftgröße → / 6.05 lässt etwas
-     Luft. (Vorher Migha Regular „Jesko Dorner“: 5,64 → / 5.8; Bodoni Moda: 6,08 → / 6.25) */
+  /* Der Schriftzug ist der Name wie auf der Startseite (Climate Crisis, Großbuchstaben, Schmelzgrad 0,3) und füllt die
+     Breite des Inhaltsbereichs (cqi = 1 % davon): „JESKO DORNER“ ist so 5,71 × so breit wie die Schriftgröße → / 5.85
+     (97,5 %) lässt etwas Luft. (Vorher Migha Black: 5,90 → / 6.05; Migha Regular „Jesko Dorner“: 5,64 → / 5.8; Bodoni Moda: 6,08 → / 6.25) */
   .wordmark-wrap {
     container-type: inline-size;
   }
@@ -123,7 +123,7 @@ const onContact = Astro.url.pathname.startsWith('/kontakt');
     margin-top: clamp(2.5rem, 6vw, 5rem);
     white-space: nowrap;
     font-size: clamp(3rem, 23vw, 34rem);
-    font-size: calc(100cqi / 6.05);
+    font-size: calc(100cqi / 5.85);
     font-family: var(--font-name);
     font-weight: 400;
     font-synthesis-weight: none;

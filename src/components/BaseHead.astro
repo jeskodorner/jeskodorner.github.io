@@ -1,8 +1,9 @@
 ---
 import displayFont from '../assets/fonts/melodrama-variable.woff2?url';
 import sansFont from '../assets/fonts/libre-franklin-latin-wght-normal.woff2?url';
-// Name in der Kopfzeile: sofort laden, sonst steht das Logo beim Seitenwechsel kurz in einer Ersatzschrift
-import nameFont from '../assets/fonts/migha-black.otf?url';
+// Name und Titel (Climate Crisis, eine Datei für beide Familien): sofort laden, sonst steht das Logo beim Seitenwechsel
+// kurz in einer Ersatzschrift
+import nameFont from '../assets/fonts/climate-crisis-latin-variable.woff2?url';
 import { site } from '../config/site';
 
 export interface Props {
@@ -27,8 +28,7 @@ const { title, description = site.description, image, noindex = false, noReferre
 // Zeilenumbrüche aus dem CMS (Titel mit Enter) im Seitentitel als Leerzeichen
 const fullTitle = title ? `${title.replace(/\s*\n\s*/g, ' ')} · ${site.name}` : `${site.name} – ${site.claim.replace(/\.$/, '')}`;
 const is404 = Astro.url.pathname.startsWith('/404');
-// Kursive Titelschrift ist nur auf der Startseite sofort zu sehen (Menüpunkte, Bildunterschrift) – nur dort vorab laden
-const isHome = Astro.url.pathname === '/';
+const melodramaFirstScreen = /^\/(galerien|film)\/?$/.test(Astro.url.pathname);
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const imageUrl = image ? new URL(image.url, Astro.site ?? site.url).href : undefined;
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -54,9 +54,10 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
 {/* Wichtigstes Bild zuerst ankündigen: lädt parallel zur Seite statt erst, wenn der Browser beim <img> ankommt */}
 {preload && <link rel="preload" as="image" type="image/avif" imagesrcset={preload.srcset} imagesizes={preload.sizes} fetchpriority="high" />}
-<link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+{/* Melodrama steht nur noch in kleinen Kartentiteln (Galerie-Übersicht, Filmliste): nur dort vorab laden */}
+{melodramaFirstScreen && <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />}
 <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
-<link rel="preload" href={nameFont} as="font" type="font/otf" crossorigin />
+<link rel="preload" href={nameFont} as="font" type="font/woff2" crossorigin />
 
 <!-- Open Graph / Twitter -->
 <meta property="og:site_name" content={site.name} />
@@ -84,7 +85,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <script is:inline>
   document.documentElement.classList.add('js');
   // Test-Umschalter (versteckt, src/components/TestPanel.astro): ?farbe=a|b|0 und ?bg=0|1|2|3|4|seite werden in
-  // localStorage „jd-test“ gemerkt (dazu ?schrift=0|name|titel|beide, ?schmelzen=0|leicht|scroll und ?druck=0|riso|buchstabe)
+  // localStorage „jd-test“ gemerkt (dazu ?druck=0|riso|buchstabe)
   // und auf jeder Seite angewendet; ?test=0 beendet den Test.
   try {
     var d = document.documentElement;
@@ -92,26 +93,20 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     var u = new URL(location.href);
     var f = u.searchParams.get('farbe');
     var b = u.searchParams.get('bg');
-    var sc = u.searchParams.get('schrift');
-    var sm = u.searchParams.get('schmelzen');
     var dr = u.searchParams.get('druck');
     if (u.searchParams.get('test') === '0') {
       localStorage.removeItem('jd-test');
     } else {
       var st = null;
       try { st = JSON.parse(localStorage.getItem('jd-test') || 'null'); } catch (e) {}
-      if (f !== null || b !== null || sc !== null || sm !== null || dr !== null) {
+      if (f !== null || b !== null || dr !== null) {
         st = st && typeof st === 'object' ? st : {};
         if (/^(a|b|0)$/.test(f)) st.farbe = f;
         if (/^([0-4]|seite)$/.test(b)) st.bg = b;
-        if (/^(0|name|titel|beide)$/.test(sc)) st.schrift = sc;
-        if (/^(0|leicht|scroll)$/.test(sm)) st.schmelzen = sm;
         if (/^(0|riso|buchstabe)$/.test(dr)) st.druck = dr;
         localStorage.setItem('jd-test', JSON.stringify(st));
         u.searchParams.delete('farbe');
         u.searchParams.delete('bg');
-        u.searchParams.delete('schrift');
-        u.searchParams.delete('schmelzen');
         u.searchParams.delete('druck');
         history.replaceState(null, '', u.pathname + u.search + u.hash);
       }
@@ -125,10 +120,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         }
         if (st.bg === '0') delete d.dataset.bg;
         else if (/^[1-4]$/.test(st.bg)) d.dataset.bg = st.bg;
-        // Schrifttest (Climate Crisis, src/styles/font-test.css): Name/Titel und „Schmelzen“ über die YEAR-Achse
-        if (/^(name|titel|beide)$/.test(st.schrift)) d.dataset.schrift = st.schrift;
-        if (/^(leicht|scroll)$/.test(st.schmelzen)) d.dataset.schmelzen = st.schmelzen;
-        // „Druckfehler mit Absicht“ (src/styles/font-test.css + Skript in TestPanel.astro): Riso-Versatz oder ein geschmolzener Buchstabe
+        // „Druckfehler mit Absicht“ (src/styles/melt.css + Skript in TestPanel.astro): Riso-Versatz oder ein geschmolzener Buchstabe
         if (/^(riso|buchstabe)$/.test(st.druck)) d.dataset.druck = st.druck;
       }
     }

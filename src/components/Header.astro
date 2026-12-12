@@ -90,7 +90,8 @@ const isCurrent = (match: string[]) => current(path, match);
     font-weight: 400;
     font-synthesis-weight: none;
     text-transform: uppercase;
-    font-size: clamp(1.72rem, 1.46rem + 0.84vw, 2.43rem);
+    /* Climate Crisis bei Schmelzgrad 0,3 ist 5,68 Schrifthöhen breit (Migha Black 5,90): etwas größer, gleiche Breite wie vorher */
+    font-size: clamp(1.8rem, 1.52rem + 0.88vw, 2.53rem);
     /* gleiche Zeilenhöhe wie der Name auf der Startseite: die Wortkästen haben dieselben Proportionen */
     line-height: 0.9;
     letter-spacing: 0;
@@ -138,7 +139,7 @@ const isCurrent = (match: string[]) => current(path, match);
     font-family: var(--font-display);
     font-weight: var(--display-wght);
     font-synthesis-weight: none;
-    font-size: clamp(1.25rem, 0.85rem + 0.7vw, 1.75rem);
+    font-size: var(--fs-cc-small);
     line-height: 1;
     text-transform: uppercase;
     text-decoration: none;

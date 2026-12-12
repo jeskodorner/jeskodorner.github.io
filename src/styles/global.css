@@ -249,9 +249,8 @@ html:not(.js) .js-only {
 .subhead {
   font-family: var(--font-display);
   font-weight: var(--display-wght);
-  font-size: clamp(1.2rem, 1.05rem + 0.45vw, 1.5rem);
+  font-size: var(--fs-cc-small);
   line-height: 1.1;
-  letter-spacing: -0.005em;
 }
 .muted {
   color: var(--ink-soft);

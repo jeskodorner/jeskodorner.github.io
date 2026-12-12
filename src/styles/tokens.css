@@ -70,13 +70,13 @@
   --scrim: 26 0 137;
 
   /* Schriften – lokal eingebunden (keine Google-Fonts-CDN) */
-  /* Titel und Menü: Melodrama (schmal, starker Kontrast, echte Kleinbuchstaben; src/styles/fonts.css). Vorher Cyrene,
-     Migha Display, Bodoni Moda, Instrument Serif und Anybody */
-  --font-display: 'Melodrama', 'Didot', 'Bodoni 72', Georgia, serif;
+  /* Titel und Menü: Climate Crisis (seit 12.12.2026; schmelzbar, src/styles/melt.css). Melodrama bleibt für kleine
+     Kartentitel (melt.css). Vorher Melodrama, Cyrene, Migha Display, Bodoni Moda, Instrument Serif und Anybody */
+  --font-display: 'Climate Crisis Titel', 'Melodrama', 'Didot', 'Bodoni 72', Georgia, serif;
   /* Stärke der Titelschrift: Melodrama ist variabel (300–700), 500 = Medium */
   --display-wght: 500;
-  /* der Name „JESKO DORNER“ (Startseite, Menü, Logo, Fußzeile): Migha Black, vorher Climate Crisis */
-  --font-name: 'Migha Black', 'Migha', 'Arial Narrow', sans-serif;
+  /* der Name „JESKO DORNER“ (Startseite, Menü, Logo, Fußzeile): Climate Crisis (seit 12.12.2026; 20.–12.2026 Migha Black) */
+  --font-name: 'Climate Crisis', 'Migha Black', 'Arial Narrow', sans-serif;
   /* Text, Knöpfe, Etiketten: Libre Franklin (Franklin Gothic, Zeitungs- und Magazinklassiker); vorher Archivo */
   --font-sans: 'Libre Franklin Variable', 'Franklin Gothic Medium', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
@@ -93,6 +93,10 @@
      (16svh) – auf Laptops (1440×900) 144 statt 192 px, damit das erste Foto weiter oben beginnt. Am Handy unverändert. */
   --fs-h1: clamp(2.9rem, min(0.4rem + 13.3vw, 1.2rem + 12vw, 16svh), 14rem);
   --fs-mega: clamp(4.5rem, 0.5rem + 18vw, 24rem);
+  /* Climate Crisis, „klein“ (seit 12.12.2026): Kopfzeilen-Menü, Titel unter den Portfolio-Fotos, Zwischenüberschriften
+     (.subhead) – eine Größe statt vier. Größen der Climate-Crisis-Texte insgesamt: Name (füllt die Breite, Logo), Seitentitel
+     --fs-h1 (kompakt auf Album-/Mappenseiten), Überschrift --fs-h3, klein --fs-cc-small, Menüpunkte Startseite/Menü (--bm-item). */
+  --fs-cc-small: clamp(1.6rem, 1.1rem + 1.1vw, 2.5rem);
 
   /* Abstände */
   --gutter: clamp(1rem, 0.4rem + 3vw, 3.5rem);
