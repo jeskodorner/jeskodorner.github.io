@@ -1,10 +1,12 @@
 ---
 // Verstecktes Test-Feld (nur sichtbar, wenn der Test läuft): Farben und Hintergrund auf jeder Seite vergleichen.
-// Aktiv wird es über ?farbe=a|b|0 und/oder ?bg=0|1|2|3|4|seite (Skript in BaseHead.astro); ?test=0 beendet es.
+// Aktiv wird es über ?farbe=a|b|nacht|warm|0 und/oder ?bg=0|1|2|3|4|seite (Skript in BaseHead.astro); ?test=0 beendet es.
 const farben = [
   ['0', 'Jetzt'],
   ['a', 'A'],
   ['b', 'B'],
+  ['nacht', 'Nacht'],
+  ['warm', 'Warm'],
 ];
 const hintergruende = [
   ['seite', 'Seite'],
@@ -43,7 +45,7 @@ const druck = [
   const panel = document.querySelector<HTMLElement>('[data-test-panel]');
   const root = document.documentElement;
   const KEY = 'jd-test';
-  const COLORS: Record<string, string> = { a: '#EEF3EC', b: '#FFF6E9' };
+  const COLORS: Record<string, string> = { a: '#EEF3EC', b: '#FFF6E9', nacht: '#141312', warm: '#F2ECE2' };
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta && !meta.dataset.orig) meta.dataset.orig = meta.content;
 

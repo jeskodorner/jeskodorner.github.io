@@ -84,7 +84,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <!-- Markiert, dass JavaScript läuft (für Elemente, die nur mit JS funktionieren) -->
 <script is:inline>
   document.documentElement.classList.add('js');
-  // Test-Umschalter (versteckt, src/components/TestPanel.astro): ?farbe=a|b|0 und ?bg=0|1|2|3|4|seite werden in
+  // Test-Umschalter (versteckt, src/components/TestPanel.astro): ?farbe=a|b|nacht|warm|0 und ?bg=0|1|2|3|4|seite werden in
   // localStorage „jd-test“ gemerkt (dazu ?druck=0|riso|buchstabe)
   // und auf jeder Seite angewendet; ?test=0 beendet den Test.
   try {
@@ -101,7 +101,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       try { st = JSON.parse(localStorage.getItem('jd-test') || 'null'); } catch (e) {}
       if (f !== null || b !== null || dr !== null) {
         st = st && typeof st === 'object' ? st : {};
-        if (/^(a|b|0)$/.test(f)) st.farbe = f;
+        if (/^(a|b|nacht|warm|0)$/.test(f)) st.farbe = f;
         if (/^([0-4]|seite)$/.test(b)) st.bg = b;
         if (/^(0|riso|buchstabe)$/.test(dr)) st.druck = dr;
         localStorage.setItem('jd-test', JSON.stringify(st));
@@ -112,11 +112,11 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       }
       if (st) {
         d.classList.add('jd-test');
-        if (st.farbe === 'a' || st.farbe === 'b') {
+        if (st.farbe === 'a' || st.farbe === 'b' || st.farbe === 'nacht' || st.farbe === 'warm') {
           d.dataset.pal = st.farbe;
           var m = document.querySelector('meta[name="theme-color"]');
           if (m) m.dataset.orig = m.content; // Ausgangsfarbe merken (für „Jetzt“)
-          if (m) m.setAttribute('content', st.farbe === 'a' ? '#EEF3EC' : '#FFF6E9');
+          if (m) m.setAttribute('content', { a: '#EEF3EC', b: '#FFF6E9', nacht: '#141312', warm: '#F2ECE2' }[st.farbe]);
         }
         if (st.bg === '0') delete d.dataset.bg;
         else if (/^[1-4]$/.test(st.bg)) d.dataset.bg = st.bg;

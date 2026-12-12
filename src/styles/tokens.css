@@ -121,6 +121,17 @@
   /* Schatten eines gehängten Bildes an der Wand */
   --hang-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 30px -10px rgb(0 0 0 / 0.28), 0 40px 80px -30px rgb(0 0 0 / 0.25);
 
+  /* Nur für die Testpaletten (Nacht, Warm) gebraucht; die Standardwerte sind die bisherigen festen Farben */
+  --ph: #d9c9b4; /* Platzhalterfläche hinter Fotos, solange sie laden */
+  --print: #fbf8f1; /* helle Bildkarte im Portfolio-Stapel */
+  --loop-btn-bg: rgb(239 231 211 / 0.85); /* Pause-Knopf auf Schleifenvideos */
+  --glass-hi: rgb(255 255 255 / 0.28); /* Kopfleiste (Glas): Lichtschein oben */
+  --glass-edge: rgb(255 255 255 / 0.6); /* … Lichtkante oben */
+  --glass-edge-2: rgb(255 255 255 / 0.22); /* … Kante unten */
+  --glass-shadow-rgb: 70 50 30; /* … Schatten darunter */
+  /* Menüpunkte (Startseite, Menü); ohne Wert erben sie die Schriftfarbe des Menüs */
+  --menu-item: var(--on-menu);
+
 }
 
 @media (min-width: 900px) {
@@ -188,4 +199,68 @@ html[data-pal='b'] {
   --on-cream: #0a171d;
   --footer-name: #ffbd76; /* großer Name in der Fußzeile: Nectarine auf Oceanic */
   --scrim: 0 63 71;
+}
+
+/* ---------- Farbtest (seit 12.12.2026), Teil 2: ?farbe=nacht / ?farbe=warm ----------
+   Inspiriert von Pressefotos mit gesättigtem Zinnober-/Orangerot im Hintergrund und tiefem Flaschengrün.
+   NACHT (dunkel): Wand fast schwarz #141312, Schrift warmes Off-White, Startseite/Menü noch dunkler (#0d0d0c) mit
+     Menüpunkten in Zinnober, Links, Knöpfe und Überfahren Zinnober (#ef5a2c), Fußzeile Flaschengrün #14322b.
+   WARM (hell): Wand Papier #f2ece2, Schrift #171412, Startseite/Menü tiefes Zinnober #c4341a, Knöpfe und Überfahren
+     Flaschengrün #12352f, Fußzeile #171412 mit Zinnoberrot als Namen.
+   Kontraste (WCAG 2.x), Nacht: Schrift/Wand 15,7 · Grau/Wand 8,4 (auf Wand-3 7,0) · Link Zinnober/Wand 5,5 (Wand-3 4,6) ·
+     Knopfschrift #120f0d/Zinnober 5,6 · Off-White/Bühne 16,4 · Menüpunkte Zinnober/Bühne 5,7 · Off-White/Grün 11,7 ·
+     Fußzeilen-Name Zinnober/Grün 4,1 (nur riesige Schrift).
+   Warm: Schrift/Wand 15,6 · Grau/Wand 6,5 (Wand-3 5,2) · Link #ad2a12/Wand 5,7 (Wand-3 4,6) · Knopfschrift/Grün 11,3 ·
+     Hell/Bühne 4,9 · Papier/#171412 15,6 · Fußzeilen-Name #e0461c/#171412 4,4. */
+html[data-pal='nacht'] {
+  color-scheme: dark;
+  --blue: #0d0d0c; /* Bühne und Menü */
+  --orange: #ef5a2c; /* Zinnober */
+  --cream: #141312;
+  --green: #14322b; /* Flaschengrün (Fußzeile) */
+  --wall-2: #1c1b19;
+  --wall-3: #262421;
+  --ink: #f1ebe1;
+  --ink-soft: #b5ada1;
+  --line: rgb(241 235 225 / 0.14);
+  --line-strong: #f1ebe1;
+  --on-blue: #f1ebe1;
+  --on-orange: #120f0d;
+  --on-green: #f1ebe1;
+  --on-cream: #f1ebe1;
+  --accent: #ef5a2c;
+  --on-accent: #120f0d;
+  --menu-item: #ef5a2c;
+  --footer-name: #ef5a2c;
+  --scrim: 0 0 0;
+  --ph: #262421;
+  --print: #1c1b19;
+  --loop-btn-bg: rgb(20 19 18 / 0.85);
+  --glass-hi: rgb(255 255 255 / 0.05);
+  --glass-edge: rgb(255 255 255 / 0.12);
+  --glass-edge-2: rgb(255 255 255 / 0.04);
+  --glass-shadow-rgb: 0 0 0;
+  --hang-shadow: 0 0 0 1px rgb(241 235 225 / 0.07), 0 14px 34px -12px rgb(0 0 0 / 0.7), 0 40px 80px -30px rgb(0 0 0 / 0.6);
+}
+html[data-pal='warm'] {
+  --blue: #c4341a; /* tiefes Zinnober: Bühne und Menü */
+  --orange: #12352f; /* Flaschengrün: Knöpfe, Überfahren */
+  --cream: #f2ece2; /* Papier */
+  --green: #171412; /* Fußzeile */
+  --wall-2: #e9e1d4;
+  --wall-3: #ded4c4;
+  --ink: #171412;
+  --ink-soft: #5a524a;
+  --line: rgb(23 20 18 / 0.14);
+  --line-strong: #171412;
+  --on-blue: #f8f2ea;
+  --on-orange: #f2ece2;
+  --on-green: #f2ece2;
+  --on-cream: #171412;
+  --accent: #ad2a12; /* Links: etwas tiefer als die Bühne, damit sie auch auf Wand-2/-3 4,5 : 1 erreichen */
+  --on-accent: #f8f2ea;
+  --footer-name: #e0461c;
+  --scrim: 23 20 18;
+  --ph: #ded4c4;
+  --print: #fbf8f1;
 }

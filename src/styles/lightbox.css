@@ -315,7 +315,7 @@ html:has(.pswp--open) {
   padding: 0.5rem 0.95rem;
   border-radius: var(--radius-pill);
   background: var(--green);
-  color: var(--ink);
+  color: var(--on-green);
   font-size: 0.85rem;
   font-weight: 700;
   opacity: 0;

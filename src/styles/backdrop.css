@@ -36,6 +36,22 @@ html[data-pal='b'] {
   --earth-umber: #1c3a40;
   --earth-sand: #ffd9a8;
 }
+html[data-pal='nacht'] {
+  --earth-clay: #7a2f1a;
+  --earth-rust: #b8441f;
+  --earth-olive: #1f4a3f;
+  --earth-moss: #14322b;
+  --earth-umber: #060606;
+  --earth-sand: #3a2a20;
+}
+html[data-pal='warm'] {
+  --earth-clay: #d98a6a;
+  --earth-rust: #c4341a;
+  --earth-olive: #6f8a76;
+  --earth-moss: #12352f;
+  --earth-umber: #3a2a20;
+  --earth-sand: #e8cfae;
+}
 /* Kräftige Säure-Farben für Hintergrund 4 – aus der jeweiligen Palette */
 :root {
   --acid-1: var(--orange);
@@ -51,6 +67,17 @@ html[data-pal='b'] {
   --acid-1: #ffbd76;
   --acid-2: #003f47;
   --acid-3: #4f7f80;
+}
+
+html[data-pal='nacht'] {
+  --acid-1: #ef5a2c;
+  --acid-2: #14322b;
+  --acid-3: #4a1f12;
+}
+html[data-pal='warm'] {
+  --acid-1: #c4341a;
+  --acid-2: #12352f;
+  --acid-3: #171412;
 }
 
 html[data-bg] {
@@ -94,6 +121,11 @@ html[data-bg] body::after {
   background-size: 240px;
   mix-blend-mode: multiply;
   opacity: 0.14;
+}
+/* Nacht: dunkles Korn würde sich weg-multiplizieren, deshalb aufhellend und schwächer */
+html[data-pal='nacht'][data-bg] body::after {
+  mix-blend-mode: screen;
+  opacity: 0.07;
 }
 /* Kopfleiste: beiges Glas, siehe Header.astro */
 
