@@ -18,11 +18,11 @@ const rest = all.filter((g) => !g.featured);
 const galleries = [...featured, ...rest];
 // Kurz nach Jahren gegliedert ausprobiert (11.12.2026) – Jesko fand es überflüssig. Sammelalben (Einzelfotos) stehen
 // ohnehin am Ende (sortiert in lib/galleries.ts).
-// Rhythmus (seit 12.12.2026): hin und wieder ein Album über die ganze Breite, allein in seiner Reihe. Nur Querformate
-// (r ≥ 1,25), in festen, ungleichen Abständen (immer gleich bei jedem Build): 7, 5, 9, 6, 8 Kacheln dazwischen, dann
-// wieder von vorn. Ist das Zielalbum kein Querformat, rückt es zum nächsten Querformat weiter. Nie das erste oder letzte.
+// Rhythmus (seit 12.12.2026): hin und wieder ein Album über die ganze Breite, allein in seiner Reihe, in festen,
+// ungleichen Abständen (immer gleich bei jedem Build): 7, 5, 9, 6, 8 Kacheln dazwischen, dann wieder von vorn. Nie das
+// erste oder letzte. Alle breiten Fotos sind gleich hoch; Hochformate werden am Fokuspunkt quer zugeschnitten (Jesko).
 const WIDE_GAPS = [7, 5, 9, 6, 8];
-const WIDE_MIN_R = 1.25;
+const WIDE_MIN_R = 0; // jedes Format (vorher nur Querformate ab 1,25)
 const wide = new Set<string>();
 {
   let last = -1;
@@ -176,13 +176,15 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
   .cards--big .card-title {
     font-size: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
   }
-  /* Breites Album: eine ganze Reihe für sich (justify-layout.js behandelt es als Zeilenumbruch). Foto im Originalformat,
-     nur in der Höhe begrenzt (zugeschnitten am Fokuspunkt des Titelbilds); Titel und Datum wie bei den anderen Kacheln */
+  /* Breites Album: eine ganze Reihe für sich (justify-layout.js behandelt es als Zeilenumbruch). Alle gleich hoch, quer
+     zugeschnitten am Fokuspunkt des Titelbilds (auch Hochformate); Titel und Datum wie bei den anderen Kacheln */
   .card-item--wide {
     flex: 0 0 100%;
   }
   .card-item--wide .card-frame :global(img) {
-    max-height: min(78svh, 900px);
+    width: 100%;
+    height: clamp(220px, 56vw, 68svh);
+    aspect-ratio: auto;
     object-fit: cover;
   }
   .card-item--wide .card-title {
