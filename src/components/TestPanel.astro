@@ -25,6 +25,11 @@ const schmelzen = [
   ['leicht', 'Leicht'],
   ['scroll', 'Beim Scrollen'],
 ];
+const druck = [
+  ['0', 'Aus'],
+  ['riso', 'Riso'],
+  ['buchstabe', 'Ein Buchstabe'],
+];
 ---
 
 <aside class="jd-test-panel" aria-label="Test-Umschalter" data-test-panel>
@@ -45,6 +50,10 @@ const schmelzen = [
     {schmelzen.map(([v, l]) => <button type="button" data-schmelzen={v} aria-pressed="false">{l}</button>)}
   </div>
   <div class="row">
+    <span class="label">Druck:</span>
+    {druck.map(([v, l]) => <button type="button" data-druck={v} aria-pressed="false">{l}</button>)}
+  </div>
+  <div class="row">
     <button type="button" class="end" data-end>Test beenden</button>
   </div>
 </aside>
@@ -57,7 +66,7 @@ const schmelzen = [
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta && !meta.dataset.orig) meta.dataset.orig = meta.content;
 
-  type State = { farbe?: string; bg?: string; schrift?: string; schmelzen?: string };
+  type State = { farbe?: string; bg?: string; schrift?: string; schmelzen?: string; druck?: string };
   const read = (): State => {
     try {
       return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
@@ -84,6 +93,85 @@ const schmelzen = [
     });
     panel?.querySelectorAll<HTMLButtonElement>('[data-schmelzen]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.schmelzen === (s.schmelzen ?? '0')));
+    });
+    panel?.querySelectorAll<HTMLButtonElement>('[data-druck]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.druck === (s.druck ?? '0')));
+    });
+  };
+
+  // ---------- „Druckfehler mit Absicht“ (Stile: src/styles/font-test.css, html[data-druck]) ----------
+  // Jede Überschrift (h1.display, großer Name im Menü/auf der Startseite, Fußzeilen-Name) bekommt aus einem Hash ihres
+  // Textes einen eigenen Versatz (riso) bzw. einen eigenen Buchstaben (buchstabe): gleicher Titel = immer gleiches
+  // Bild, verschiedene Titel sehen verschieden aus. Das Layout ändert sich nicht.
+  const HEADINGS = 'h1.display, .bm-name, .wordmark';
+  const hash = (str: string) => {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  };
+  const unwrapMelt = () => {
+    document.querySelectorAll<HTMLElement>('.jd-melt-letter').forEach((span) => {
+      const parent = span.parentNode;
+      span.replaceWith(document.createTextNode(span.textContent ?? ''));
+      parent?.normalize();
+    });
+  };
+  const ensureGrain = () => {
+    if (document.getElementById('jd-riso-grain')) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.position = 'absolute';
+    svg.innerHTML =
+      '<filter id="jd-riso-grain" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    document.body.appendChild(svg);
+  };
+  const applyDruck = () => {
+    const mode = root.dataset.druck;
+    unwrapMelt();
+    document.querySelectorAll<HTMLElement>(HEADINGS).forEach((el) => {
+      el.style.removeProperty('--rx');
+      el.style.removeProperty('--ry');
+    });
+    if (mode !== 'riso' && mode !== 'buchstabe') return;
+    if (mode === 'riso') ensureGrain();
+    document.querySelectorAll<HTMLElement>(HEADINGS).forEach((el) => {
+      const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (!text) return;
+      const h = hash(text);
+      if (mode === 'riso') {
+        const angle = ((h % 360) * Math.PI) / 180;
+        const dist = 0.02 + (((h >>> 9) % 4) * 0.01); // 0,02 … 0,05 Schrifthöhen
+        el.style.setProperty('--rx', (Math.cos(angle) * dist).toFixed(4));
+        el.style.setProperty('--ry', (Math.sin(angle) * dist).toFixed(4));
+        return;
+      }
+      // buchstabe: nur Seitenüberschrift und großer Name (nicht der Fußzeilen-Schriftzug); genau ein Buchstabe (nicht der erste, kein Leerzeichen) wird „geschmolzen“
+      if (el.matches('.wordmark')) return;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      const letters: { node: Text; i: number }[] = [];
+      let n = 0;
+      for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+        const v = node.nodeValue ?? '';
+        for (let i = 0; i < v.length; i++) {
+          if (/\p{L}/u.test(v[i]) && n++ > 0) letters.push({ node, i });
+        }
+      }
+      if (!letters.length) return;
+      const pick = letters[h % letters.length];
+      const v = pick.node.nodeValue ?? '';
+      const span = document.createElement('span');
+      span.className = 'jd-melt-letter';
+      span.setAttribute('aria-hidden', 'false');
+      span.textContent = v[pick.i];
+      const after = pick.node.splitText(pick.i);
+      after.nodeValue = (after.nodeValue ?? '').slice(1);
+      pick.node.after(span);
     });
   };
 
@@ -127,10 +215,17 @@ const schmelzen = [
       write(s);
       if (s.schmelzen === '0') delete root.dataset.schmelzen;
       else root.dataset.schmelzen = s.schmelzen;
+    } else if (btn.dataset.druck !== undefined) {
+      s.druck = btn.dataset.druck;
+      write(s);
+      if (s.druck === '0') delete root.dataset.druck;
+      else root.dataset.druck = s.druck;
+      applyDruck();
     }
     mark();
   });
   mark();
+  applyDruck();
 </script>
 
 <style is:global>

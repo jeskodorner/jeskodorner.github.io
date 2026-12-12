@@ -71,13 +71,16 @@ const first = slides[0];
         data-slide-data
         set:html={JSON.stringify(slides.map((s) => ({ href: s.href, title: s.title, meta: s.meta })))}
       />
-      {/* Sofort beim Aufbau (vor dem ersten Bild): zuletzt gesehenes Foto statt des ersten zeigen */}
+      {/* Sofort beim Aufbau (vor dem ersten Bild): innerhalb eines Besuchs das zuletzt gesehene Foto, bei jedem neuen
+          Besuch ein zufälliges (seit 12.12.2026 – „jeder Besuch ist ein bisschen anders“) */}
       <script is:inline>
         (() => {
           try {
             const box = document.currentScript.closest('[data-slides]');
-            const n = Number(sessionStorage.getItem('jd-slide'));
             const layers = box.querySelectorAll('.hs-layer');
+            const saved = sessionStorage.getItem('jd-slide');
+            const n = saved === null ? Math.floor(Math.random() * layers.length) : Number(saved);
+            if (saved === null) sessionStorage.setItem('jd-slide', String(n));
             if (!n || n >= layers.length) return;
             const d = JSON.parse(box.querySelector('[data-slide-data]').textContent)[n];
             const img = layers[n].querySelector('img');

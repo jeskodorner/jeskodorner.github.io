@@ -61,50 +61,61 @@
     if (rowMax > 0) maxH = Math.min(maxH, rowMax);
     var minH = target * MIN_SHRINK;
 
-    // best[i] = kleinste Abweichung, um die ersten i Fotos auf volle Reihen zu verteilen
-    var best = new Array(n + 1).fill(Infinity);
-    var from = new Array(n + 1).fill(0);
-    best[0] = 0;
-    for (var i = 1; i <= n; i++) {
-      var sum = 0;
-      var narrowest = Infinity;
-      for (var j = i - 1; j >= 0; j--) {
-        sum += units[j];
-        narrowest = Math.min(narrowest, units[j]);
-        var k = i - j;
-        var h = (avail - gap * (k - 1)) / sum;
-        if (h < minH && k > 1) break; // noch mehr Fotos machen die Reihe nur flacher
-        var dev = Math.log(h / target);
-        // Zu schmale Fotos bestrafen (z. B. ein Hochformat zwischen Querformaten)
-        var thin = minW > 0 ? Math.max(0, Math.log(minW / (Math.min(h, maxH) * narrowest))) : 0;
-        // Zu hohe Reihen stark bestrafen, damit sie nur vorkommen, wenn es gar nicht anders geht
-        var cost = dev * dev + NARROW_WEIGHT * thin * thin + (h > maxH ? 50 + dev : 0);
-        if (best[j] + cost < best[i]) {
-          best[i] = best[j] + cost;
-          from[i] = j;
+    // Breite Kacheln ([data-wide]) stehen allein in ihrer Reihe: Zeilenumbruch davor und danach. Die Abschnitte dazwischen
+    // werden einzeln auf randvolle Reihen verteilt (jede Reihe davor und danach bleibt also voll).
+    var start = 0;
+    for (var q = 0; q <= n; q++) {
+      if (q < n && !items[q].hasAttribute('data-wide')) continue;
+      if (q > start) place(start, q);
+      if (q < n) items[q].style.flex = '0 0 100%';
+      start = q + 1;
+    }
+    list.dataset.justified = '';
+
+    /** Fotos [from0, to0) auf randvolle Reihen verteilen */
+    function place(from0, to0) {
+      var m = to0 - from0;
+      var u = units.slice(from0, to0);
+      var best = new Array(m + 1).fill(Infinity);
+      var from = new Array(m + 1).fill(0);
+      best[0] = 0;
+      for (var i = 1; i <= m; i++) {
+        var sum = 0;
+        var narrowest = Infinity;
+        for (var j = i - 1; j >= 0; j--) {
+          sum += u[j];
+          narrowest = Math.min(narrowest, u[j]);
+          var k = i - j;
+          var h = (avail - gap * (k - 1)) / sum;
+          if (h < minH && k > 1) break; // noch mehr Fotos machen die Reihe nur flacher
+          var dev = Math.log(h / target);
+          // Zu schmale Fotos bestrafen (z. B. ein Hochformat zwischen Querformaten)
+          var thin = minW > 0 ? Math.max(0, Math.log(minW / (Math.min(h, maxH) * narrowest))) : 0;
+          // Zu hohe Reihen stark bestrafen, damit sie nur vorkommen, wenn es gar nicht anders geht
+          var cost = dev * dev + NARROW_WEIGHT * thin * thin + (h > maxH ? 50 + dev : 0);
+          if (best[j] + cost < best[i]) {
+            best[i] = best[j] + cost;
+            from[i] = j;
+          }
         }
       }
+      var rows = [];
+      for (var e = m; e > 0; e = from[e]) rows.unshift([from[e], e]);
+      rows.forEach(function (row) {
+        var a = row[0];
+        var z = row[1];
+        var s = 0;
+        for (var x = a; x < z; x++) s += u[x];
+        var full = (avail - gap * (z - a - 1)) / s;
+        var rh = Math.min(full, maxH);
+        var fill = rh === full;
+        for (var y = a; y < z; y++) {
+          var w = Math.floor(u[y] * rh * 100) / 100;
+          // Volle Reihen schließen die letzten Bruchteile eines Pixels per flex-grow (anteilig, Format bleibt)
+          items[from0 + y].style.flex = fill ? u[y] + ' 1 ' + w + 'px' : '0 0 ' + w + 'px';
+        }
+      });
     }
-
-    // Reihen aus der Rückverfolgung zusammensetzen
-    var rows = [];
-    for (var e = n; e > 0; e = from[e]) rows.unshift([from[e], e]);
-
-    rows.forEach(function (row) {
-      var a = row[0];
-      var z = row[1];
-      var s = 0;
-      for (var x = a; x < z; x++) s += units[x];
-      var full = (avail - gap * (z - a - 1)) / s;
-      var rh = Math.min(full, maxH);
-      var fill = rh === full;
-      for (var y = a; y < z; y++) {
-        var w = Math.floor(units[y] * rh * 100) / 100;
-        // Volle Reihen schließen die letzten Bruchteile eines Pixels per flex-grow (anteilig, Format bleibt)
-        items[y].style.flex = fill ? units[y] + ' 1 ' + w + 'px' : '0 0 ' + w + 'px';
-      }
-    });
-    list.dataset.justified = '';
   }
 
   window.jdLayout = layout;
