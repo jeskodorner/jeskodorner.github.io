@@ -10,7 +10,7 @@ export const de = {
     label: 'Hauptnavigation',
     home: 'Start',
     selected: 'Portfolio',
-    galleries: 'Galerie',
+    galleries: 'Archiv',
     film: 'Film',
     about: 'Über mich',
     contact: 'Kontakt',
@@ -26,7 +26,7 @@ export const de = {
   home: {
     /** Bildunterschrift auf der Startseite: Link zur Mappe des Albums */
     cta: 'Portfolio ansehen',
-    galleryLink: 'Galerie',
+    galleryLink: 'Archiv',
     selected: 'Portfolio',
     allSelected: 'Zum Portfolio',
     pileHint: 'Ziehen oder tippen',
@@ -47,7 +47,7 @@ export const de = {
     title: 'Portfolio',
     intro: 'Eine kleine, bewusst kuratierte Auswahl mit den Fotos, die mir am meisten bedeuten.',
     count: (n: number) => (n === 1 ? '1 Arbeit' : `${n} Arbeiten`),
-    toGallery: 'Galerie ansehen',
+    toGallery: 'Archiv ansehen',
     write: 'Schreib mir',
   },
   mappe: {
@@ -60,7 +60,7 @@ export const de = {
     share: 'Link teilen',
   },
   galleries: {
-    title: 'Galerie',
+    title: 'Archiv',
     intro: 'Mein offenes Fotoarchiv: Fotoserien, Reisen, Aufträge und alles dazwischen.',
     images: (n: number) => (n === 1 ? '1 Bild' : `${n} Bilder`),
     prev: 'Vorheriges Album',
@@ -186,6 +186,6 @@ export const de = {
     title: 'Seite nicht gefunden',
     text: 'Diese Seite gibt es nicht – oder nicht mehr. Vielleicht hat sich ein Tippfehler in den Link geschlichen.',
     home: 'Zur Startseite',
-    galleries: 'Zur Galerie',
+    galleries: 'Zum Archiv',
   },
 } as const;

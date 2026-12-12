@@ -1,37 +1,67 @@
 ---
 /**
- * Portfolio: die kuratierte Auswahl aus startseite.md (Liste "showroom") als kleine Ausstellung.
- * Gegenpol zur Galerie (offenes Archiv). Jedes Foto hängt einzeln an der Wand; ein Klick öffnet die Mappe seines Albums.
+ * Portfolio: die kuratierte Auswahl (Feld „portfolio“ in den Alben) als Raster wie die Archiv-Übersicht, aber mit
+ * deutlich größeren Vorschaubildern (seit 12.12.2026). Jedes Bild im Originalformat in gleich hohen, randvollen
+ * Reihen, darunter Name und Monat; ein Klick öffnet die Mappe.
+ * Vorher die „Bühne“ – ein Foto pro Bildschirm mit Einrasten (PortfolioStage.astro, Git-Tag
+ * alte-version-portfolio-buehne-dez), davor die Hängung (Hanging.astro).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PortfolioStage from '../components/PortfolioStage.astro';
+import Picture from '../components/Picture.astro';
+import JustifyNow from '../components/JustifyNow.astro';
 import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { getSelectedWorks } from '../lib/showroom';
+import { mappeUrl } from '../lib/mappe';
 import { cardImage } from '../lib/og';
 import { preloadImage } from '../lib/images';
-import { workSizes } from '../lib/sizes';
+import { titleHtml } from '../lib/text';
 import { useTranslations } from '../i18n';
 
 const t = useTranslations();
 const works = await getSelectedWorks();
 const og = cardImage('portfolio', works[0]?.image.alt);
-// erstes gehängtes Foto schon im Kopf ankündigen
+const sizes = (r: number) => `(min-width: 700px) ${Math.round(r * 560)}px, 100vw`;
 const first = works[0]?.image.src;
-const hero = first ? await preloadImage(first, workSizes(first.width / first.height)) : undefined;
-
+const hero = first ? await preloadImage(first, sizes(first.width / first.height), 1800) : undefined;
 ---
 
 <BaseLayout title={t.selected.title} description={t.selected.intro} image={og} preload={hero}>
-  {/* Seit 06.12.2026 die „Bühne“: ein Foto pro Bildschirm, rastet immer ein (PortfolioStage.astro). Vorher die
-      Hängung (Hanging.astro, Tag alte-version-portfolio-haengung). */}
-  <PortfolioStage items={works}>
-    {/* Kopf teilt sich den ersten Bildschirm mit dem ersten Foto (seit 11.12.2026) */}
-    <div class="head" slot="head">
-      <h1 class="display display-1">{t.selected.title}</h1>
-      <p class="lead muted rise">{t.selected.intro}</p>
-    </div>
-  </PortfolioStage>
+  <section class="container container--wide head">
+    <h1 class="display display-1">{t.selected.title}</h1>
+    <p class="lead muted rise">{t.selected.intro}</p>
+  </section>
+
+  <div class="container container--wide">
+    <ol class="works" role="list" data-justify>
+      {
+        works.map((it, i) => {
+          const r = it.image.src.width / it.image.src.height;
+          return (
+            <li class="work" id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
+              <a class="work-link" href={mappeUrl(it.gallery)}>
+                <span class="work-frame">
+                  <Picture
+                    src={it.image.src}
+                    alt={it.image.alt}
+                    sizes={sizes(r)}
+                    color={it.image.color}
+                    lqip={it.image.lqip}
+                    loading={i < 3 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : undefined}
+                    maxWidth={1800}
+                  />
+                </span>
+                <span class="work-title" set:html={titleHtml(it.name ?? it.album)} />
+                {it.meta && <span class="label work-meta">{it.meta}</span>}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+    <JustifyNow />
+  </div>
 
   {/* Abschluss: erst die wichtigste Handlung (schreiben), daneben der Weg zu allen Fotos */}
   <p class="container container--wide more btn-row">
@@ -41,25 +71,90 @@ const hero = first ? await preloadImage(first, workSizes(first.width / first.hei
     </a>
   </p>
 </BaseLayout>
+<script>
+  import { initJustify } from '../scripts/justify';
+  initJustify();
+</script>
 
 <style>
-  /* Überschrift kompakt, damit das erste Foto gleich folgt; Überschrift, Abschluss und Fußzeile sind – wie jedes
-     Foto – Halte beim Einrasten, sonst käme man dort nicht hin */
-  /* Titel wie auf allen Hauptseiten (seit 11.12.2026 einheitlich, vorher kleiner und höher) */
-  .more {
-    scroll-snap-align: end;
-  }
-  :global(.site-footer) {
-    scroll-snap-align: end;
+  .head {
+    padding-bottom: clamp(2rem, 5vw, 4.5rem);
   }
   .lead {
     max-width: 52ch;
   }
-  .more {
-    padding-top: clamp(2rem, 5vh, 4rem);
+  /* Wie die Archiv-Übersicht (galerien/index.astro), nur viel höhere Reihen: am Laptop zwei bis drei Bilder pro Reihe,
+     am Handy meist eins. Kein Bild wird schmaler als --min-w. */
+  .works {
+    --row: clamp(260px, 80px + 30vw, 600px);
+    --row-max: calc(100svh - var(--header-h) - 6rem);
+    --min-w: clamp(240px, 70vw, 360px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1.75rem, 3vw, 3rem) clamp(0.75rem, 1.4vw, 1.4rem);
   }
-  /* Handy: Überschrift und Einleitung linksbündig wie auf allen Seiten, nur der Inhalt mittig – Fotos mit Schildern
-     (Hanging.astro) und die Knöpfe am Ende */
+  .works::after {
+    content: '';
+    flex-grow: 1000000;
+  }
+  .work {
+    flex-grow: calc(var(--r) * 100);
+    flex-basis: calc(var(--r) * var(--row));
+    min-width: 0;
+  }
+  .work-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: var(--ink);
+    outline-offset: 6px;
+  }
+  .work-frame {
+    display: block;
+    overflow: hidden;
+    background: var(--wall-3);
+    margin-bottom: 0.35rem;
+  }
+  .work-frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--r);
+    transition: transform 0.9s var(--ease);
+  }
+  .work-title {
+    font-family: var(--font-display);
+    font-weight: var(--display-wght);
+    font-synthesis-weight: none;
+    font-size: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+  .work-meta {
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    .work-link:hover :global(img) {
+      transform: scale(var(--hover-zoom));
+    }
+    .work-link:hover .work-title {
+      text-decoration: underline;
+      text-decoration-color: var(--hover-line);
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.12em;
+    }
+  }
+  .more {
+    padding-top: clamp(3rem, 7vw, 6rem);
+  }
   @media (max-width: 899.98px) {
     .more {
       justify-content: center;

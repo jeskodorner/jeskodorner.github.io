@@ -12,7 +12,7 @@ export const site = {
    *  Bis 20.11.2026 „Fotografie, Kamera und Film.“ – jetzt nur noch Fotografie */
   claim: 'Fotografie.',
   /** Standard-Beschreibung für Suchmaschinen */
-  description: 'Jesko Dorner – Fotograf. Portfolio, Galerien, Filme und Kontakt.',
+  description: 'Jesko Dorner – Fotograf. Portfolio, Archiv, Filme und Kontakt.',
   /** Berufsbezeichnung für strukturierte Daten (Schema.org Person) */
   jobTitle: 'Fotograf',
 

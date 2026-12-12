@@ -71,7 +71,7 @@ content:
         default: public
         options:
           values:
-            - { name: public, label: Öffentlich (in der Galerie) }
+            - { name: public, label: Öffentlich (im Archiv) }
             - { name: unlisted, label: Privat (nur mit Link) }
       - name: fotos
         label: Fotos
@@ -143,7 +143,7 @@ content:
         type: select
         options:
           values:
-            - { name: public, label: Öffentlich (in der Galerie) }
+            - { name: public, label: Öffentlich (im Archiv) }
             - { name: unlisted, label: Privat (nur mit Link) }
       - name: portfolio
         label: Portfolio
@@ -231,9 +231,9 @@ content:
       - { name: downloadNote, label: "Kundengalerie: Hinweis zum Download", type: string }
       - { name: albumRequest, label: Kasten „Ganzes Album anfordern“ zeigen, type: boolean }
       - name: gross
-        label: Groß in der Galerie zeigen
+        label: Groß im Archiv zeigen
         type: boolean
-        description: Das Album steht in der Galerie-Übersicht vorne in einer eigenen Reihe mit großen Titelbildern.
+        description: Das Album steht in der Archiv-Übersicht vorne in einer eigenen Reihe mit großen Titelbildern.
       # Sammelalbum „Einzelfotos“ (seit 10.12.2026): am Ende der Galerie, neueste Fotos zuerst – nur dort gesetzt
       - { name: sammlung, label: Sammelalbum Einzelfotos, type: boolean, hidden: true }
 

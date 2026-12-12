@@ -210,7 +210,7 @@ Die Formulare stehen in `.pages.yml`. Jede Speicherung ist ein Commit auf `main`
   Das Feld „Filmplakat oder Titelbild“ nimmt genau ein Bild – zwei Fotos dort hochzuladen speicherte keins. Die Film-Übersicht zeigt
   jedes Vorschaubild in seinem eigenen Format in gleich hohen Reihen (vorher alles auf 16:9 beschnitten), darunter
   kurz „Trailer · Film auf Anfrage · Fotos vom Dreh“.
-- **Groß in der Galerie zeigen** (Haken im Album, seit 06.12.2026): Das Album steht in der Galerie-Übersicht vorne in
+- **Groß im Archiv zeigen** (Haken im Album, seit 06.12.2026): Das Album steht in der Archiv-Übersicht vorne in
   einer eigenen Reihe mit großen Titelbildern (höchstens 2/3 der Bildschirmhöhe), danach alle übrigen.
 - **Hintergründe** (seit 06.12.2026, `src/styles/backdrop.css`): weiche Flecken in Erdtönen auf White Chocolate, mit
   feinem Korn und Parallax beim Scrollen. 1 „Dunst“ für Galerie, Alben und Rechtliches; 2 „Acid“ für Film und Kontakt;
@@ -387,7 +387,7 @@ Unterhalb des Kopfbereichs kannst du optional einen längeren Text in Markdown s
   Die Nummer entspricht der Position in der Liste. Beim Umsortieren ändern sich die Nummern.
 - Ohne JavaScript öffnet ein Klick das Foto selbst in groß.
 
-**Seite „Galerie“ (`/galerien/`)** zeigt alle Galerien wie in Lightroom in gleich hohen, randvollen Reihen mit
+**Seite „Archiv“ (`/galerien/`)** zeigt alle Galerien wie in Lightroom in gleich hohen, randvollen Reihen mit
 Titelbild, darunter Name und Monat. Es gibt nur diese eine Ansicht.
 
 **Titelbild eines Albums** (Galerie-Übersicht, Band oben auf der Albumseite, Vorschau beim Teilen): Ist das Album im
@@ -750,7 +750,7 @@ Fotos – Git-Tag `alte-version-ultramarin-climate-crisis`.
   Schriftfarbe (`--name-color` in `BlueMenu.astro`), der Menüpunkt der aktuellen Seite ist unterstrichen. Beim Überfahren bekommen
   Menüpunkte ein oranges Feld mit heller Schrift, der Name im Menü ein oranges Feld gleichmäßig um beide Zeilen (nur mit Maus – am Handy blieb es beim Antippen stehen und schnitt beim Übergang in „DORNER“), Menü- und Schließen-Knopf sind orange Kreise. Instagram
   unten wie in der Fußzeile jeder Seite mit Symbol und „jeskodorner“, aber klein (etwa so groß wie das Datum unter dem Foto; beim Überfahren orange). Sparsam bleiben: mehr Orange wirkt schnell zu viel. Die Fläche geht über den ganzen
-  Bildschirm, oben groß der Name, darunter die Menüpunkte (Portfolio, Galerie, Film, Über mich, Kontakt), unten
+  Bildschirm, oben groß der Name, darunter die Menüpunkte (Portfolio, Archiv, Film, Über mich, Kontakt), unten
   nur Instagram – auf der Startseite und im Menü gleich. Impressum und Datenschutz stehen in der Fußzeile jeder
   Unterseite (von der Startseite aus also mit zwei Klicks). Ohne Kopfleiste und ohne Scrollen. Am Handy und
   Tablet öffnet sich dasselbe Menü über den Menü-Knopf oben rechts (dunkelbeiges Quadrat, seit 22.11.2026; vorher oranger Kreis): Die Fläche wächst als Kreis aus dem Knopf, der Schließen-Knopf sitzt an derselben Stelle,
@@ -868,7 +868,7 @@ Orange nie als Schriftfarbe auf White Chocolate (2,5 : 1), nur als Fläche oder 
   den Link; die Schrift bleibt gleich. Wo solche Links untereinander stehen, ist der Abstand so groß, dass sich
   die Flächen nicht überlappen (Fußzeile am Handy, Kontakt).
 - **Fotos beim Überfahren:** überall gleich, 3 % größer im Rahmen (Token `--hover-zoom`): Album, Galerie, Portfolio.
-- **Knöpfe sagen, was passiert:** Verb und Ding („Portfolio ansehen“, „Galerie ansehen“, „Album anfordern“,
+- **Knöpfe sagen, was passiert:** Verb und Ding („Portfolio ansehen“, „Archiv ansehen“, „Album anfordern“,
   „Schreib mir“), keine Auslassungspunkte. Am Ende von Portfolio und Über mich steht dasselbe Paar (Klasse
   `btn-row`): „Schreib mir“ gefüllt, daneben der Weg weiter mit Pfeil; am Handy beide untereinander in voller Breite.
 - **Zurück:** Album, Film und Mappe haben oben denselben Knopf „← Zurück“ (`src/scripts/back-link.ts`, Text in
@@ -883,7 +883,7 @@ Orange nie als Schriftfarbe auf White Chocolate (2,5 : 1), nur als Fläche oder 
   in jedem Fall sichtbar.
 - **Ein System statt Einzelwerte:** Farben, Radien und Schriften kommen aus `src/styles/tokens.css`
   (`--radius` 4 px für Flächen und Felder, `--radius-pill` für Knöpfe).
-- **Zwei Titelgrößen:** groß (`display-1`) auf den fünf Hauptseiten (Portfolio, Galerie, Film, Über mich, Kontakt)
+- **Zwei Titelgrößen:** groß (`display-1`) auf den fünf Hauptseiten (Portfolio, Archiv, Film, Über mich, Kontakt)
   und der Fehlerseite; kompakt (`display-1 display-compact`) auf allen anderen: Album, Mappe, Film, Impressum,
   Datenschutz, Album öffnen. Zwischenüberschriften (`display-3`, z. B. „Stationen“) sind immer kleiner als der
   kompakte Titel. Abstand oben überall gleich (Klasse `head` in `global.css`).
@@ -909,13 +909,13 @@ Orange nie als Schriftfarbe auf White Chocolate (2,5 : 1), nur als Fläche oder 
 - **Rückmeldung:** Knöpfe geben beim Drücken kurz nach; „Link kopieren“ wird für zwei Sekunden zum Haken.
 - **Leicht abgerundet** (seit 22.11.2026): Knöpfe, Menü-Knopf, Knöpfe der Großansicht und am Video haben 10 px
   Rundung (`--radius-pill`), Kästen und Eingabefelder 6 px (`--radius`) – nicht mehr ganz rund wie vorher (Pillen
-  und Kreise) und nicht kantig (kurz ausprobiert). Knöpfe ohne eigene Farbe („Zurück“, „Galerie ansehen“ …) haben
+  und Kreise) und nicht kantig (kurz ausprobiert). Knöpfe ohne eigene Farbe („Zurück“, „Archiv ansehen“ …) haben
   keinen blauen Rahmen mehr, sondern eine dunkelbeige Fläche (`--field`); der Menü-Knopf ebenso (vorher orange).
   Volle Knöpfe bleiben orange. Vorher runde Knöpfe mit blauem Rahmen: Git-Tag `alte-version-runde-knoepfe`.
   Symbole in Knöpfen sind um ihren leeren Rand gekürzt (`.btn svg`), damit der Inhalt optisch mittig sitzt.
 - **Fokusrahmen** folgt der Form des Elements.
 - **Abschluss mit klarer Handlung:** Am Ende des Portfolios steht „Schreib mir“ als gefüllter Knopf, daneben der
-  Weg zur Galerie.
+  Weg zum Archiv.
 
 **Vorschau beim Teilen** (WhatsApp, iMessage, Instagram, …) – *noch nicht fertig (Stand 20.11.2026), wird noch überarbeitet*: Jede Seite und jedes Album hat eine eigene
 Vorschaukarte (1200 × 630 px), die beim Bauen automatisch entsteht (`src/lib/og.ts`, Dateien unter `/og/…`). Links ein
@@ -1053,7 +1053,7 @@ Tag `alte-version-vor-design-review`). Geändert:
   Null (Melodramas Null hat einen Schrägstrich, „2Ø25“); „&“ und „x“ in Titeln bleiben beim folgenden Wort.
 - **Begriffe:** „Vorheriges / Nächstes Album“, „Weitere Alben“; Filme haben auch „Vorheriger Film“.
 - **Kleinigkeiten:** Kontaktseite ohne doppelte Adressen in der Fußzeile; private Kundengalerie: Download als voller
-  Knopf, Hinweis im selben Kasten, „Galerie“ im Menü nicht markiert; größere Tippflächen (Menü, Laptop-Menü auf
+  Knopf, Hinweis im selben Kasten, „Archiv“ im Menü nicht markiert; größere Tippflächen (Menü, Laptop-Menü auf
   Tablets); Fotos blenden beim Scrollen nur noch leicht ein; keine federnde Bewegungskurve mehr (`--pop`).
 - **Inhalt:** echte Bildbeschreibungen für 9 Fotos (Dramaqueen, Hilda, Liv und Hilda, Photoautomat), „Hilda“ groß.
 
