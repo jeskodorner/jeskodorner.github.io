@@ -4,6 +4,8 @@ slug: nonostar-festival-2025
 date: 2025-08-22
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - events-buehne
 portfolio:
   zeigen: false
   startseite: true

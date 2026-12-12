@@ -4,6 +4,8 @@ slug: abiball-26
 date: 2026-06-21
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - events-buehne
 showExif: true
 images:
   - file: /alben/abiball-26/images/p1080229.jpg

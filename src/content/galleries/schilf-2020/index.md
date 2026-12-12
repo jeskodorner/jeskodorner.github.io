@@ -11,6 +11,8 @@ description: "[PLATZHALTER]"
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex
 visibility: public
+themen:
+  - reisen-natur
 # Aufnahmedaten (Kamera, Blende …) anzeigen
 showExif: true
 # Titelbild (Dateiname aus der Liste unten). Ohne Angabe: das erste Bild

@@ -5,6 +5,8 @@ date: 2025-02-03
 location: Spanien
 description: "Wie eine zweite Heimat für mich."
 visibility: public
+themen:
+  - reisen-natur
 portfolio:
   zeigen: true
   vorschau: /alben/snapshots-spanien/images/dscf3604.jpg

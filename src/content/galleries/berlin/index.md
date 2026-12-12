@@ -6,6 +6,8 @@ datumZeigen: false
 location: Berlin
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - alltag-stadt
 showExif: true
 images:
   - file: /alben/berlin/images/dscf1860.jpg

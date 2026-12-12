@@ -7,6 +7,8 @@ description: >-
   Shooting für den Berliner Photoautomat mit Yael und Hilda. Kostüm: Yael Bulik,
   Model: Hilda Kuhn. Berlin lebt durch den Photoautomat.
 visibility: public
+themen:
+  - portraet-mode
 portfolio:
   zeigen: true
   startseite: true

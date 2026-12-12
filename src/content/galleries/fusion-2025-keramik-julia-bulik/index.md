@@ -4,6 +4,8 @@ slug: fusion-2025-keramik-julia-bulik
 date: 2025-06-25
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - events-buehne
 portfolio:
   zeigen: false
 showExif: true

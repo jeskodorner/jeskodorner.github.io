@@ -7,6 +7,8 @@ description: >
   Kindertrikot von Yael Bulik zerschnitten und neu zusammengenäht. Mit Hilda
   Kuhn als Model.
 visibility: public
+themen:
+  - portraet-mode
 portfolio:
   zeigen: true
   startseite: true

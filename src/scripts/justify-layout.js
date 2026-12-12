@@ -39,7 +39,8 @@
     var width = list.clientWidth;
     if (!width) return; // ausgeblendet
     var items = Array.prototype.filter.call(list.children, function (el) {
-      return el instanceof HTMLElement;
+      // ausgeblendete Kinder (hidden, z. B. durch den Filter im Archiv) zählen nicht mit
+      return el instanceof HTMLElement && !el.hidden;
     });
     if (!items.length) return;
 

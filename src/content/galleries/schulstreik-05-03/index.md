@@ -5,6 +5,8 @@ date: 2026-03-05
 location: Berlin
 description: "Schulstreik gegen die Wehrpflicht zum und am Potsdamer Platz."
 visibility: public
+themen:
+  - events-buehne
 portfolio:
   zeigen: true
   vorschau: /alben/schulstreik-05-03/images/p3050133.jpg

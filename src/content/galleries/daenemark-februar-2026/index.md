@@ -5,6 +5,8 @@ date: 2026-02-01
 location: Dänemark
 description: "Dänemark im Februar, viel Schwarzweiß. Macht mir immer wieder spaß mich im Urlaub neu zu erfinden."
 visibility: public
+themen:
+  - reisen-natur
 portfolio:
   zeigen: false
 showExif: true

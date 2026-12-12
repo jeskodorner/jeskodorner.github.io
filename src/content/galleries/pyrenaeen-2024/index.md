@@ -6,6 +6,8 @@ location: Pyrenäen
 description: >-
   Mit der Familie in den Pyrenäen. Fujifilm x-t3 mit xf35 f1.4. Das Licht in den Bergen ist immer besonders.
 visibility: public
+themen:
+  - reisen-natur
 portfolio:
   zeigen: false
   startseite: true

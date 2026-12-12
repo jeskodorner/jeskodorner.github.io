@@ -8,6 +8,8 @@ description: >-
   hat Yael Bulik als Kostümbildnerin einige Hemden gestaltet. Fotos in Berlin
   Mitte. Emilian als Model.
 visibility: public
+themen:
+  - portraet-mode
 portfolio:
   zeigen: true
   startseite: true

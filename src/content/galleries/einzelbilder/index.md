@@ -4,6 +4,8 @@ slug: museum-mit-freundinnen
 date: 2025-02-10
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - alltag-stadt
 portfolio:
   zeigen: true
   startseite: true

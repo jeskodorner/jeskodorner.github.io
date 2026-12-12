@@ -7,6 +7,8 @@ date: 2026-01-15
 description: >-
   Die Stimmung am Filmset ist immer besonders: Wie alle zusammen an einer Sache arbeiten, sich die Zeit verliert. Hier meine Fotos am Set von „Love Exercise“.
 visibility: public
+themen:
+  - events-buehne
 portfolio:
   zeigen: true
   vorschau: /alben/love-exercise/images/love-exercise-jesko-dorner-52.jpg

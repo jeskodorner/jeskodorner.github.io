@@ -5,6 +5,8 @@ date: 2026-12-10
 datumZeigen: false
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - alltag-stadt
 showExif: true
 sammlung: true
 images:

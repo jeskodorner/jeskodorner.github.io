@@ -6,6 +6,8 @@ description: >-
   Modeshooting mit Hilda, Liv und Yael in Mitte. Kostüm: Yael Bulik, Model:
   Hilda Kuhn, Liv Heyden.
 visibility: public
+themen:
+  - portraet-mode
 portfolio:
   zeigen: false
   startseite: true

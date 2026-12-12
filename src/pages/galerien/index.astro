@@ -8,6 +8,7 @@ import { preloadImage } from '../../lib/images';
 import { cardSizes } from '../../lib/sizes';
 import { useTranslations, formatMonth } from '../../i18n';
 import { tidyTitle, titleHtml } from '../../lib/text';
+import { THEMEN } from '../../lib/themen';
 
 const t = useTranslations();
 const all = await getPublicGalleries();
@@ -35,6 +36,8 @@ const wide = new Set<string>();
     last = j;
   }
 }
+// Filter nach Thema (seit 12.12.2026): nur Themen, zu denen es mindestens ein öffentliches Album gibt
+const themen = THEMEN.filter((th) => all.some((g) => g.themen.includes(th.slug)));
 const groups = [
   { list: featured, big: true },
   { list: rest, big: false },
@@ -53,6 +56,29 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
 
   {galleries.length === 0 && <p class="container">{t.galleries.empty}</p>}
 
+  {/* Filter nach Thema: ruhige Textknöpfe, kein Neuladen (Skript unten, vor dem ersten Bild angewendet); ?thema=<slug> */}
+  {
+    themen.length > 0 && (
+      <div class="container container--wide filter-wrap">
+        <div class="filter" role="group" aria-label="Nach Thema filtern">
+          <button type="button" class="label filter-btn" data-thema="" aria-pressed="true">Alle</button>
+          {themen.map((th) => (
+            <button type="button" class="label filter-btn" data-thema={th.slug} aria-pressed="false">
+              {th.label}
+            </button>
+          ))}
+        </div>
+        <noscript>
+          <style>
+            .filter {
+              display: none;
+            }
+          </style>
+        </noscript>
+      </div>
+    )
+  }
+
   <!-- Alle Galerien wie in Lightroom in gleich hohen, randvollen Reihen; ein Klick öffnet das Album -->
   <div class="container container--wide">
     {
@@ -64,10 +90,12 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
             const isWide = !big && wide.has(g.id);
             return (
               <li
-                class:list={['card-item', `c-${g.color}`, { 'card-item--wide': isWide }]}
+                class:list={['card-item', `c-${g.color}`]}
                 id={`album-${g.slug}`}
                 style={`--r:${r.toFixed(4)}`}
                 data-wide={isWide ? '' : undefined}
+                data-wide-orig={isWide ? '' : undefined}
+                data-themen={g.themen.join(' ')}
               >
                 <a class="card" href={g.url} data-index={i + 1}>
                   <span class="card-frame">
@@ -92,6 +120,54 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
         </ul>
       ))
     }
+    {/* Filter aus der Adresse (?thema=…) sofort anwenden, noch vor dem Verteilen und vor dem ersten Bild */}
+    <script is:inline>
+      (function () {
+        var buttons = document.querySelectorAll('.filter [data-thema]');
+        if (!buttons.length) return;
+        var valid = {};
+        for (var b = 0; b < buttons.length; b++) valid[buttons[b].getAttribute('data-thema')] = true;
+        /** Karten ein-/ausblenden; nur die Reihen neu verteilen, wenn gewünscht (Klick, nicht beim Laden) */
+        function apply(slug, relayout) {
+          if (!valid[slug]) slug = '';
+          for (var b = 0; b < buttons.length; b++) {
+            buttons[b].setAttribute('aria-pressed', String(buttons[b].getAttribute('data-thema') === slug));
+          }
+          var lists = document.querySelectorAll('[data-justify]');
+          for (var l = 0; l < lists.length; l++) {
+            var list = lists[l];
+            var items = Array.prototype.slice.call(list.children);
+            var visible = [];
+            for (var i = 0; i < items.length; i++) {
+              var show = !slug || (' ' + (items[i].getAttribute('data-themen') || '') + ' ').indexOf(' ' + slug + ' ') >= 0;
+              items[i].hidden = !show;
+              if (show) visible.push(items[i]);
+            }
+            list.hidden = visible.length === 0;
+            // Ganzbreite Karten: ungefiltert wie gebaut. Gefiltert nur, wenn davor und danach mindestens zwei Karten
+            // stehen und seit der letzten ganzbreiten zwei dazwischen lagen (sonst blieben einzelne Karten allein
+            // in einer Reihe übrig)
+            var lastWide = -10;
+            for (var v = 0; v < visible.length; v++) {
+              var orig = visible[v].hasAttribute('data-wide-orig');
+              var wide = orig && (!slug || (v >= 2 && v <= visible.length - 3 && v - lastWide >= 3));
+              if (wide) visible[v].setAttribute('data-wide', '');
+              else visible[v].removeAttribute('data-wide');
+              if (wide) lastWide = v;
+            }
+            if (relayout && visible.length && window.jdLayout) window.jdLayout(list);
+          }
+        }
+        window.jdFilter = function (slug) {
+          apply(slug, true);
+          var url = new URL(location.href);
+          if (slug && valid[slug]) url.searchParams.set('thema', slug);
+          else url.searchParams.delete('thema');
+          history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+        };
+        apply(new URLSearchParams(location.search).get('thema') || '', false);
+      })();
+    </script>
     {/* Reihen sofort verteilen, noch vor dem ersten Bild */}
     <JustifyNow />
   </div>
@@ -99,6 +175,9 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
 <script>
   import { initJustify } from '../../scripts/justify';
   initJustify();
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('.filter [data-thema]')) {
+    btn.addEventListener('click', () => (window as unknown as { jdFilter?: (s: string) => void }).jdFilter?.(btn.dataset.thema ?? ''));
+  }
   // Aus einem Album zurück: nach dem Verteilen der Reihen das Album mittig zeigen. Die Stelle, die sich der Browser
   // gemerkt hat, passt nicht mehr, sobald die Reihen neu verteilt sind (gemessen 21.11.2026: Album 300 px zu tief,
   // halb unter dem Bildschirmrand). Zwei Wege hierher:
@@ -152,6 +231,56 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     max-width: 52ch;
   }
 
+  /* ---------- Filter nach Thema: ruhige Textknöpfe in der Angaben-Schrift (.label), links; der gewählte unterstrichen
+     wie der aktive Menüpunkt */
+  .filter-wrap {
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.2rem clamp(1rem, 2vw, 1.75rem);
+  }
+  .filter-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    margin: 0;
+    padding: 0.25rem 0;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter-btn[aria-pressed='true'] {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.3em;
+  }
+  @media (hover: hover) {
+    .filter-btn:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--hover-line);
+      text-decoration-thickness: 0.07em;
+      text-underline-offset: 0.3em;
+    }
+    .filter-btn[aria-pressed='true']:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  .filter-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  /* Finger: Tippfläche mindestens 44 px hoch */
+  @media (pointer: coarse) {
+    .filter-btn {
+      padding: 0.6rem 0;
+    }
+  }
+
   /* ---------- Übersicht: Titelbilder in gleich hohen Reihen (wie Lightroom) ----------
      Jedes Bild bleibt im Originalformat. Pro Reihe sind alle Bilder gleich hoch und füllen die Breite:
      Breite ∝ Seitenverhältnis (flex-grow). scripts/justify.ts füllt jede Reihe, ohne JS bleibt die letzte ungestreckt (::after). */
@@ -159,7 +288,8 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     /* am Handy höhere Reihen (seit 11.12.2026): vorher 118 px – Karten wurden 111 px schmal, das Datum ragte hinaus */
     --row: clamp(165px, 45px + 19vw, 340px);
     /* So schmal wird kein Titelbild (Hochformate bleiben groß genug, der Titel passt darunter) */
-    --min-w: clamp(150px, 42vw, 200px);
+    /* seit 12.12.2026 am Handy 46 vw statt 42 vw (größere Titel: „Photoautomat“ brach sonst mitten im Wort) */
+    --min-w: clamp(150px, 46vw, 200px);
     list-style: none;
     padding: 0;
     display: flex;
@@ -178,15 +308,20 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
   }
   /* Breites Album: eine ganze Reihe für sich (justify-layout.js behandelt es als Zeilenumbruch). Foto im Originalformat,
      nur in der Höhe begrenzt (zugeschnitten am Fokuspunkt des Titelbilds); Titel und Datum wie bei den anderen Kacheln */
-  .card-item--wide {
+  .card-item[data-wide] {
     flex: 0 0 100%;
   }
-  .card-item--wide .card-frame :global(img) {
+  .card-item[data-wide] .card-frame :global(img) {
     max-height: min(78svh, 900px);
     object-fit: cover;
   }
-  .card-item--wide .card-title {
+  .card-item[data-wide] .card-title {
     font-size: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
+  }
+  /* Filter: ausgeblendete Karten und leere Reihen (display:flex der Liste würde `hidden` sonst überstimmen) */
+  .cards[hidden],
+  .card-item[hidden] {
+    display: none;
   }
   .cards::after {
     content: '';
@@ -225,7 +360,8 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     font-family: var(--font-display);
     font-weight: var(--display-wght);
     font-synthesis-weight: none;
-    font-size: clamp(1.15rem, 0.95rem + 0.7vw, 1.75rem);
+    /* seit 12.12.2026 gut ein Fünftel größer (vorher clamp(1.15rem, 0.95rem + 0.7vw, 1.75rem)) */
+    font-size: clamp(1.4rem, 1.15rem + 0.85vw, 2.15rem);
     line-height: 1;
     letter-spacing: -0.005em;
     text-wrap: pretty;

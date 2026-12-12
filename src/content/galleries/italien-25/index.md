@@ -5,6 +5,8 @@ date: 2025-08-15
 location: Italien
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - reisen-natur
 showExif: true
 images:
   - file: /alben/italien-25/images/dscf6695.jpg

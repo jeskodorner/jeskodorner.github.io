@@ -4,6 +4,8 @@ slug: weye-bags
 date: 2024-10-03
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - portraet-mode
 portfolio:
   zeigen: true
   startseite: true

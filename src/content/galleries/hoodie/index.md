@@ -4,6 +4,8 @@ slug: anouk-hoodie
 date: 2026-01-18
 description: "Manche Shootings müssen nicht geplant werden. Hoodie von Yael, Model Anouk."
 visibility: public
+themen:
+  - portraet-mode
 portfolio:
   zeigen: true
   vorschau: /alben/hoodie/images/dsc01421.jpg

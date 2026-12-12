@@ -8,6 +8,8 @@ description: >-
   Lumix lx3. Auch wenn die große Kamera nicht immer dabei sein konnte, sind hier
   ein paar nette Bilder entstanden.
 visibility: public
+themen:
+  - reisen-natur
 portfolio:
   zeigen: false
   startseite: true

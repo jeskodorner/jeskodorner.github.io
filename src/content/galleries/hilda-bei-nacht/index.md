@@ -4,6 +4,8 @@ slug: hilda-bei-nacht
 date: 2026-01-15
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - portraet-mode
 showExif: true
 images:
   - file: /alben/hilda-bei-nacht/images/dsc01257.jpg

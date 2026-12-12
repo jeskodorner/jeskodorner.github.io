@@ -7,6 +7,8 @@ description: >-
   Berlin. Meine ersten Berührungspunkte mit Menschen als Eventfotograf, wirklich
   aufregend und super spaßig.
 visibility: public
+themen:
+  - events-buehne
 portfolio:
   zeigen: false
   startseite: true

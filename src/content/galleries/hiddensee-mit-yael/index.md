@@ -5,6 +5,8 @@ date: 2026-04-01
 location: Hiddensee
 description: "Diese Insel hat mir schon oft in stillen Momenten wärme ins Herz gezaubert."
 visibility: public
+themen:
+  - reisen-natur
 portfolio:
   zeigen: false
 showExif: true

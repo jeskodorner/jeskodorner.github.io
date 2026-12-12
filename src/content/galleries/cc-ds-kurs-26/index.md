@@ -6,6 +6,8 @@ slug: chemistry-check-ds-kurs-esbz-26
 date: 2026-07-05
 description: "\"Chemistry Check\" Theaterstück des 13. Jahrgangs der ESBZ. Kostüm: Yael Bulik."
 visibility: public
+themen:
+  - events-buehne
 portfolio:
   zeigen: true
   startseite: true

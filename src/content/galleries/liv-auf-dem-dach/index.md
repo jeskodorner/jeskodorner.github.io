@@ -4,6 +4,8 @@ slug: liv-auf-dem-dach
 date: 2025-04-03
 description: "[PLATZHALTER]"
 visibility: public
+themen:
+  - portraet-mode
 showExif: true
 images:
   - file: /alben/liv-auf-dem-dach/images/dscf5963.jpg

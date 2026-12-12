@@ -130,6 +130,17 @@ content:
         description: Aus für Alben, die über längere Zeit entstanden sind – dann steht nirgends ein Monat. Sortiert wird trotzdem nach dem Datum.
       - { name: location, label: Ort, type: string }
       - { name: description, label: Kurzbeschreibung, type: text, required: true }
+      - name: themen
+        label: Themen
+        type: select
+        description: Für den Filter im Archiv; mehrere möglich
+        options:
+          multiple: true
+          values:
+            - { name: portraet-mode, label: Porträt & Mode }
+            - { name: events-buehne, label: Events & Bühne }
+            - { name: reisen-natur, label: Reisen & Natur }
+            - { name: alltag-stadt, label: Alltag & Stadt }
       - name: neueFotos
         label: Neue Fotos hinzufügen
         type: image

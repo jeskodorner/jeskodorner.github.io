@@ -1,18 +1,22 @@
 ---
 /**
- * Portfolio: die kuratierte Auswahl (Feld „portfolio“ in den Alben) als Raster wie die Archiv-Übersicht, aber mit
- * deutlich größeren Vorschaubildern (seit 12.12.2026). Jedes Bild im Originalformat in gleich hohen, randvollen
- * Reihen, darunter Name und Monat; ein Klick öffnet die Mappe.
- * Vorher die „Bühne“ – ein Foto pro Bildschirm mit Einrasten (PortfolioStage.astro, Git-Tag
- * alte-version-portfolio-buehne-dez), davor die Hängung (Hanging.astro).
+ * Portfolio: die kuratierte Auswahl (Feld „portfolio“ in den Alben). Seit 12.12.2026 steht jede Mappe mit ihren Fotos
+ * direkt auf der Seite (Vorbild: eine Pressebilder-Seite – Titelzeile, eine kleine Zeile mit Angaben, darunter die Fotos
+ * groß): Titel (Climate Crisis, Link zur Mappe), eine Zeile mit Monat und Beschreibung, darunter ein waagerechter
+ * Streifen mit allen Fotos der Mappe in gleicher Höhe. Ist ein Streifen breiter als der Bildschirm, scrollt er
+ * waagerecht (Pfeile rechts neben dem Titel, Wischen, Pfeiltasten). Ein Klick auf ein Foto öffnet die Großansicht mit
+ * den Fotos dieser Mappe (wie auf der Mappen-Seite, scripts/open-album.ts).
+ * Welche Fotos: Liste „fotos“ im Portfolio-Eintrag des Albums (mappe), sonst `mappe:` im Album, sonst nur das
+ * Portfolio-Foto. Vorher ein Raster mit einem Bild je Mappe (Git-Stand vor dem 12.12.2026), davor die „Bühne“
+ * (PortfolioStage.astro, Git-Tag alte-version-portfolio-buehne-dez), davor die Hängung (Hanging.astro).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Picture from '../components/Picture.astro';
-import JustifyNow from '../components/JustifyNow.astro';
 import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { getSelectedWorks } from '../lib/showroom';
-import { mappeUrl } from '../lib/mappe';
+import { mappeUrl, mappeImages } from '../lib/mappe';
+import { photoData } from '../lib/lightbox-data';
 import { cardImage } from '../lib/og';
 import { preloadImage } from '../lib/images';
 import { titleHtml } from '../lib/text';
@@ -21,9 +25,32 @@ import { useTranslations } from '../i18n';
 const t = useTranslations();
 const works = await getSelectedWorks();
 const og = cardImage('portfolio', works[0]?.image.alt);
-const sizes = (r: number) => `(min-width: 700px) ${Math.round(r * 560)}px, 100vw`;
-const first = works[0]?.image.src;
-const hero = first ? await preloadImage(first, sizes(first.width / first.height), 1800) : undefined;
+
+// Höhe der Fotos im Streifen: 64svh (höchstens 640px), am Handy 52svh – gleiche Zahlen wie in den Styles unten
+const sizes = (r: number) => `(max-width: 699px) ${Math.round(r * 52)}vh, min(${Math.round(r * 64)}vh, ${Math.round(r * 640)}px)`;
+const MAX_WIDTH = 1600;
+
+/** Beschreibung kurz: erster Satz, höchstens ~140 Zeichen (sonst am Wortende gekürzt, mit „…“) */
+function short(text?: string) {
+  if (!text) return '';
+  const one = text.replace(/\s+/g, ' ').trim();
+  const first = one.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? one;
+  if (first.length <= 140) return first;
+  return first.slice(0, 140).replace(/\s+\S*$/, '').replace(/[,;:–—-]+$/, '') + '…';
+}
+
+const sections = await Promise.all(
+  works.map(async (it, i) => {
+    const list = it.mappe?.length || it.gallery.entry.data.mappe?.length;
+    const images = list ? mappeImages(it.gallery, it.image, it.mappe) : [it.image];
+    const items = await Promise.all(images.map((img) => photoData(it.gallery, img)));
+    const title = it.name ?? it.album;
+    const line = [it.meta, short(it.beschreibung)].filter(Boolean).join(' · ');
+    return { it, i, images, items, title, line, key: `${it.gallery.slug}-${i + 1}` };
+  }),
+);
+const firstImg = sections[0]?.images[0];
+const hero = firstImg ? await preloadImage(firstImg.src, sizes(firstImg.src.width / firstImg.src.height), MAX_WIDTH) : undefined;
 ---
 
 <BaseLayout title={t.selected.title} description={t.selected.intro} image={og} preload={hero}>
@@ -32,35 +59,69 @@ const hero = first ? await preloadImage(first, sizes(first.width / first.height)
     <p class="lead muted rise">{t.selected.intro}</p>
   </section>
 
-  <div class="container container--wide">
-    <ol class="works" role="list" data-justify>
-      {
-        works.map((it, i) => {
-          const r = it.image.src.width / it.image.src.height;
-          return (
-            <li class="work" id={`werk-${i + 1}`} style={`--r:${r.toFixed(4)}`}>
-              <a class="work-link" href={mappeUrl(it.gallery)}>
-                <span class="work-frame">
-                  <Picture
-                    src={it.image.src}
-                    alt={it.image.alt}
-                    sizes={sizes(r)}
-                    color={it.image.color}
-                    lqip={it.image.lqip}
-                    loading={i < 3 ? 'eager' : 'lazy'}
-                    fetchpriority={i === 0 ? 'high' : undefined}
-                    maxWidth={1800}
-                  />
-                </span>
-                <span class="work-title" set:html={titleHtml(it.name ?? it.album)} />
-                {it.meta && <span class="label work-meta">{it.meta}</span>}
+  <div class="mappen">
+    {
+      sections.map(({ it, i, images, items, title, line, key }) => (
+        <section
+          class="mappe"
+          id={`werk-${i + 1}`}
+          aria-labelledby={`werk-t-${i + 1}`}
+          style={`--rmax:${Math.max(...images.map((im) => im.src.width / im.src.height)).toFixed(4)}`}
+        >
+          <div class="container container--wide mappe-head">
+            <div class="mappe-titles">
+              <a class="mappe-link" href={mappeUrl(it.gallery)}>
+                <h2 class="display mappe-title" id={`werk-t-${i + 1}`} set:html={titleHtml(title)} />
               </a>
-            </li>
-          );
-        })
-      }
-    </ol>
-    <JustifyNow />
+              {line && <p class="mappe-line">{line}</p>}
+            </div>
+            <div class="arrows" data-arrows hidden>
+              <button class="arrow-btn" type="button" data-dir="-1" aria-controls={`strip-${i + 1}`} aria-label="Zurück">
+                <Icon name="arrow-left" />
+              </button>
+              <button class="arrow-btn" type="button" data-dir="1" aria-controls={`strip-${i + 1}`} aria-label="Weiter">
+                <Icon name="arrow-right" />
+              </button>
+            </div>
+          </div>
+          <div class="strip" id={`strip-${i + 1}`} data-strip tabindex="0" role="region" aria-label={title}>
+            {images.map((img, k) => {
+              const r = img.src.width / img.src.height;
+              return (
+                <a
+                  class="shot"
+                  style={`--r:${r.toFixed(4)}`}
+                  href={items[k]!.set.largest.url}
+                  data-open-album={key}
+                  data-photo={k + 1}
+                >
+                  <Picture
+                    src={img.src}
+                    alt={img.alt}
+                    sizes={sizes(r)}
+                    color={img.color}
+                    lqip={img.lqip}
+                    loading={i === 0 && k < 3 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 && k === 0 ? 'high' : undefined}
+                    maxWidth={MAX_WIDTH}
+                    pictureClass="shot-pic"
+                  />
+                </a>
+              );
+            })}
+          </div>
+          <ul class="album-src" hidden data-album-src={key} data-count={images.length} data-title={title}>
+            {items.map((photo) => (
+              <li>
+                <a class="ph" href={photo.set.largest.url} {...photo.attrs}>
+                  {it.gallery.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
   </div>
 
   {/* Abschluss: erst die wichtigste Handlung (schreiben), daneben der Weg zu allen Fotos */}
@@ -72,8 +133,31 @@ const hero = first ? await preloadImage(first, sizes(first.width / first.height)
   </p>
 </BaseLayout>
 <script>
-  import { initJustify } from '../scripts/justify';
-  initJustify();
+  import { initAlbumLinks } from '../scripts/open-album';
+  initAlbumLinks();
+
+  // Pfeile: nur zeigen, wenn der Streifen breiter ist als der Platz; an den Enden gesperrt
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-strip]').forEach((strip) => {
+    const arrows = strip.parentElement?.querySelector<HTMLElement>('[data-arrows]');
+    if (!arrows) return;
+    const [prev, next] = [...arrows.querySelectorAll<HTMLButtonElement>('button')];
+    const update = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      arrows.hidden = max <= 2;
+      if (prev) prev.disabled = strip.scrollLeft <= 2;
+      if (next) next.disabled = strip.scrollLeft >= max - 2;
+    };
+    arrows.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('button[data-dir]');
+      if (!b || b.disabled) return;
+      strip.scrollBy({ left: Number(b.dataset.dir) * strip.clientWidth * 0.8, behavior: reduced.matches ? 'instant' : 'smooth' });
+    });
+    strip.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(strip);
+    strip.querySelectorAll('img').forEach((img) => img.addEventListener('load', update, { once: true }));
+    update();
+  });
 </script>
 
 <style>
@@ -83,73 +167,126 @@ const hero = first ? await preloadImage(first, sizes(first.width / first.height)
   .lead {
     max-width: 52ch;
   }
-  /* Wie die Archiv-Übersicht (galerien/index.astro), nur viel höhere Reihen: am Laptop zwei bis drei Bilder pro Reihe,
-     am Handy meist eins. Kein Bild wird schmaler als --min-w. */
-  .works {
-    --row: clamp(260px, 80px + 30vw, 600px);
-    --row-max: calc(100svh - var(--header-h) - 6rem);
-    --min-w: clamp(240px, 70vw, 360px);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: clamp(1.75rem, 3vw, 3rem) clamp(0.75rem, 1.4vw, 1.4rem);
+  .mappen {
+    display: grid;
+    gap: clamp(3.5rem, 2rem + 5vw, 7rem);
   }
-  .works::after {
-    content: '';
-    flex-grow: 1000000;
-  }
-  .work {
-    flex-grow: calc(var(--r) * 100);
-    flex-basis: calc(var(--r) * var(--row));
+  .mappe {
+    /* Linker Rand des Seiteninhalts (wie .container--wide); der Streifen beginnt dort und läuft rechts bis zum
+       Bildschirmrand */
+    --edge: max(var(--gutter), calc((100% - 2400px) / 2 + var(--gutter)));
+    --h: min(64svh, 640px);
+    --gap: clamp(0.75rem, 0.5rem + 0.6vw, 1rem);
     min-width: 0;
   }
-  .work-link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 0.5rem;
-    text-decoration: none;
+  /* Handy: höchstens so hoch, dass auch das breiteste Foto der Mappe ganz auf den Bildschirm passt (alle Fotos eines
+     Streifens bleiben gleich hoch) */
+  @media (max-width: 699.98px) {
+    .mappe {
+      --h: min(52svh, calc((100vw - 2 * var(--gutter)) / var(--rmax, 1)));
+    }
+  }
+  .mappe {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .mappe-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: clamp(1rem, 2vw, 1.5rem);
+  }
+  .mappe-titles {
+    min-width: 0;
+  }
+  .mappe-link {
+    display: block;
     color: var(--ink);
+    text-decoration: none;
     outline-offset: 6px;
   }
-  .work-frame {
-    display: block;
-    overflow: hidden;
-    background: var(--wall-3);
-    margin-bottom: 0.35rem;
-  }
-  .work-frame :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: var(--r);
-    transition: transform 0.9s var(--ease);
-  }
-  .work-title {
-    font-family: var(--font-display);
-    font-weight: var(--display-wght);
-    font-synthesis-weight: none;
-    font-size: var(--fs-cc-small);
-    line-height: 1.04;
-    text-wrap: pretty;
+  .mappe-title {
+    font-size: clamp(1.9rem, 1.2rem + 2.6vw, 4.2rem);
+    /* Climate Crisis ist per size-adjust verkleinert: die Zeilenhöhe muss deshalb deutlich unter 1 liegen */
+    line-height: 0.82;
     overflow-wrap: break-word;
+    margin: 0;
   }
-  .work-meta {
+  .mappe-line {
+    margin: 0.6rem 0 0;
+    max-width: 70ch;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
     color: var(--ink-soft);
-    white-space: nowrap;
+  }
+  .arrows {
+    flex: none;
+    display: flex;
+    gap: 0.4rem;
+  }
+  .arrows[hidden] {
+    display: none;
+  }
+  .arrow-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition:
+      opacity 0.2s,
+      border-color 0.2s;
+  }
+  .arrow-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
   @media (hover: hover) {
-    .work-link:hover :global(img) {
-      transform: scale(var(--hover-zoom));
+    .arrow-btn:not(:disabled):hover {
+      border-color: var(--ink);
     }
-    .work-link:hover .work-title {
-      text-decoration: underline;
-      text-decoration-color: var(--hover-line);
-      text-decoration-thickness: 0.08em;
-      text-underline-offset: 0.12em;
-    }
+  }
+  /* Streifen: gleich hohe Fotos, links bündig mit dem Seiteninhalt, rechts bis zum Rand (das nächste Foto schaut herein) */
+  .strip {
+    display: flex;
+    gap: var(--gap);
+    padding-inline: var(--edge) var(--gutter);
+    scroll-padding-inline-start: var(--edge);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
+    padding-bottom: 0.6rem;
+    outline-offset: -2px;
+  }
+  .shot {
+    flex: none;
+    display: block;
+    height: var(--h);
+    aspect-ratio: var(--r);
+    scroll-snap-align: start;
+    background: var(--wall-3);
+    cursor: zoom-in;
+    outline-offset: 4px;
+  }
+  .shot :global(.shot-pic) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .more {
     padding-top: clamp(3rem, 7vw, 6rem);

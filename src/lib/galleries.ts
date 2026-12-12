@@ -65,6 +65,8 @@ export interface Gallery {
   albumRequest: boolean;
   /** In der Galerie-Übersicht groß und vorne */
   featured: boolean;
+  /** Themen für den Filter im Archiv (Slugs, siehe lib/themen.ts) */
+  themen: string[];
   /** Sammelalbum (Einzelfotos): am Ende der Galerie, neueste Fotos zuerst */
   sammlung: boolean;
   /** Monat und Jahr zeigen (Feld `datumZeigen`) */
@@ -211,6 +213,7 @@ async function load(): Promise<Gallery[]> {
       // Kasten „Ganzes Album anfordern“: seit 22.11.2026 standardmäßig aus, nur wo eingeschaltet (z. B. CC DS-Kurs)
       albumRequest: d.albumRequest ?? false,
       featured: d.gross ?? false,
+      themen: d.themen,
       sammlung: d.sammlung ?? false,
       showDate: d.datumZeigen ?? true,
       shareText: d.shareText ?? site.shareText,
