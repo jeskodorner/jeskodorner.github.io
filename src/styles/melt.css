@@ -29,7 +29,9 @@
   /* Bei --melt 1: Kontur (0 = je geschmolzener, desto dünner – Jesko 12.12.2026; vorher 0,05em = immer gleich dick) und
      Zusammenrücken der Buchstaben, damit die dünneren Buchstaben keine Lücken lassen. */
   --melt-stroke: 0em;
-  --melt-track: -0.07em;
+  --melt-track: -0.09em;
+  /* Grund-Enge für alle Climate-Crisis-Texte, auch ungeschmolzen („noch dichter zusammen“, Jesko 12.12.2026) */
+  --melt-track-base: -0.03em;
   /* Das Zusammenrücken gilt auch für das Leerzeichen: ohne Ausgleich klebten „ÜBER MICH“ und „JESKO DORNER“ zusammen */
   --melt-word: 0.12em;
 }
@@ -62,7 +64,7 @@ html
   font-style: normal;
   font-synthesis: none;
   font-variation-settings: 'YEAR' calc(1979 + var(--melt) * 56);
-  letter-spacing: calc(var(--melt) * var(--melt-track));
+  letter-spacing: calc(var(--melt-track-base) + var(--melt) * var(--melt-track));
   word-spacing: calc(var(--melt) * var(--melt-word));
   -webkit-text-stroke: calc(var(--melt) * var(--melt-stroke)) currentColor;
   paint-order: stroke fill;
@@ -123,7 +125,7 @@ html[data-druck='riso'] :is(h1.display, .bm-name, .wordmark) {
 html[data-druck='buchstabe'] .jd-melt-letter {
   --melt: 1;
   font-variation-settings: 'YEAR' calc(1979 + var(--melt) * 56);
-  letter-spacing: calc(var(--melt) * var(--melt-track));
+  letter-spacing: calc(var(--melt-track-base) + var(--melt) * var(--melt-track));
   -webkit-text-stroke: calc(var(--melt) * var(--melt-stroke)) currentColor;
   paint-order: stroke fill;
   stroke-linejoin: round;
