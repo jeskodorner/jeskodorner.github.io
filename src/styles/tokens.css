@@ -142,3 +142,46 @@
   --c: var(--wall-2);
   --on-c: var(--on-cream);
 }
+
+/* ---------- Farbtest (seit 12.12.2026): zwei neue Paletten, umschaltbar mit ?farbe=a / ?farbe=b (TestPanel.astro) ----------
+   Gleiche Rollen wie oben, nur andere Farben. Hellere/dunklere Stufen der Wand sind abgeleitet.
+   A „Cambridge“: Cambridge Blue #7BBA91, Licorice #20130D, Carmine #91010F – Wand ein sehr helles Cambridge.
+     Schrift Licorice, Startseite/Menü und Links Carmine, Knöpfe und Überfahren Cambridge Blue, Fußzeile Licorice.
+   B „Oceanic“: Onyx #0A171D, Wheat #FFF6E9, Oceanic #003F47, Nectarine #FFBD76.
+     Wand Wheat, Schrift Onyx, Startseite/Menü und Links Oceanic, Knöpfe und Überfahren Nectarine, Fußzeile Oceanic. */
+html[data-pal='a'] {
+  --blue: #91010f; /* Carmine */
+  --orange: #7bba91; /* Cambridge Blue */
+  --cream: #eef3ec; /* helles Cambridge */
+  --green: #20130d; /* Licorice (Fußzeile) */
+  --wall-2: #e2ebe1;
+  --wall-3: #d2e0d4;
+  --ink: #20130d;
+  --ink-soft: #4f4540;
+  --line: rgb(32 19 13 / 0.14);
+  --line-strong: #20130d;
+  --on-blue: var(--cream);
+  --on-orange: #20130d;
+  --on-green: #7bba91;
+  --on-cream: #20130d;
+  --footer-name: #91010f; /* großer Name in der Fußzeile: Carmine auf Licorice */
+  --scrim: 32 19 13;
+}
+html[data-pal='b'] {
+  --blue: #003f47; /* Oceanic */
+  --orange: #ffbd76; /* Nectarine */
+  --cream: #fff6e9; /* Wheat */
+  --green: #003f47; /* Oceanic (Fußzeile) */
+  --wall-2: #f6e9d6;
+  --wall-3: #ebdcc4;
+  --ink: #0a171d; /* Onyx */
+  --ink-soft: #3e4a4f;
+  --line: rgb(10 23 29 / 0.14);
+  --line-strong: #0a171d;
+  --on-blue: var(--cream);
+  --on-orange: #0a171d;
+  --on-green: #ffbd76;
+  --on-cream: #0a171d;
+  --footer-name: #ffbd76; /* großer Name in der Fußzeile: Nectarine auf Oceanic */
+  --scrim: 0 63 71;
+}

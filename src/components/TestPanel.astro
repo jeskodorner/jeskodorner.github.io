@@ -1,0 +1,155 @@
+---
+// Verstecktes Test-Feld (nur sichtbar, wenn der Test läuft): Farben und Hintergrund auf jeder Seite vergleichen.
+// Aktiv wird es über ?farbe=a|b|0 und/oder ?bg=0|1|2|3|4|seite (Skript in BaseHead.astro); ?test=0 beendet es.
+const farben = [
+  ['0', 'Jetzt'],
+  ['a', 'A'],
+  ['b', 'B'],
+];
+const hintergruende = [
+  ['seite', 'Seite'],
+  ['0', 'Einfarbig'],
+  ['1', 'Dunst'],
+  ['2', 'Acid'],
+  ['3', 'Glut'],
+  ['4', 'Säure'],
+];
+---
+
+<aside class="jd-test-panel" aria-label="Test-Umschalter" data-test-panel>
+  <div class="row">
+    <span class="label">Farben:</span>
+    {farben.map(([v, l]) => <button type="button" data-farbe={v} aria-pressed="false">{l}</button>)}
+  </div>
+  <div class="row">
+    <span class="label">Hintergrund:</span>
+    {hintergruende.map(([v, l]) => <button type="button" data-bg={v} aria-pressed="false">{l}</button>)}
+  </div>
+  <div class="row">
+    <button type="button" class="end" data-end>Test beenden</button>
+  </div>
+</aside>
+
+<script>
+  const panel = document.querySelector<HTMLElement>('[data-test-panel]');
+  const root = document.documentElement;
+  const KEY = 'jd-test';
+  const COLORS: Record<string, string> = { a: '#EEF3EC', b: '#FFF6E9' };
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta && !meta.dataset.orig) meta.dataset.orig = meta.content;
+
+  type State = { farbe?: string; bg?: string };
+  const read = (): State => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+    } catch {
+      return {};
+    }
+  };
+  const write = (s: State) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch {}
+  };
+
+  const mark = () => {
+    const s = read();
+    panel?.querySelectorAll<HTMLButtonElement>('[data-farbe]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.farbe === (s.farbe ?? '0')));
+    });
+    panel?.querySelectorAll<HTMLButtonElement>('[data-bg]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.bg === (s.bg ?? 'seite')));
+    });
+  };
+
+  panel?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
+    if (!btn) return;
+    if (btn.hasAttribute('data-end')) {
+      try {
+        localStorage.removeItem(KEY);
+      } catch {}
+      location.replace(location.pathname + location.hash);
+      return;
+    }
+    const s = read();
+    if (btn.dataset.farbe !== undefined) {
+      s.farbe = btn.dataset.farbe;
+      write(s);
+      if (COLORS[s.farbe]) {
+        root.dataset.pal = s.farbe;
+        meta?.setAttribute('content', COLORS[s.farbe]);
+      } else {
+        delete root.dataset.pal;
+        meta?.setAttribute('content', meta.dataset.orig ?? '');
+      }
+    } else if (btn.dataset.bg !== undefined) {
+      s.bg = btn.dataset.bg;
+      write(s);
+      if (s.bg === 'seite') {
+        location.replace(location.pathname + location.search + location.hash); // Seiten-Standard kommt vom Server
+        return;
+      }
+      if (s.bg === '0') delete root.dataset.bg;
+      else root.dataset.bg = s.bg;
+    }
+    mark();
+  });
+  mark();
+</script>
+
+<style is:global>
+  .jd-test-panel {
+    display: none;
+  }
+  html.jd-test .jd-test-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: fixed;
+    left: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index: 200;
+    max-width: calc(100vw - 16px);
+    padding: 8px 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--ink);
+    background: var(--wall);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+  }
+  .jd-test-panel .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+  }
+  .jd-test-panel .label {
+    margin-right: 2px;
+  }
+  .jd-test-panel button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .jd-test-panel button[aria-pressed='true'] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .jd-test-panel .end {
+    border-style: dashed;
+  }
+  @media print {
+    .jd-test-panel,
+    html.jd-test .jd-test-panel {
+      display: none;
+    }
+  }
+</style>

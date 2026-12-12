@@ -83,12 +83,40 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <!-- Markiert, dass JavaScript läuft (für Elemente, die nur mit JS funktionieren) -->
 <script is:inline>
   document.documentElement.classList.add('js');
-  // Hintergrund zum Ausprobieren: ?bg=1|2|3 zeigt auf dieser Seite einen anderen, ?bg=0 keinen (src/styles/backdrop.css)
+  // Test-Umschalter (versteckt, src/components/TestPanel.astro): ?farbe=a|b|0 und ?bg=0|1|2|3|4|seite werden in
+  // localStorage „jd-test“ gemerkt und auf jeder Seite angewendet; ?test=0 beendet den Test.
   try {
+    var d = document.documentElement;
     localStorage.removeItem('jd-bg'); // alte Vorschau-Einstellung (bis 06.12.2026 gespeichert) aufräumen
-    var q = new URLSearchParams(location.search).get('bg');
-    if (q === '0') delete document.documentElement.dataset.bg;
-    else if (q) document.documentElement.dataset.bg = q;
+    var u = new URL(location.href);
+    var f = u.searchParams.get('farbe');
+    var b = u.searchParams.get('bg');
+    if (u.searchParams.get('test') === '0') {
+      localStorage.removeItem('jd-test');
+    } else {
+      var st = null;
+      try { st = JSON.parse(localStorage.getItem('jd-test') || 'null'); } catch (e) {}
+      if (f !== null || b !== null) {
+        st = st && typeof st === 'object' ? st : {};
+        if (/^(a|b|0)$/.test(f)) st.farbe = f;
+        if (/^([0-4]|seite)$/.test(b)) st.bg = b;
+        localStorage.setItem('jd-test', JSON.stringify(st));
+        u.searchParams.delete('farbe');
+        u.searchParams.delete('bg');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+      if (st) {
+        d.classList.add('jd-test');
+        if (st.farbe === 'a' || st.farbe === 'b') {
+          d.dataset.pal = st.farbe;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.dataset.orig = m.content; // Ausgangsfarbe merken (für „Jetzt“)
+          if (m) m.setAttribute('content', st.farbe === 'a' ? '#EEF3EC' : '#FFF6E9');
+        }
+        if (st.bg === '0') delete d.dataset.bg;
+        else if (/^[1-4]$/.test(st.bg)) d.dataset.bg = st.bg;
+      }
+    }
   } catch (e) {}
 </script>
 

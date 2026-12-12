@@ -19,6 +19,40 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Erdtöne passend zu den Testpaletten (Farbtest seit 12.12.2026, tokens.css) */
+html[data-pal='a'] {
+  --earth-clay: #c4766c;
+  --earth-rust: #91010f;
+  --earth-olive: #7bba91;
+  --earth-moss: #5e9a73;
+  --earth-umber: #4a2a20;
+  --earth-sand: #b9d7bf;
+}
+html[data-pal='b'] {
+  --earth-clay: #ffbd76;
+  --earth-rust: #e8925a;
+  --earth-olive: #4f7f80;
+  --earth-moss: #2e6168;
+  --earth-umber: #1c3a40;
+  --earth-sand: #ffd9a8;
+}
+/* Kräftige Säure-Farben für Hintergrund 4 – aus der jeweiligen Palette */
+:root {
+  --acid-1: var(--orange);
+  --acid-2: var(--green);
+  --acid-3: var(--blue);
+}
+html[data-pal='a'] {
+  --acid-1: #91010f;
+  --acid-2: #7bba91;
+  --acid-3: #20130d;
+}
+html[data-pal='b'] {
+  --acid-1: #ffbd76;
+  --acid-2: #003f47;
+  --acid-3: #4f7f80;
+}
+
 html[data-bg] {
   background: var(--wall);
 }
@@ -121,4 +155,23 @@ html[data-bg='3'] body::before {
   to {
     transform: translate3d(-6vmax, -4vmax, 0) scale(1.08);
   }
+}
+
+/* ---------- 4 „Säure“ (Test seit 12.12.2026): der Acid-Effekt deutlich stärker ----------
+   Kräftige Palettenfarben statt Erdtöne, scharfe Ringe (wiederholte Kreise) statt weicher Flecken, wenig Unschärfe,
+   mehr Kontrast und gröberes Korn. Die Wand bleibt zwischen den Formen sichtbar, damit Text lesbar bleibt. */
+html[data-bg='4'] body::before {
+  background:
+    repeating-radial-gradient(circle at 84% 22%, transparent 0 34px, color-mix(in srgb, var(--acid-1) 55%, transparent) 36px 44px, transparent 46px 80px),
+    radial-gradient(28vmax 28vmax at 84% 22%, color-mix(in srgb, var(--acid-1) 70%, transparent), transparent 70%),
+    radial-gradient(34vmax 22vmax at 12% 88%, color-mix(in srgb, var(--acid-2) 75%, transparent), transparent 64%),
+    repeating-radial-gradient(circle at 12% 88%, transparent 0 50px, color-mix(in srgb, var(--acid-2) 45%, transparent) 52px 58px, transparent 60px 100px),
+    radial-gradient(20vmax 26vmax at 62% 70%, transparent 30%, color-mix(in srgb, var(--acid-3) 55%, transparent) 46%, transparent 60%),
+    radial-gradient(16vmax 14vmax at 38% 40%, color-mix(in srgb, var(--acid-1) 35%, transparent), transparent 70%);
+  -webkit-mask-image: radial-gradient(120vmax 90vmax at 70% 50%, #000 40%, transparent 85%);
+  mask-image: radial-gradient(120vmax 90vmax at 70% 50%, #000 40%, transparent 85%);
+  filter: blur(8px) contrast(1.25) saturate(1.35);
+}
+html[data-bg='4'] body::after {
+  opacity: 0.3;
 }

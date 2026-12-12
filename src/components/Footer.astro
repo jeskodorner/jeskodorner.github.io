@@ -129,7 +129,7 @@ const onContact = Astro.url.pathname.startsWith('/kontakt');
     font-synthesis-weight: none;
     text-transform: uppercase;
     line-height: 0.95;
-    color: var(--ink);
+    color: var(--footer-name, var(--ink));
     user-select: none;
   }
   .copy {
