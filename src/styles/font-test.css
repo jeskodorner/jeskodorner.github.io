@@ -1,0 +1,59 @@
+/* Schrifttest Climate Crisis – nur aktiv mit html[data-schrift] / html[data-schmelzen] (gesetzt vom Test-Umschalter,
+   BaseHead.astro + TestPanel.astro). Ohne diese Attribute ändert sich nichts. Die Schrift ist sehr breit und kräftig;
+   die Verkleinerung steckt in size-adjust der beiden @font-face in fonts.css (Name 53,5 %, Titel 58 %), so bleiben
+   Schriftgrößen, Zeilenhöhen und die Berechnungen „füllt die Breite“ (Menü, Fußzeile) unverändert. */
+
+html[data-schrift='name'],
+html[data-schrift='beide'] {
+  --font-name: 'Climate Crisis', 'Migha Black', sans-serif;
+}
+html[data-schrift='titel'],
+html[data-schrift='beide'] {
+  --font-display: 'Climate Crisis Titel', 'Melodrama', serif;
+}
+
+/* Keine gerechnete Fettung/Schrägung, kein zusätzlicher Buchstabenabstand; YEAR-Achse scharf (1979) */
+html[data-schrift] {
+  font-synthesis: none;
+  font-variation-settings: 'YEAR' 1979;
+}
+html[data-schrift] :is(.display, .subhead, .prose h2, .logo, .bm-name, .wordmark) {
+  font-style: normal;
+  letter-spacing: 0;
+}
+
+html[data-schmelzen='leicht'][data-schrift] {
+  font-variation-settings: 'YEAR' 2008;
+}
+
+@keyframes jd-melt {
+  from {
+    font-variation-settings: 'YEAR' 1979;
+  }
+  to {
+    font-variation-settings: 'YEAR' 2035;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-schmelzen='scroll'][data-schrift] {
+      /* Einzel-Eigenschaften statt „animation“ (der Minifier verschmilzt sonst animation-timeline, siehe motion.css) */
+      animation-name: jd-melt;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0% 80vh;
+    }
+  }
+}
+
+/* Mit Maus: Logo und Name im Menü „schmelzen“ beim Überfahren, langsam */
+@media (hover: hover) {
+  html[data-schrift] :is(.logo, a.bm-name) {
+    transition: font-variation-settings 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html[data-schrift] :is(.logo:hover, a.bm-name:hover) {
+    font-variation-settings: 'YEAR' 2020;
+  }
+}

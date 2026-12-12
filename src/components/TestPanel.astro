@@ -14,6 +14,17 @@ const hintergruende = [
   ['3', 'Glut'],
   ['4', 'Säure'],
 ];
+const schriften = [
+  ['0', 'Jetzt'],
+  ['name', 'Name'],
+  ['titel', 'Titel'],
+  ['beide', 'Beide'],
+];
+const schmelzen = [
+  ['0', 'Scharf'],
+  ['leicht', 'Leicht'],
+  ['scroll', 'Beim Scrollen'],
+];
 ---
 
 <aside class="jd-test-panel" aria-label="Test-Umschalter" data-test-panel>
@@ -24,6 +35,14 @@ const hintergruende = [
   <div class="row">
     <span class="label">Hintergrund:</span>
     {hintergruende.map(([v, l]) => <button type="button" data-bg={v} aria-pressed="false">{l}</button>)}
+  </div>
+  <div class="row">
+    <span class="label">Schrift:</span>
+    {schriften.map(([v, l]) => <button type="button" data-schrift={v} aria-pressed="false">{l}</button>)}
+  </div>
+  <div class="row">
+    <span class="label">Schmelzen:</span>
+    {schmelzen.map(([v, l]) => <button type="button" data-schmelzen={v} aria-pressed="false">{l}</button>)}
   </div>
   <div class="row">
     <button type="button" class="end" data-end>Test beenden</button>
@@ -38,7 +57,7 @@ const hintergruende = [
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta && !meta.dataset.orig) meta.dataset.orig = meta.content;
 
-  type State = { farbe?: string; bg?: string };
+  type State = { farbe?: string; bg?: string; schrift?: string; schmelzen?: string };
   const read = (): State => {
     try {
       return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
@@ -59,6 +78,12 @@ const hintergruende = [
     });
     panel?.querySelectorAll<HTMLButtonElement>('[data-bg]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.bg === (s.bg ?? 'seite')));
+    });
+    panel?.querySelectorAll<HTMLButtonElement>('[data-schrift]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.schrift === (s.schrift ?? '0')));
+    });
+    panel?.querySelectorAll<HTMLButtonElement>('[data-schmelzen]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.schmelzen === (s.schmelzen ?? '0')));
     });
   };
 
@@ -92,6 +117,16 @@ const hintergruende = [
       }
       if (s.bg === '0') delete root.dataset.bg;
       else root.dataset.bg = s.bg;
+    } else if (btn.dataset.schrift !== undefined) {
+      s.schrift = btn.dataset.schrift;
+      write(s);
+      if (s.schrift === '0') delete root.dataset.schrift;
+      else root.dataset.schrift = s.schrift;
+    } else if (btn.dataset.schmelzen !== undefined) {
+      s.schmelzen = btn.dataset.schmelzen;
+      write(s);
+      if (s.schmelzen === '0') delete root.dataset.schmelzen;
+      else root.dataset.schmelzen = s.schmelzen;
     }
     mark();
   });

@@ -65,3 +65,26 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* Schrifttest (nur mit ?schrift=…, src/styles/font-test.css): Climate Crisis (Font Software der Climate Crisis Project
+   Authors, SIL OFL 1.1, src/assets/fonts/climate-crisis-OFL.txt), variabel mit eigener Achse YEAR (1979 scharf … 2050
+   „geschmolzen“), aus @fontsource-variable/climate-crisis 5.3.1, Zeichensatz latin. Wird nirgends vorgeladen.
+   Zwei Familien aus derselben Datei, damit die sehr breite Schrift über size-adjust verkleinert wird (Schriftgröße,
+   Zeilenhöhe und Layout der Seite bleiben unverändert): „Climate Crisis“ für den Namen (JESKO DORNER, Migha Black
+   ist 5,90 Schrifthöhen breit, Climate Crisis 11,02 → 53,5 %), „Climate Crisis Titel“ für Titel (Melodrama). */
+@font-face {
+  font-family: 'Climate Crisis';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  size-adjust: 53.5%;
+  src: url('../assets/fonts/climate-crisis-latin-variable.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Climate Crisis Titel';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  size-adjust: 58%;
+  src: url('../assets/fonts/climate-crisis-latin-variable.woff2') format('woff2-variations');
+}
