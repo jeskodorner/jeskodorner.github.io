@@ -2,23 +2,27 @@
  * Vorschaukarten fürs Teilen (WhatsApp, iMessage, Instagram, …): 1200 × 630 px, beim Bauen erzeugt
  * (Route src/pages/og/[...card].jpg.ts, Datei z. B. /og/album/hilda-setcard.jpg).
  *
- * Aufbau wie die Startseite: links ein Feld in Dark Blue mit „JESKO / DORNER“ (Migha Black, wie auf der Website) oben und dem
- * Seitentitel (Melodrama Medium, wie die Titel der Website) unten, rechts das Foto, zugeschnitten auf seinen Bildschwerpunkt (Feld `focus`).
- * Seiten ohne Foto (Kontakt, Impressum, Datenschutz, HQ-Album): das ganze Feld in Dark Blue, Name groß.
+ * Seit 12.12.2026 im dunklen Schema der Website („Nacht“): links ein fast schwarzes Feld mit „JESKO / DORNER“ oben
+ * (warmes Off-White) und dem Seitentitel unten (Zinnober), beides in Climate Crisis wie auf der Website; rechts das Foto,
+ * zugeschnitten auf seinen Bildschwerpunkt (Feld `focus`). Seiten ohne Foto (Kontakt, Impressum, Datenschutz, HQ-Album):
+ * das ganze Feld dunkel, Name groß. Vorher: Dark Blue / White Chocolate mit Migha Black und Melodrama (Git-Stand 2d96b69).
  *
- * Die Schrift wird als Form (Pfad) eingesetzt – so braucht der Bildbau keine installierten Schriften.
+ * Die Schrift wird als Form (Pfad) eingesetzt – so braucht der Bildbau keine installierten Schriften. Climate Crisis liegt nur
+ * als variable .woff2 vor; gelesen wird sie mit fontkitten (kommt mit Astro mit, fontace → fontkitten). Die variable Achse
+ * („Schmelzen“, YEAR) lässt sich damit bei .woff2 nicht einstellen, darum steht auf den Karten die scharfe Grundform (1979).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ImageMetadata } from 'astro';
 import sharp, { type OverlayOptions } from 'sharp';
-import opentype from 'opentype.js';
+import { create, type Font as KFont } from 'fontkitten';
 import { site } from '../config/site';
 
 export const OG_W = 1200;
 export const OG_H = 630;
-const BLUE = '#1a0089'; // Dark Blue (tokens.css)
-const WHITE = '#efe7d3'; // White Chocolate
+const BG = '#141312'; // Seitenfarbe „Nacht“ (tokens.css --wall)
+const INK = '#f1ebe1'; // Schrift (--ink)
+const ACCENT = '#ef5a2c'; // Zinnober
 /** Breite des blauen Felds (Rest: Foto) */
 const PANEL_W = 456;
 const PAD = 52;
@@ -39,34 +43,47 @@ export interface Card {
 /** Adresse der Karte (für og:image) */
 export const cardImage = (key: string, alt?: string) => ({ url: `/og/${key}.jpg`, width: OG_W, height: OG_H, alt });
 
-// ---------- Schriften ----------
-/** Feste Schriftdatei aus dem Projekt (opentype.js liest .otf/.woff, aber keine variablen .woff2) */
-const loadLocalFont = (file: string) => {
-  const buf = fs.readFileSync(path.join(process.cwd(), file));
-  return opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
-};
-let fonts: { name: opentype.Font; serif: opentype.Font } | undefined;
-const getFonts = () =>
-  (fonts ??= {
-    name: loadLocalFont('src/assets/fonts/migha-black.otf'),
-    serif: loadLocalFont('src/assets/fonts/melodrama-medium.otf'),
-  });
+// ---------- Schrift (Climate Crisis) ----------
+let font: KFont | undefined;
+const getFont = (): KFont =>
+  (font ??= create(fs.readFileSync(path.join(process.cwd(), 'src/assets/fonts/climate-crisis-latin-variable.woff2'))) as KFont);
+/** Laufweite: leicht enger als normal, aber mit sichtbarer Fuge (bei −0,03 entstehen Haarspalten, bei −0,045 fließen die Buchstaben ineinander) */
+const TRACK = -0.015;
+const capHeight = () => getFont().capHeight / getFont().unitsPerEm;
 
-const capHeight = (font: opentype.Font) => (font.tables.os2?.sCapHeight ?? font.unitsPerEm * 0.7) / font.unitsPerEm;
-
+type Cmd = { command: string; args: number[] };
+const OPS: Record<string, string> = { moveTo: 'M', lineTo: 'L', quadraticCurveTo: 'Q', bezierCurveTo: 'C', closePath: 'Z' };
 /** Eine Zeile als SVG-Pfad; Grundlinie bei y */
-const line = (font: opentype.Font, text: string, x: number, y: number, size: number) =>
-  font.getPath(text, x, y, size, { kerning: true }).toPathData(2);
-const width = (font: opentype.Font, text: string, size: number) => font.getAdvanceWidth(text, size, { kerning: true });
+function line(text: string, x: number, y: number, size: number) {
+  const f = getFont();
+  const s = size / f.unitsPerEm;
+  const n = (v: number) => v.toFixed(1);
+  let pen = x;
+  let d = '';
+  for (const g of f.glyphsForString(text)) {
+    for (const c of g.path.commands as Cmd[]) {
+      const pts: string[] = [];
+      for (let i = 0; i < c.args.length; i += 2) pts.push(`${n(pen + c.args[i]! * s)} ${n(y - c.args[i + 1]! * s)}`);
+      d += (OPS[c.command] ?? '') + pts.join(' ');
+    }
+    pen += g.advanceWidth * s + TRACK * size;
+  }
+  return d;
+}
+function width(text: string, size: number) {
+  const f = getFont();
+  const gs = f.glyphsForString(text);
+  return gs.reduce((a, g) => a + (g.advanceWidth * size) / f.unitsPerEm, 0) + TRACK * size * Math.max(0, gs.length - 1);
+}
 
 /** Titel in Zeilen umbrechen; ein Gedankenstrich bleibt beim Wort davor (wie tidyTitle) */
-function wrap(font: opentype.Font, text: string, size: number, max: number) {
+function wrap(text: string, size: number, max: number) {
   const words = text.replace(/ ([–—]) /g, ' $1 ').split(' ');
   const lines: string[] = [];
   let cur = '';
   for (const w of words) {
     const next = cur ? `${cur} ${w}` : w;
-    if (cur && width(font, next.replace(/ /g, ' '), size) > max) {
+    if (cur && width(next.replace(/ /g, ' '), size) > max) {
       lines.push(cur);
       cur = w;
     } else cur = next;
@@ -76,12 +93,12 @@ function wrap(font: opentype.Font, text: string, size: number, max: number) {
 }
 
 /** Größte Schrift (zwischen min und max), bei der der Titel in höchstens 3 Zeilen passt und kein Wort übersteht */
-function fitTitle(font: opentype.Font, text: string, maxW: number, maxSize: number, minSize: number) {
+function fitTitle(text: string, maxW: number, maxSize: number, minSize: number) {
   for (let size = maxSize; size >= minSize; size -= 2) {
-    const lines = wrap(font, text, size, maxW);
-    if (lines.length <= 3 && lines.every((l) => width(font, l, size) <= maxW)) return { size, lines };
+    const lines = wrap(text, size, maxW);
+    if (lines.length <= 3 && lines.every((l) => width(l, size) <= maxW)) return { size, lines };
   }
-  return { size: minSize, lines: wrap(font, text, minSize, maxW).slice(0, 3) };
+  return { size: minSize, lines: wrap(text, minSize, maxW).slice(0, 4) };
 }
 
 // ---------- Foto ----------
@@ -116,38 +133,34 @@ async function photoPart(photo: CardPhoto, w: number, h: number) {
 
 // ---------- Karte ----------
 export async function renderCard(card: Card): Promise<Buffer> {
-  const { name, serif } = getFonts();
   const [first = site.name, ...rest] = site.name.toUpperCase().split(' ');
   const second = rest.join(' ');
   const withPhoto = Boolean(card.photo);
   const panelW = withPhoto ? PANEL_W : OG_W;
   const pad = withPhoto ? PAD : 64;
+  const inner = panelW - 2 * pad;
 
-  // Name oben, zweizeilig („DORNER“ in Migha Black 3,18 Schrifthöhen breit). Mit Foto so breit wie vorher in
-  // Climate Crisis (58 px), ohne Foto so groß, dass unten der Titel Platz behält
-  const nameSize = withPhoto ? 112 : 180;
-  const nameCap = capHeight(name) * nameSize;
-  const nameLead = nameSize * 0.92;
+  // Name oben, zweizeilig, so groß, dass die längere Zeile genau die Feldbreite füllt (ohne Foto höchstens 190 px)
+  const nameSize = Math.min(withPhoto ? 200 : 190, inner / Math.max(width(first, 1), width(second, 1)));
+  const nameCap = capHeight() * nameSize;
+  const nameLead = nameSize * 0.9;
   const nameTop = pad + nameCap;
-  const nameD = line(name, first, pad, nameTop, nameSize) + line(name, second, pad, nameTop + nameLead, nameSize);
+  const nameD = line(first, pad, nameTop, nameSize) + line(second, pad, nameTop + nameLead, nameSize);
 
-  // Titel unten, Grundlinie der letzten Zeile auf dem unteren Rand
-  // Titel in Melodrama Medium (die feste Datei, opentype.js liest keine variablen .woff2): Großbuchstaben 0,70 der
-  // Schriftgröße – darum größer gesetzt als in Migha (78/100, ×1,2 wie size-adjust in fonts.css). Unter der letzten
-  // Grundlinie bleibt Platz für Unterlängen (g, p reichen 0,26 Schrifthöhen tief).
-  const { size: ts, lines } = fitTitle(serif, card.title, panelW - 2 * pad, withPhoto ? 94 : 120, 52);
-  const tLead = ts * 0.95;
-  const lastBase = OG_H - pad - ts * 0.26;
-  const titleD = lines.map((l, i) => line(serif, l, pad, lastBase - (lines.length - 1 - i) * tLead, ts)).join('');
+  // Titel unten (Zinnober), Grundlinie der letzten Zeile über dem unteren Rand; darunter Platz für Unterlängen
+  const { size: ts, lines } = fitTitle(card.title.replace(/\s+/g, ' ').trim(), inner, withPhoto ? 60 : 84, 26);
+  const tLead = ts * 0.92;
+  const lastBase = OG_H - pad - ts * 0.24;
+  const titleD = lines.map((l, i) => line(l, pad, lastBase - (lines.length - 1 - i) * tLead, ts)).join('');
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${panelW}" height="${OG_H}">
-<rect width="100%" height="100%" fill="${BLUE}"/>
-<path d="${nameD}" fill="${WHITE}"/>
-<path d="${titleD}" fill="${WHITE}"/>
+<rect width="100%" height="100%" fill="${BG}"/>
+<path d="${nameD}" fill="${INK}"/>
+<path d="${titleD}" fill="${ACCENT}"/>
 </svg>`;
   const panel = await sharp(Buffer.from(svg)).png().toBuffer();
 
-  const base = sharp({ create: { width: OG_W, height: OG_H, channels: 3, background: BLUE } });
+  const base = sharp({ create: { width: OG_W, height: OG_H, channels: 3, background: BG } });
   const layers: OverlayOptions[] = [{ input: panel, left: 0, top: 0 }];
   if (card.photo) layers.push({ input: await photoPart(card.photo, OG_W - PANEL_W, OG_H), left: PANEL_W, top: 0 });
   return base.composite(layers).jpeg({ quality: 84, mozjpeg: true }).toBuffer();

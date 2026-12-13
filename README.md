@@ -917,14 +917,14 @@ Orange nie als Schriftfarbe auf White Chocolate (2,5 : 1), nur als Fläche oder 
 - **Abschluss mit klarer Handlung:** Am Ende des Portfolios steht „Schreib mir“ als gefüllter Knopf, daneben der
   Weg zum Archiv.
 
-**Vorschau beim Teilen** (WhatsApp, iMessage, Instagram, …) – *noch nicht fertig (Stand 20.11.2026), wird noch überarbeitet*: Jede Seite und jedes Album hat eine eigene
+**Vorschau beim Teilen** (WhatsApp, iMessage, Instagram, …, seit 12.12.2026 im dunklen Schema): Jede Seite und jedes Album hat eine eigene
 Vorschaukarte (1200 × 630 px), die beim Bauen automatisch entsteht (`src/lib/og.ts`, Dateien unter `/og/…`). Links ein
-Feld in Dark Blue mit „JESKO DORNER“ (Migha Black) und dem Titel der Seite (Migha Display aus
-`src/assets/fonts/migha-regular.otf`), rechts das Foto,
+fast schwarzes Feld mit „JESKO DORNER“ (Off-White) und dem Titel der Seite (Zinnober), beides in Climate Crisis
+(scharfe Grundform – die „geschmolzene“ Form lässt sich beim Bildbau nicht einstellen), rechts das Foto,
 zugeschnitten auf seinen Bildschwerpunkt (Feld `focus` beim Bild; ohne Angabe bei Hochformaten etwas über der Mitte).
 Startseite und Portfolio zeigen das erste Foto aus `showroom`, Galerie das neueste Album, Film das erste Standbild,
 Über mich das Porträt, jedes Album sein Vorschaubild (`cover`). Kontakt, Impressum, Datenschutz und die Albumseite mit
-Code bekommen eine Karte nur in Dark Blue. Der Titel beim Teilen enthält immer den Namen, z. B.
+Code bekommen eine Karte ohne Foto (nur dunkel, Name groß). Der Titel beim Teilen enthält immer den Namen, z. B.
 „Hilda – Setcard · Jesko Dorner“. Hinweis: Ein geteilter Link auf ein einzelnes Foto (`#bild-3`) zeigt die Karte des
 Albums – mehr gibt eine statische Seite nicht her. WhatsApp und Co. merken sich alte Vorschauen eine Weile; neue
 Karten erscheinen dort manchmal erst nach Tagen.
