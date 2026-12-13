@@ -23,7 +23,7 @@ import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl, mappeImages } from '../lib/mappe';
-import { best, grow, leafSizes, paginate, paginatePhone, type Lay, type Page } from '../lib/arrange';
+import { best, grow, leafSizes, paginatePhone, splitBig, stripPages, type Lay, type Page } from '../lib/arrange';
 import { photoData } from '../lib/lightbox-data';
 import { cardImage } from '../lib/og';
 import { preloadImage } from '../lib/images';
@@ -44,8 +44,6 @@ const CONTENT_VW = 92;
 /** Höchsthöhe der Fotos am Laptop bzw. Handy in px (Näherung von --cap, für `sizes`) */
 const CAP_PX = 860;
 const PHONE_CAP_PX = 540;
-/** Mehr Seiten als das: „große Mappe“ mit sichtbarem Scrollbalken */
-const BIG_PAGES = 3;
 
 /** Beschreibung kurz: erster Satz, höchstens ~140 Zeichen (sonst am Wortende gekürzt, mit „…“) */
 function short(text?: string) {
@@ -78,10 +76,12 @@ const sections = await Promise.all(
     const carousel = images.length >= CAROUSEL_FROM;
     // Laptop: bis 5 Fotos eine Anordnung über die ganze Breite, sonst Seiten zu 3–5 Fotos.
     // Handy: bis 5 Fotos alle untereinander, sonst Seiten (Hochformat allein, Querformate zu zweit untereinander).
-    const desk: Page[] = carousel ? paginate(ratios) : [{ ks, ...best(ks, ratios, TARGET) }];
-    const phone: Page[] = carousel
-      ? paginatePhone(ratios)
-      : ks.map((k) => ({ ks: [k], lay: { t: 'i', k } as Lay, a: ratios[k]! }));
+    // Große Mappen: oben 3–5 große Fotos, darunter ein Streifen zum Blättern mit den übrigen
+    const split = carousel ? splitBig(ratios, TARGET) : null;
+    const desk: Page[] = split ? [split.head] : [{ ks, ...best(ks, ratios, TARGET) }];
+    const strip: Page[] = split ? stripPages(split.rest, ratios) : [];
+    const phone: Page[] = (split ? split.head.ks : ks).map((k) => ({ ks: [k], lay: { t: 'i', k } as Lay, a: ratios[k]! }));
+    const pStrip: Page[] = split ? paginatePhone(ratios, split.rest) : [];
     // sizes je Foto: Anteil an der Breite seiner Anordnung × Breite der Anordnung (Näherung)
     const sizesOf = (pages: Page[], vw: number, capPx: number) => {
       const m = new Map<number, string>();
@@ -92,8 +92,8 @@ const sections = await Promise.all(
       }
       return m;
     };
-    const dSizes = sizesOf(desk, CONTENT_VW, CAP_PX);
-    const pSizes = sizesOf(phone, 92, PHONE_CAP_PX);
+    const dSizes = sizesOf([...desk, ...strip], CONTENT_VW, CAP_PX);
+    const pSizes = sizesOf([...phone, ...pStrip], 92, PHONE_CAP_PX);
     return {
       it,
       i,
@@ -104,11 +104,12 @@ const sections = await Promise.all(
       ratios,
       carousel,
       desk,
+      strip,
       phone,
+      pStrip,
       dSizes,
       pSizes,
       eager: new Set(i === 0 ? desk[0]!.ks : []),
-      bigD: carousel && desk.length > BIG_PAGES,
       line: short(it.beschreibung),
       key: `${it.gallery.slug}-${i + 1}`,
     };
@@ -127,7 +128,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
 
   <div class="mappen">
     {
-      sections.map(({ it, i, images, items, title, year, ratios, carousel, desk, phone, dSizes, pSizes, eager, bigD, line, key }) => {
+      sections.map(({ it, i, images, items, title, year, ratios, desk, strip, phone, pStrip, dSizes, pSizes, eager, line, key }) => {
         type V = 'd' | 'p';
         const pic = (k: number, v: V, g?: number) => {
           const img = images[k]!;
@@ -167,8 +168,8 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
             {node(p.lay, v)}
           </div>
         );
-        const slider = (pages: Page[], v: V, big: boolean) => (
-          <div class:list={['v', `v--${v}`, 'carousel', { 'is-big': big }]} data-carousel>
+        const slider = (pages: Page[], v: V) => (
+          <div class="carousel" data-carousel>
             <div class="cv">
               <div
                 class="strip"
@@ -207,8 +208,14 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
               </a>
               {line && <p class="mappe-line">{line}</p>}
               <div class="photos">
-                {carousel ? slider(desk, 'd', bigD) : <div class="v v--d block">{root(desk[0]!, 'd')}</div>}
-                {carousel ? slider(phone, 'p', true) : <div class="v v--p stack">{phone.map((p) => root(p, 'p'))}</div>}
+                <div class="v v--d">
+                  <div class="block">{root(desk[0]!, 'd')}</div>
+                  {strip.length > 0 && slider(strip, 'd')}
+                </div>
+                <div class="v v--p">
+                  <div class="stack">{phone.map((p) => root(p, 'p'))}</div>
+                  {pStrip.length > 0 && slider(pStrip, 'p')}
+                </div>
               </div>
             </div>
             <ul class="album-src" hidden data-album-src={key} data-count={images.length} data-title={title}>
@@ -396,9 +403,6 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     .photos > .v--p {
       display: block;
     }
-    .photos > .v--p.stack {
-      display: grid;
-    }
   }
 
   /* ---------- Anordnung: Baum aus Reihen (n--r, gleich hoch) und Spalten (n--c, gleich breit) ----------
@@ -457,7 +461,15 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   }
   /* Handy, bis 5 Fotos: alle untereinander, jedes über die volle Breite */
   .stack {
+    display: grid;
     gap: var(--gap);
+  }
+  .stack > .root {
+    justify-self: center;
+  }
+  /* Der Streifen zum Blättern steht dicht unter den großen Fotos */
+  .carousel {
+    margin-top: var(--gap);
   }
 
   /* ---------- Karussell (6 und mehr Fotos): Seiten zu 3–5 Fotos (Handy: 1–2 untereinander) ----------
@@ -500,31 +512,6 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     align-items: flex-start;
     scroll-snap-align: start;
     scroll-snap-stop: always;
-  }
-
-  /* „Scrollrad“: dünner Balken unter den Fotos, mit Abstand – nur bei großen Mappen (und am Handy immer).
-     Firefox kennt nur die genormten Eigenschaften; Chrome/Safari würden damit den Balken wieder als flüchtigen
-     Overlay-Balken zeichnen (am Mac unsichtbar), deshalb dort die ::-webkit-scrollbar-Regeln (sichtbar, 6px) */
-  .is-big .strip {
-    padding-bottom: 0.9rem;
-    scrollbar-width: auto;
-  }
-  @supports (-moz-appearance: none) {
-    .is-big .strip {
-      scrollbar-width: thin;
-      scrollbar-color: var(--ink-soft) transparent;
-    }
-  }
-  .is-big .strip::-webkit-scrollbar {
-    display: block;
-    height: 6px;
-  }
-  .is-big .strip::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .is-big .strip::-webkit-scrollbar-thumb {
-    background: var(--ink-soft);
-    border-radius: 3px;
   }
 
   /* Pfeil-Laschen: schmale, halbtransparente Tafeln, senkrecht mittig zur gezeigten Seite (--cur-h vom Skript).

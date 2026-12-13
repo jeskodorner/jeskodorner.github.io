@@ -102,6 +102,11 @@ export function score(n: Lay, r: number[], target: number) {
   // Fotos, die deutlich kleiner als ihr fairer Anteil sind
   for (const { area } of sizes) if (area < 0.5 * fair) s += ((0.5 * fair - area) / fair) * 5;
   if (hasCol3(n)) s += 0.3;
+  // Ab 4 Fotos keine gleich großen Kacheln (Jesko, 12.12.2026): lieber ein großes und kleinere dazu
+  if (sizes.length >= 4) {
+    const areas = sizes.map((x) => x.area);
+    if (Math.max(...areas) / Math.min(...areas) < 1.35) s += 1.5;
+  }
   if (mixed(n)) s -= 0.12;
   return s;
 }
@@ -159,11 +164,12 @@ export function paginate(r: number[]): Page[] {
  * Karussell (Handy): Seiten zum Hochhalten. Ein Hochformat steht allein; Querformate kommen zu zweit untereinander
  * (statt klein nebeneinander). So sind die Seiten etwa gleich hoch.
  */
-export function paginatePhone(r: number[]): Page[] {
+export function paginatePhone(r: number[], only?: number[]): Page[] {
   const groups: number[][] = [];
   let cur: number[] = [];
   let inv = 0; // Summe der Kehrwerte = Höhe bei Breite 1
-  r.forEach((ratio, k) => {
+  (only ?? r.map((_, k) => k)).forEach((k) => {
+    const ratio = r[k]!;
     const h = 1 / ratio;
     if (cur.length && (inv >= 1.2 || inv + h > 2.05)) {
       groups.push(cur);
@@ -184,4 +190,47 @@ export function paginatePhone(r: number[]): Page[] {
     const lay: Lay = ks.length === 1 ? img(ks[0]!) : { t: 'c', ch: ks.map(img) };
     return { ks, lay, a: asp(lay, r) };
   });
+}
+
+/**
+ * Große Mappen (ab 6 Fotos, seit 12.12.2026): oben 3 (selten 4) große Fotos spannend angeordnet, darunter ein
+ * Streifen zum Blättern mit den übrigen Fotos. Jede Streifen-Seite ist eine Reihe aus 2–4 Fotos, gleich hoch, über die
+ * ganze Breite (wie eine Pressebilder-Seite).
+ */
+export function splitBig(r: number[], target: number) {
+  const n = r.length;
+  let choice: { head: Page; rest: number[]; cost: number } | null = null;
+  for (const k of [3, 4, 5]) {
+    if (n - k < 2) continue;
+    const ks = Array.from({ length: k }, (_, j) => j);
+    const rest = Array.from({ length: n - k }, (_, j) => k + j);
+    const h = best(ks, r, target);
+    const cost = 2 * h.score + (k === 4 ? 0.3 : k === 5 ? 0.8 : 0) + stripPlan(rest, r).cost;
+    if (!choice || cost < choice.cost) choice = { head: { ks, lay: h.lay, a: h.a }, rest, cost };
+  }
+  return choice!;
+}
+
+/** Seiten des Streifens: Reihen aus 2–4 Fotos, möglichst ähnlich flach (Ziel etwa 3:1), am liebsten 3 je Seite */
+export const stripPages = (ks: number[], r: number[]) => stripPlan(ks, r).pages;
+
+function stripPlan(ks: number[], r: number[], target = 3): { pages: Page[]; cost: number } {
+  const n = ks.length;
+  const cost: number[] = Array(n + 1).fill(Infinity);
+  const pick: Page[][] = Array(n + 1).fill(null).map(() => []);
+  cost[n] = 0;
+  for (let i = n - 1; i >= 0; i--) {
+    for (const size of [1, 2, 3, 4, 5]) {
+      if (i + size > n || cost[i + size] === Infinity) continue;
+      const part = ks.slice(i, i + size);
+      const lay: Lay = { t: 'r', ch: part.map(img) };
+      const a = asp(lay, r);
+      const c = 3 * Math.log(a / target) ** 2 + [0, 3, 1, 0, 0.3, 0.6][size]! + cost[i + size]!;
+      if (c < cost[i]!) {
+        cost[i] = c;
+        pick[i] = [{ ks: part, lay, a }, ...pick[i + size]!];
+      }
+    }
+  }
+  return { pages: pick[0]!, cost: cost[0]! };
 }
