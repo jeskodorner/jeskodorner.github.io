@@ -249,8 +249,8 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   import { initAlbumLinks } from '../scripts/open-album';
   initAlbumLinks();
 
-  // Streifen: Pfeil/Taste = eine Bildschirmbreite weiter, Ziel ist der Anfang eines Fotos (das erste, das nicht ganz zu
-  // sehen ist, bzw. rückwärts das, ab dem eine Breite davor beginnt). Pfeile unsichtbar am Anfang bzw. Ende.
+  // Streifen: Pfeil/Taste = ein Foto weiter, das Ziel-Foto steht dann mittig (am Anfang und Ende so weit es geht;
+  // seit 12.12.2026). Pfeile unsichtbar am Anfang bzw. Ende.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((car) => {
     const strip = car.querySelector<HTMLElement>('[data-strip]');
@@ -264,22 +264,25 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
       next.toggleAttribute('data-off', strip.scrollLeft >= max() - 2);
     };
     let goal: number | null = null;
+    let idx: number | null = null;
     let token = 0;
+    // Foto, dessen Mitte der Mitte des Streifens am nächsten ist
+    const centred = (left: number) => {
+      const mid = left + strip.clientWidth / 2;
+      let best = 0;
+      shots().forEach((el, k, s) => {
+        const d = (e: HTMLElement) => Math.abs(e.offsetLeft + e.offsetWidth / 2 - mid);
+        if (d(el) < d(s[best]!)) best = k;
+      });
+      return best;
+    };
     const go = (dir: number) => {
-      const from = goal ?? strip.scrollLeft;
-      const w = strip.clientWidth;
       const s = shots();
-      let to: number;
-      if (dir > 0) {
-        // (ein Foto, das breiter als der Bildschirm ist und schon vorne steht, zählt nicht – sonst bliebe es stehen)
-        const first = s.find((el) => el.offsetLeft > from + 1 && el.offsetLeft + el.offsetWidth > from + w + 1);
-        to = first ? first.offsetLeft : max();
-      } else {
-        const first = s.find((el) => el.offsetLeft >= from - w - 1);
-        to = first ? first.offsetLeft : 0;
-        if (to >= from - 1) to = s.filter((el) => el.offsetLeft < from - 1).pop()?.offsetLeft ?? 0;
-      }
-      to = Math.max(0, Math.min(to, max()));
+      const k = Math.max(0, Math.min((idx ?? centred(goal ?? strip.scrollLeft)) + dir, s.length - 1));
+      const el = s[k]!;
+      // Ziel-Foto mittig (am Anfang und Ende so weit es geht)
+      const to = Math.max(0, Math.min(Math.round(el.offsetLeft + el.offsetWidth / 2 - strip.clientWidth / 2), max()));
+      idx = k;
       goal = to;
       const mine = ++token;
       const t0 = performance.now();
@@ -309,7 +312,12 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
       else return;
       e.preventDefault();
     });
-    strip.addEventListener('scroll', () => goal === null && update(), { passive: true });
+    // Wischen/Scrollen von Hand: das gemerkte Foto vergessen, beim nächsten Pfeil zählt wieder das mittlere
+    strip.addEventListener('scroll', () => {
+      if (goal !== null) return;
+      idx = null;
+      update();
+    }, { passive: true });
     new ResizeObserver(update).observe(strip);
     update();
   });
@@ -462,8 +470,8 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
 
   /* ---------- Streifen (6 und mehr Fotos) ----------
      Seit 12.12.2026 ein Filmstreifen: alle Fotos gleich hoch (--strip-h) im eigenen Format, nebeneinander zum Blättern.
-     Beim Blättern ändert sich nichts an Größe, Höhe oder Ausschnitt; Pfeil/Taste springt eine Bildschirmbreite weiter,
-     eingerastet wird am Anfang eines Fotos. (Vorher Seiten zu 3–5 Fotos mit wechselnder Höhe.) */
+     Beim Blättern ändert sich nichts an Größe, Höhe oder Ausschnitt; Pfeil/Taste springt ein Foto weiter und zeigt
+     es mittig, eingerastet wird auf die Mitte eines Fotos. (Vorher Seiten zu 3–5 Fotos mit wechselnder Höhe.) */
   .carousel {
     --strip-h: clamp(12rem, 24vw, 22rem);
   }
@@ -498,7 +506,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     flex: 0 0 auto;
     height: 100%;
     aspect-ratio: var(--r);
-    scroll-snap-align: start;
+    scroll-snap-align: center;
   }
 
   /* Pfeil-Laschen: schmale, halbtransparente Tafeln, senkrecht mittig zum Streifen.
