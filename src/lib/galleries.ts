@@ -84,7 +84,7 @@ const metaModules = import.meta.glob<{ default: { images?: Record<string, ImageM
   { eager: true },
 );
 
-const FALLBACK_COLOR = '#d9c9b4';
+const FALLBACK_COLOR = 'var(--ph)'; // Platzhalterfläche (tokens.css)
 
 function folderOf(entry: CollectionEntry<'galleries'>): string {
   // filePath z. B. "src/content/galleries/kueste-im-oktober/index.md"

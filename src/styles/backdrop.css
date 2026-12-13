@@ -8,18 +8,32 @@
    reduzieren“). */
 
 :root {
-  /* Erdtöne, alle gedeckt – keine kräftigen Farben */
+  /* Farbtöne der Flecken (Standard seit 12.12.2026: dunkel – Zinnober, Flaschengrün, Schwarz; die früheren Erdtöne stehen
+     bei html[data-pal='blau'] unten). Die Namen sind geblieben. */
+  --earth-clay: #7a2f1a;
+  --earth-rust: #b8441f;
+  --earth-olive: #1f4a3f;
+  --earth-moss: #14322b;
+  --earth-umber: #060606;
+  --earth-sand: #3a2a20;
+  /* Korn: auf dunklem Grund aufhellend und schwach (helle Paletten setzen multiply und mehr Deckkraft, tokens.css) */
+  --grain-blend: screen;
+  --grain-op: 0.07;
+  --grain-op-2: 0.07;
+  --grain-op-4: 0.07;
+  /* Korn: feines Rauschen als SVG */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Erdtöne passend zu den Testpaletten (Farbtest seit 12.12.2026, tokens.css) */
+html[data-pal='blau'] {
   --earth-clay: #b98a6c; /* Ton */
   --earth-rust: #a8664a; /* Rost, gedämpft */
   --earth-olive: #8f8f63; /* Oliv */
   --earth-moss: #737a55; /* Moos */
   --earth-umber: #6e5643; /* Umbra */
   --earth-sand: #d8c19a; /* Sand */
-  /* Korn: feines Rauschen als SVG */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-
-/* Erdtöne passend zu den Testpaletten (Farbtest seit 12.12.2026, tokens.css) */
 html[data-pal='a'] {
   --earth-clay: #c4766c;
   --earth-rust: #91010f;
@@ -36,14 +50,6 @@ html[data-pal='b'] {
   --earth-umber: #1c3a40;
   --earth-sand: #ffd9a8;
 }
-html[data-pal='nacht'] {
-  --earth-clay: #7a2f1a;
-  --earth-rust: #b8441f;
-  --earth-olive: #1f4a3f;
-  --earth-moss: #14322b;
-  --earth-umber: #060606;
-  --earth-sand: #3a2a20;
-}
 html[data-pal='warm'] {
   --earth-clay: #d98a6a;
   --earth-rust: #c4341a;
@@ -54,6 +60,11 @@ html[data-pal='warm'] {
 }
 /* Kräftige Säure-Farben für Hintergrund 4 – aus der jeweiligen Palette */
 :root {
+  --acid-1: #ef5a2c;
+  --acid-2: #14322b;
+  --acid-3: #4a1f12;
+}
+html[data-pal='blau'] {
   --acid-1: var(--orange);
   --acid-2: var(--green);
   --acid-3: var(--blue);
@@ -67,12 +78,6 @@ html[data-pal='b'] {
   --acid-1: #ffbd76;
   --acid-2: #003f47;
   --acid-3: #4f7f80;
-}
-
-html[data-pal='nacht'] {
-  --acid-1: #ef5a2c;
-  --acid-2: #14322b;
-  --acid-3: #4a1f12;
 }
 html[data-pal='warm'] {
   --acid-1: #c4341a;
@@ -119,13 +124,8 @@ html[data-bg] body::after {
   inset: 0;
   background-image: var(--grain);
   background-size: 240px;
-  mix-blend-mode: multiply;
-  opacity: 0.14;
-}
-/* Nacht: dunkles Korn würde sich weg-multiplizieren, deshalb aufhellend und schwächer */
-html[data-pal='nacht'][data-bg] body::after {
-  mix-blend-mode: screen;
-  opacity: 0.07;
+  mix-blend-mode: var(--grain-blend);
+  opacity: var(--grain-op);
 }
 /* Kopfleiste: beiges Glas, siehe Header.astro */
 
@@ -152,7 +152,7 @@ html[data-bg='2'] body::before {
   filter: blur(26px) contrast(1.08);
 }
 html[data-bg='2'] body::after {
-  opacity: 0.22;
+  opacity: var(--grain-op-2);
 }
 
 /* ---------- 3 „Glut“: zwei große warme Lichter, die sich ganz langsam bewegen ---------- */
@@ -205,5 +205,5 @@ html[data-bg='4'] body::before {
   filter: blur(8px) contrast(1.25) saturate(1.35);
 }
 html[data-bg='4'] body::after {
-  opacity: 0.3;
+  opacity: var(--grain-op-4);
 }

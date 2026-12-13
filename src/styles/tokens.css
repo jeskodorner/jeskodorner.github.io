@@ -1,5 +1,14 @@
 /*
- * Design-Tokens – vier Farben, sonst nichts (seit 20.11.2026):
+ * Standard seit 12.12.2026: das dunkle Aussehen (früher Testpalette „Nacht“): Wand fast schwarz #141312, Schrift warmes
+ * Off-White #f1ebe1, Startseite/Menü #0d0d0c mit Menüpunkten, Links, Knöpfen und Überfahren in Zinnober #ef5a2c,
+ * Fußzeile Flaschengrün #14322b. Das frühere helle Aussehen (unten beschrieben: Dark Blue, White Chocolate, Portland
+ * Orange, June Bud) ist als Testpalette html[data-pal='blau'] erhalten (?farbe=blau); Git-Tag alte-version-vor-dunkel-dez.
+ *
+ * Kontraste (WCAG 2.x) des dunklen Standards: Schrift/Wand 15,7 · Grau/Wand 8,4 (auf Wand-3 7,0) · Link Zinnober/Wand 5,5
+ * (Wand-3 4,6) · Knopfschrift #120f0d/Zinnober 5,6 · Off-White/Bühne 16,4 · Menüpunkte Zinnober/Bühne 5,7 ·
+ * Off-White/Grün 11,7 · Fußzeilen-Name Zinnober/Grün 4,1 (nur riesige Schrift).
+ *
+ * Folgendes beschreibt die Palette „blau“ (das frühere helle Aussehen) – vier Farben, sonst nichts (seit 20.11.2026):
  *   Dark Blue        #1A0089  Schrift überall, Bühne (Startseite, Menü), Links, Fokusrahmen,
  *                             Vorschaukarten, Browser-Symbol
  *   White Chocolate  #EFE7D3  Wände: Hintergrund aller Seiten, Schrift auf Dark Blue
@@ -21,53 +30,50 @@
  */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Die vier Farben */
-  --blue: #1a0089; /* Dark Blue */
-  /* Portland Orange, einen Hauch tiefer als im Palettenbild (#ff5e33): helle Schrift darauf ist so besser lesbar */
-  --orange: #e8481f;
-  --cream: #efe7d3; /* White Chocolate */
-  --green: #b7cf4f; /* June Bud */
+  /* Die vier Farben (Namen stammen aus der früheren hellen Palette, siehe oben; im dunklen Standard: --blue = Bühne
+     und Menü, --orange = Zinnober, --cream = Wand, --green = Fußzeile) */
+  --blue: #0d0d0c; /* Bühne und Menü */
+  --orange: #ef5a2c; /* Zinnober */
+  --cream: #141312; /* Wand */
+  --green: #14322b; /* Flaschengrün (Fußzeile) */
 
-  /* Wände: White Chocolate und zwei dunklere Stufen (Platzhalter, Kästen) */
+  /* Wände: fast Schwarz und zwei hellere Stufen (Platzhalter, Kästen) */
   --wall: var(--cream);
-  --wall-2: #e7ddc6;
-  --wall-3: #ddd2b8;
-  /* Dunkles Beige als Fläche für Knöpfe ohne eigene Farbe (Zurück, Galerie ansehen …) und den Menü-Knopf –
-     statt blauem Rahmen bzw. Orange (seit 22.11.2026) */
+  --wall-2: #1c1b19;
+  --wall-3: #262421;
+  /* Fläche für Knöpfe ohne eigene Farbe (Zurück, Galerie ansehen …) und den Menü-Knopf (seit 22.11.2026) */
   --field: var(--wall-3);
 
-  /* Schrift: Dark Blue statt Schwarz (Name --ink bleibt, er steht in vielen Komponenten) */
-  --ink: var(--blue);
-  /* Grau für allen Fließtext (Einleitungen, Beschreibungen, Texte) – Überschriften, Links und Etiketten bleiben blau.
-     Etwas dunkler als zuerst (#55507a), damit es auch auf June Bud lesbar ist (5,0:1; auf White Chocolate 7,1:1) */
-  --ink-soft: #4b4672;
-  --line: rgb(26 0 137 / 0.14);
-  --line-strong: var(--blue);
+  /* Schrift: warmes Off-White (Name --ink bleibt, er steht in vielen Komponenten) */
+  --ink: #f1ebe1;
+  /* Grau für allen Fließtext (Einleitungen, Beschreibungen, Texte) – Überschriften, Links und Etiketten bleiben --ink */
+  --ink-soft: #b5ada1;
+  --line: rgb(241 235 225 / 0.14);
+  --line-strong: #f1ebe1;
 
   /* Farbflächen und ihre Schriftfarbe (Klassen c-blue, c-orange … weiter unten) */
-  --on-blue: var(--cream);
-  --on-orange: var(--cream);
-  --on-green: var(--blue);
-  --on-cream: var(--blue);
-  /* Startseite und Menü: Dark Blue mit Schrift in White Chocolate (vorher Ultramarin #3a45c8, Git-Tag
-     alte-version-ultramarin-climate-crisis) */
+  --on-blue: #f1ebe1;
+  --on-orange: #120f0d;
+  --on-green: #f1ebe1;
+  --on-cream: #f1ebe1;
+  /* Startseite und Menü: noch dunkler als die Wand */
   --menu-bg: var(--blue);
   --on-menu: var(--on-blue);
 
   /* Rollen (von Komponenten verwendet) */
   --paper: var(--wall);
   --paper-2: var(--wall-2);
-  --accent: var(--blue); /* Links (unterstrichen), Fokusrahmen */
-  --on-accent: var(--on-blue);
+  --accent: #ef5a2c; /* Links (unterstrichen), Fokusrahmen: Zinnober */
+  --on-accent: #120f0d;
   --hover: var(--orange); /* Überfahren: überall Orange als Fläche, Schrift hell (wie im Menü) */
   /* Schrift und Symbole auf Orange: White Chocolate wie im Palettenbild (bis 20.11.2026 blau – mochte er nicht) */
   --on-hover: var(--on-orange);
   /* Ausnahme, bewusst dezenter: Titel neben Fotos (Galerie-Übersicht, nächstes/vorheriges Album) bekommen beim
      Überfahren nur einen Unterstrich in Orange */
   --hover-line: var(--orange);
-  --scrim: 26 0 137;
+  --scrim: 0 0 0;
 
   /* Schriften – lokal eingebunden (keine Google-Fonts-CDN) */
   /* Titel und Menü: Climate Crisis (seit 12.12.2026; schmelzbar, src/styles/melt.css). Melodrama bleibt für kleine
@@ -119,19 +125,20 @@
   /* Fotos beim Überfahren: überall gleich stark vergrößert, im Rahmen (Album, Galerie, Portfolio) */
   --hover-zoom: 1.03;
   /* Schatten eines gehängten Bildes an der Wand */
-  --hang-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 30px -10px rgb(0 0 0 / 0.28), 0 40px 80px -30px rgb(0 0 0 / 0.25);
+  --hang-shadow: 0 0 0 1px rgb(241 235 225 / 0.07), 0 14px 34px -12px rgb(0 0 0 / 0.7), 0 40px 80px -30px rgb(0 0 0 / 0.6);
 
-  /* Nur für die Testpaletten (Nacht, Warm) gebraucht; die Standardwerte sind die bisherigen festen Farben */
-  --ph: #d9c9b4; /* Platzhalterfläche hinter Fotos, solange sie laden */
-  --print: #fbf8f1; /* helle Bildkarte im Portfolio-Stapel */
-  --loop-btn-bg: rgb(239 231 211 / 0.85); /* Pause-Knopf auf Schleifenvideos */
-  --glass-hi: rgb(255 255 255 / 0.28); /* Kopfleiste (Glas): Lichtschein oben */
-  --glass-edge: rgb(255 255 255 / 0.6); /* … Lichtkante oben */
-  --glass-edge-2: rgb(255 255 255 / 0.22); /* … Kante unten */
-  --glass-shadow-rgb: 70 50 30; /* … Schatten darunter */
-  /* Menüpunkte (Startseite, Menü); ohne Wert erben sie die Schriftfarbe des Menüs */
-  --menu-item: var(--on-menu);
-
+  /* Flächen, die früher fest hell waren, laufen über Tokens (die hellen Testpaletten setzen sie unten zurück) */
+  --ph: #262421; /* Platzhalterfläche hinter Fotos, solange sie laden */
+  --print: #1c1b19; /* Bildkarte im Portfolio-Stapel */
+  --loop-btn-bg: rgb(20 19 18 / 0.85); /* Pause-Knopf auf Schleifenvideos */
+  --glass-hi: rgb(255 255 255 / 0.05); /* Kopfleiste (Glas): Lichtschein oben */
+  --glass-edge: rgb(255 255 255 / 0.12); /* … Lichtkante oben */
+  --glass-edge-2: rgb(255 255 255 / 0.04); /* … Kante unten */
+  --glass-shadow-rgb: 0 0 0; /* … Schatten darunter */
+  /* Menüpunkte (Startseite, Menü): Zinnober */
+  --menu-item: #ef5a2c;
+  /* großer Name in der Fußzeile: Zinnober auf Flaschengrün */
+  --footer-name: #ef5a2c;
 }
 
 @media (min-width: 900px) {
@@ -156,6 +163,52 @@
 .c-cream {
   --c: var(--wall-2);
   --on-c: var(--on-cream);
+}
+
+/* ---------- Helle Testpaletten: gemeinsame Basis ----------
+   Der Standard ist dunkel. Alle hellen Testpaletten (blau = das frühere Standard-Aussehen, a, b, warm) setzen hier
+   zurück, was der dunkle Standard anders hat; die Paletten darunter überschreiben, was sie selbst anders haben. */
+html[data-pal='blau'],
+html[data-pal='a'],
+html[data-pal='b'],
+html[data-pal='warm'] {
+  color-scheme: light;
+  --accent: var(--blue);
+  --on-accent: var(--on-blue);
+  --menu-item: var(--on-menu);
+  --footer-name: var(--ink);
+  --ph: #d9c9b4;
+  --print: #fbf8f1;
+  --loop-btn-bg: rgb(239 231 211 / 0.85);
+  --glass-hi: rgb(255 255 255 / 0.28);
+  --glass-edge: rgb(255 255 255 / 0.6);
+  --glass-edge-2: rgb(255 255 255 / 0.22);
+  --glass-shadow-rgb: 70 50 30;
+  --hang-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 30px -10px rgb(0 0 0 / 0.28), 0 40px 80px -30px rgb(0 0 0 / 0.25);
+  /* Korn (backdrop.css): auf hellem Grund multiplizierend */
+  --grain-blend: multiply;
+  --grain-op: 0.14;
+  --grain-op-2: 0.22;
+  --grain-op-4: 0.3;
+}
+/* BLAU: das frühere Standard-Aussehen (Dark Blue, White Chocolate, Portland Orange, June Bud), ?farbe=blau.
+   Der Stand davor liegt als Git-Tag alte-version-vor-dunkel-dez. */
+html[data-pal='blau'] {
+  --blue: #1a0089; /* Dark Blue */
+  --orange: #e8481f; /* Portland Orange */
+  --cream: #efe7d3; /* White Chocolate */
+  --green: #b7cf4f; /* June Bud */
+  --wall-2: #e7ddc6;
+  --wall-3: #ddd2b8;
+  --ink: var(--blue);
+  --ink-soft: #4b4672;
+  --line: rgb(26 0 137 / 0.14);
+  --line-strong: var(--blue);
+  --on-blue: var(--cream);
+  --on-orange: var(--cream);
+  --on-green: var(--blue);
+  --on-cream: var(--blue);
+  --scrim: 26 0 137;
 }
 
 /* ---------- Farbtest (seit 12.12.2026): zwei neue Paletten, umschaltbar mit ?farbe=a / ?farbe=b (TestPanel.astro) ----------
@@ -201,10 +254,11 @@ html[data-pal='b'] {
   --scrim: 0 63 71;
 }
 
-/* ---------- Farbtest (seit 12.12.2026), Teil 2: ?farbe=nacht / ?farbe=warm ----------
+/* ---------- Farbtest (seit 12.12.2026), Teil 2: ?farbe=warm (und die Herkunft des dunklen Standards) ----------
    Inspiriert von Pressefotos mit gesättigtem Zinnober-/Orangerot im Hintergrund und tiefem Flaschengrün.
-   NACHT (dunkel): Wand fast schwarz #141312, Schrift warmes Off-White, Startseite/Menü noch dunkler (#0d0d0c) mit
-     Menüpunkten in Zinnober, Links, Knöpfe und Überfahren Zinnober (#ef5a2c), Fußzeile Flaschengrün #14322b.
+   NACHT (dunkel, seit 12.12.2026 der Standard in :root; ?farbe=nacht schaltet auf den Standard): Wand fast schwarz
+     #141312, Schrift warmes Off-White, Startseite/Menü noch dunkler (#0d0d0c) mit Menüpunkten in Zinnober, Links,
+     Knöpfe und Überfahren Zinnober (#ef5a2c), Fußzeile Flaschengrün #14322b.
    WARM (hell): Wand Papier #f2ece2, Schrift #171412, Startseite/Menü tiefes Zinnober #c4341a, Knöpfe und Überfahren
      Flaschengrün #12352f, Fußzeile #171412 mit Zinnoberrot als Namen.
    Kontraste (WCAG 2.x), Nacht: Schrift/Wand 15,7 · Grau/Wand 8,4 (auf Wand-3 7,0) · Link Zinnober/Wand 5,5 (Wand-3 4,6) ·
@@ -212,36 +266,6 @@ html[data-pal='b'] {
      Fußzeilen-Name Zinnober/Grün 4,1 (nur riesige Schrift).
    Warm: Schrift/Wand 15,6 · Grau/Wand 6,5 (Wand-3 5,2) · Link #ad2a12/Wand 5,7 (Wand-3 4,6) · Knopfschrift/Grün 11,3 ·
      Hell/Bühne 4,9 · Papier/#171412 15,6 · Fußzeilen-Name #e0461c/#171412 4,4. */
-html[data-pal='nacht'] {
-  color-scheme: dark;
-  --blue: #0d0d0c; /* Bühne und Menü */
-  --orange: #ef5a2c; /* Zinnober */
-  --cream: #141312;
-  --green: #14322b; /* Flaschengrün (Fußzeile) */
-  --wall-2: #1c1b19;
-  --wall-3: #262421;
-  --ink: #f1ebe1;
-  --ink-soft: #b5ada1;
-  --line: rgb(241 235 225 / 0.14);
-  --line-strong: #f1ebe1;
-  --on-blue: #f1ebe1;
-  --on-orange: #120f0d;
-  --on-green: #f1ebe1;
-  --on-cream: #f1ebe1;
-  --accent: #ef5a2c;
-  --on-accent: #120f0d;
-  --menu-item: #ef5a2c;
-  --footer-name: #ef5a2c;
-  --scrim: 0 0 0;
-  --ph: #262421;
-  --print: #1c1b19;
-  --loop-btn-bg: rgb(20 19 18 / 0.85);
-  --glass-hi: rgb(255 255 255 / 0.05);
-  --glass-edge: rgb(255 255 255 / 0.12);
-  --glass-edge-2: rgb(255 255 255 / 0.04);
-  --glass-shadow-rgb: 0 0 0;
-  --hang-shadow: 0 0 0 1px rgb(241 235 225 / 0.07), 0 14px 34px -12px rgb(0 0 0 / 0.7), 0 40px 80px -30px rgb(0 0 0 / 0.6);
-}
 html[data-pal='warm'] {
   --blue: #c4341a; /* tiefes Zinnober: Bühne und Menü */
   --orange: #12352f; /* Flaschengrün: Knöpfe, Überfahren */
