@@ -234,3 +234,61 @@ function stripPlan(ks: number[], r: number[], target = 3): { pages: Page[]; cost
   }
   return { pages: pick[0]!, cost: cost[0]! };
 }
+
+/**
+ * Genaue Maße (seit 12.12.2026): Jede Breite und Höhe ist linear in der Gesamtbreite W und der Lücke g, also
+ * a·W + b·g. So bekommt jedes Foto genau sein Seitenverhältnis – ohne Anschnitt und ohne dass der Browser Höhen aus
+ * „stretch“ ableiten muss (Safari hat dabei Fotos flach gedrückt und unten Leere gelassen).
+ * Für jeden Knoten gilt Höhe = P·Breite + Q·g.
+ */
+export type Lin = [number, number];
+function pq(n: Lay, r: number[]): [number, number] {
+  if (n.t === 'i') return [1 / (r[n.k] ?? 1), 0];
+  const ch = n.ch.map((c) => pq(c, r));
+  if (n.t === 'c') return [ch.reduce((a, [p]) => a + p, 0), ch.reduce((a, [, q]) => a + q, 0) + (ch.length - 1)];
+  const P = 1 / ch.reduce((a, [p]) => a + 1 / p, 0);
+  const Q = (ch.reduce((a, [p, q]) => a + q / p, 0) - (ch.length - 1)) * P;
+  return [P, Q];
+}
+export const rootPQ = pq;
+
+/** Lage jedes Fotos (links, oben, Breite, Höhe), jeweils [a, b] = a·W + b·g; W = Breite der Wurzel, g = Lücke */
+export type Box = { x: Lin; y: Lin; w: Lin; h: Lin };
+export function place(root: Lay, r: number[]) {
+  const out = new Map<number, Box>();
+  const add = (u: Lin, v: Lin): Lin => [u[0] + v[0], u[1] + v[1]];
+  const walk = (n: Lay, x: Lin, y: Lin, w: Lin) => {
+    const [P, Q] = pq(n, r);
+    const h: Lin = [P * w[0], P * w[1] + Q];
+    if (n.t === 'i') return void out.set(n.k, { x, y, w, h });
+    let off: Lin = n.t === 'c' ? y : x;
+    for (const c of n.ch) {
+      const [Pc, Qc] = pq(c, r);
+      // Spalte: Kinder so breit wie die Spalte; Reihe: Kinder so hoch wie die Reihe
+      const cw: Lin = n.t === 'c' ? w : [h[0] / Pc, (h[1] - Qc) / Pc];
+      const ch: Lin = [Pc * cw[0], Pc * cw[1] + Qc];
+      if (n.t === 'c') walk(c, x, off, cw);
+      else walk(c, off, y, cw);
+      off = add(add(off, n.t === 'c' ? ch : cw), [0, 1]);
+    }
+  };
+  walk(root, [0, 0], [0, 0], [1, 0]);
+  return out;
+}
+
+/** Handy: Blöcke abwechselnd ein großes Foto und zwei kleine nebeneinander darunter (1, 2, 1, 2 …) */
+export function phoneBlocks(ks: number[], r: number[]): Page[] {
+  const out: Page[] = [];
+  let i = 0;
+  let single = true;
+  while (i < ks.length) {
+    const left = ks.length - i;
+    const take = single ? (left === 2 && out.length ? 2 : 1) : Math.min(2, left);
+    const part = ks.slice(i, i + take);
+    const lay: Lay = part.length === 1 ? img(part[0]!) : { t: 'r', ch: part.map(img) };
+    out.push({ ks: part, lay, a: asp(lay, r) });
+    i += take;
+    single = !single;
+  }
+  return out;
+}

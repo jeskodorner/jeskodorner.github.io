@@ -23,7 +23,7 @@ import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl, mappeImages } from '../lib/mappe';
-import { best, grow, leafSizes, paginatePhone, splitBig, stripPages, type Lay, type Page } from '../lib/arrange';
+import { best, leafSizes, paginatePhone, phoneBlocks, place, rootPQ, splitBig, stripPages, type Lin, type Page } from '../lib/arrange';
 import { photoData } from '../lib/lightbox-data';
 import { cardImage } from '../lib/og';
 import { preloadImage } from '../lib/images';
@@ -74,13 +74,13 @@ const sections = await Promise.all(
     const ratios = images.map((img) => img.src.width / img.src.height);
     const ks = images.map((_, k) => k);
     const carousel = images.length >= CAROUSEL_FROM;
-    // Laptop: bis 5 Fotos eine Anordnung über die ganze Breite, sonst Seiten zu 3–5 Fotos.
-    // Handy: bis 5 Fotos alle untereinander, sonst Seiten (Hochformat allein, Querformate zu zweit untereinander).
+    // Laptop: bis 5 Fotos eine Anordnung über die ganze Breite.
+    // Handy: abwechselnd ein großes Foto und zwei kleinere nebeneinander darunter.
     // Große Mappen: oben 3–5 große Fotos, darunter ein Streifen zum Blättern mit den übrigen
     const split = carousel ? splitBig(ratios, TARGET) : null;
     const desk: Page[] = split ? [split.head] : [{ ks, ...best(ks, ratios, TARGET) }];
     const strip: Page[] = split ? stripPages(split.rest, ratios) : [];
-    const phone: Page[] = (split ? split.head.ks : ks).map((k) => ({ ks: [k], lay: { t: 'i', k } as Lay, a: ratios[k]! }));
+    const phone: Page[] = phoneBlocks(split ? split.head.ks : ks, ratios);
     const pStrip: Page[] = split ? paginatePhone(ratios, split.rest) : [];
     // sizes je Foto: Anteil an der Breite seiner Anordnung × Breite der Anordnung (Näherung)
     const sizesOf = (pages: Page[], vw: number, capPx: number) => {
@@ -110,6 +110,7 @@ const sections = await Promise.all(
       dSizes,
       pSizes,
       eager: new Set(i === 0 ? desk[0]!.ks : []),
+      pq: rootPQ(desk[0]!.lay, ratios),
       line: short(it.beschreibung),
       key: `${it.gallery.slug}-${i + 1}`,
     };
@@ -128,15 +129,17 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
 
   <div class="mappen">
     {
-      sections.map(({ it, i, images, items, title, year, ratios, desk, strip, phone, pStrip, dSizes, pSizes, eager, line, key }) => {
+      sections.map(({ it, i, images, items, title, year, ratios, desk, strip, phone, pStrip, dSizes, pSizes, eager, pq, line, key }) => {
         type V = 'd' | 'p';
-        const pic = (k: number, v: V, g?: number) => {
+        // Länge a·W + b·g als CSS: W = Breite der Wurzel (100cqw, die Wurzel ist ein Container), g = Lücke
+        const len = ([a, b]: Lin) => `calc(${(a * 100).toFixed(4)}cqw + ${b.toFixed(4)} * var(--gap))`;
+        const pic = (k: number, v: V, pos: string) => {
           const img = images[k]!;
           const isEager = v === 'd' && eager.has(k);
           return (
             <a
               class="shot"
-              style={g === undefined ? undefined : `flex-grow:${g.toFixed(4)}`}
+              style={pos}
               href={items[k]!.set.largest.url}
               data-open-album={key}
               data-photo={k + 1}
@@ -155,19 +158,17 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
             </a>
           );
         };
-        const node = (n: Lay, v: V, g?: number): any =>
-          n.t === 'i' ? (
-            pic(n.k, v, g)
-          ) : (
-            <div class={`n n--${n.t}`} style={g === undefined ? undefined : `flex-grow:${g.toFixed(4)}`}>
-              {n.ch.map((c) => node(c, v, grow(c, n.t as 'r' | 'c', ratios)))}
+        const root = (p: Page, v: V) => {
+          const [P, Q] = rootPQ(p.lay, ratios);
+          return (
+            <div class="root" style={`--P:${P.toFixed(5)};--Q:${Q.toFixed(4)}`}>
+              <span class="root-h" aria-hidden="true" />
+              {[...place(p.lay, ratios)].map(([k, b]) =>
+                pic(k, v, `left:${len(b.x)};top:${len(b.y)};width:${len(b.w)};height:${len(b.h)}`),
+              )}
             </div>
           );
-        const root = (p: Page, v: V) => (
-          <div class="root" style={`--a:${p.a.toFixed(4)}`}>
-            {node(p.lay, v)}
-          </div>
-        );
+        };
         const slider = (pages: Page[], v: V) => (
           <div class="carousel" data-carousel>
             <div class="cv">
@@ -196,6 +197,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
         return (
           <section class="mappe" id={`werk-${i + 1}`} aria-labelledby={`werk-t-${i + 1}`}>
             <div class="container container--wide">
+              <div class="frame" style={`--P:${pq[0].toFixed(5)};--Q:${pq[1].toFixed(4)}`}>
               <a class="mappe-link" href={mappeUrl(it.gallery)}>
                 <h2 class="display mappe-title" id={`werk-t-${i + 1}`}>
                   <Fragment set:html={titleHtml(title)} />
@@ -209,13 +211,14 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
               {line && <p class="mappe-line">{line}</p>}
               <div class="photos">
                 <div class="v v--d">
-                  <div class="block">{root(desk[0]!, 'd')}</div>
+                  {root(desk[0]!, 'd')}
                   {strip.length > 0 && slider(strip, 'd')}
                 </div>
                 <div class="v v--p">
                   <div class="stack">{phone.map((p) => root(p, 'p'))}</div>
                   {pStrip.length > 0 && slider(pStrip, 'p')}
                 </div>
+              </div>
               </div>
             </div>
             <ul class="album-src" hidden data-album-src={key} data-count={images.length} data-title={title}>
@@ -327,8 +330,19 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
 </script>
 
 <style>
+  /* Seitenrand der Fotos (seit 12.12.2026): etwas mehr Luft zum Rand als die übrigen Seiten (Laptop 1440 px: gut 60 px je
+     Seite zusätzlich, Handy: keine). Überschrift, Mappen-Titel und Fotos stehen bündig. */
+  .head,
+  .mappen,
+  .more {
+    --inset: clamp(0rem, 6vw - 1.5rem, 6rem);
+  }
   .head {
     padding-bottom: clamp(2rem, 5vw, 4.5rem);
+  }
+  .head > *,
+  .more > :global(:first-child) {
+    margin-inline-start: var(--inset);
   }
   .lead {
     max-width: 52ch;
@@ -339,6 +353,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   }
   .mappe {
     --gap: clamp(0.75rem, 0.5rem + 0.6vw, 1rem);
+    --cap: min(86svh, 960px);
     min-width: 0;
     scroll-margin-top: calc(var(--header-h) + 1rem);
   }
@@ -385,17 +400,25 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     line-height: 1.45;
     color: var(--ink-soft);
   }
+  /* Rahmen je Mappe: so breit wie die großen Fotos (höchstens Spaltenbreite, höchstens --cap hoch), mittig; Titel
+     und Zeile stehen darin, also immer bündig mit dem ersten Foto. Am Handy volle Breite. */
+  .frame {
+    width: min(100% - 2 * var(--inset), calc((var(--cap) - var(--Q) * var(--gap)) / var(--P)));
+    margin-inline: auto;
+  }
   .photos {
     margin-top: clamp(1.25rem, 2.5vw, 2rem);
-    --cap: min(86svh, 960px);
   }
   /* Laptop- und Handy-Fassung stehen beide im HTML; je nach Breite wird eine gezeigt (versteckte Fotos laden nicht) */
   .photos > .v--p {
     display: none;
   }
   @media (max-width: 699.98px) {
-    .photos {
+    .mappe {
       --cap: 66svh;
+    }
+    .frame {
+      width: 100%;
     }
     .photos > .v--d {
       display: none;
@@ -405,39 +428,23 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     }
   }
 
-  /* ---------- Anordnung: Baum aus Reihen (n--r, gleich hoch) und Spalten (n--c, gleich breit) ----------
-     Die Wurzel hat das Seitenverhältnis der ganzen Anordnung (--a) und füllt die Breite (höchstens --cap hoch).
-     Innen verteilt flex-grow die Fläche genau nach den Seitenverhältnissen (src/lib/arrange.ts); die Lücken schluckt
-     object-fit: cover mit ein, zwei Prozent Anschnitt. */
+  /* ---------- Anordnung (src/lib/arrange.ts) ----------
+     Jede Länge der Anordnung ist a·Breite + b·Lücke. Die Wurzel ist ein Container: Die Fotos stehen absolut, mit Maßen
+     in cqw (Breite der Wurzel) plus Vielfachen von --gap – so hat jedes Foto genau sein Seitenverhältnis, ohne Anschnitt,
+     und kein Browser muss Höhen erraten. Die Höhe der Wurzel gibt .root-h vor (P·Breite + Q·Lücke); breiter als
+     (--cap − Q·Lücke) / P wird sie nicht, damit sie nicht höher als --cap wird. */
   .root {
-    display: flex;
-    width: min(100%, calc(var(--cap) * var(--a)));
-    aspect-ratio: var(--a);
+    position: relative;
+    container-type: inline-size;
+    width: min(100%, calc((var(--cap) - var(--Q) * var(--gap)) / var(--P)));
   }
-  .root > :global(*) {
-    flex: 1 1 0px;
-  }
-  .n {
-    display: flex;
-    gap: var(--gap);
-    min-width: 0;
-    min-height: 0;
-  }
-  .n--r {
-    flex-direction: row;
-  }
-  .n--c {
-    flex-direction: column;
-  }
-  .n > :global(*) {
-    flex-basis: 0px;
-    flex-shrink: 1;
+  .root-h {
+    display: block;
+    height: calc(var(--P) * 100cqw + var(--Q) * var(--gap));
   }
   .shot {
-    position: relative;
+    position: absolute;
     display: block;
-    min-width: 0;
-    min-height: 0;
     overflow: hidden;
     background: var(--wall-3);
     cursor: zoom-in;
@@ -454,12 +461,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     height: 100%;
     object-fit: cover;
   }
-  /* Laptop, bis 5 Fotos: die Anordnung mittig, falls sie wegen der Höhe nicht die ganze Breite füllt */
-  .block {
-    display: flex;
-    justify-content: center;
-  }
-  /* Handy, bis 5 Fotos: alle untereinander, jedes über die volle Breite */
+  /* Handy: Blöcke untereinander (ein großes Foto, darunter zwei kleinere nebeneinander) */
   .stack {
     display: grid;
     gap: var(--gap);
