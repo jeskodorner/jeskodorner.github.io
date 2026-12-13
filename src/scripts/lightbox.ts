@@ -245,8 +245,8 @@ export function initLightbox(opts: LightboxOptions = {}) {
     const ui = lightbox.pswp?.ui;
     if (!ui) return;
 
-    // „← Vorheriges Bild“ / „Nächstes Bild →“ über dem Foto
-    ui.registerElement({
+    // „← Vorheriges Bild“ / „Nächstes Bild →“ über dem Foto – nur, wenn es mehr als ein Foto gibt (seit 12.12.2026)
+    if (count > 1) ui.registerElement({
       name: 'jd-nav',
       isButton: false,
       appendTo: 'root',

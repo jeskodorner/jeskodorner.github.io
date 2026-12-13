@@ -1,5 +1,4 @@
 ---
-import displayFont from '../assets/fonts/melodrama-variable.woff2?url';
 import sansFont from '../assets/fonts/libre-franklin-latin-wght-normal.woff2?url';
 // Name und Titel (Climate Crisis, eine Datei für beide Familien): sofort laden, sonst steht das Logo beim Seitenwechsel
 // kurz in einer Ersatzschrift
@@ -28,7 +27,6 @@ const { title, description = site.description, image, noindex = false, noReferre
 // Zeilenumbrüche aus dem CMS (Titel mit Enter) im Seitentitel als Leerzeichen
 const fullTitle = title ? `${title.replace(/\s*\n\s*/g, ' ')} · ${site.name}` : `${site.name} – ${site.claim.replace(/\.$/, '')}`;
 const is404 = Astro.url.pathname.startsWith('/404');
-const melodramaFirstScreen = /^\/(galerien|film)\/?$/.test(Astro.url.pathname);
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
 const imageUrl = image ? new URL(image.url, Astro.site ?? site.url).href : undefined;
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -55,8 +53,6 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
 {/* Wichtigstes Bild zuerst ankündigen: lädt parallel zur Seite statt erst, wenn der Browser beim <img> ankommt */}
 {preload && <link rel="preload" as="image" type="image/avif" imagesrcset={preload.srcset} imagesizes={preload.sizes} fetchpriority="high" />}
-{/* Melodrama steht nur noch in kleinen Kartentiteln (Galerie-Übersicht, Filmliste): nur dort vorab laden */}
-{melodramaFirstScreen && <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />}
 <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
 <link rel="preload" href={nameFont} as="font" type="font/woff2" crossorigin />
 

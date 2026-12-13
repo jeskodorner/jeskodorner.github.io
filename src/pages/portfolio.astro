@@ -40,7 +40,7 @@ const CAROUSEL_FROM = 6;
 /** Gewünschtes Seitenverhältnis einer Anordnung am Laptop (Breite füllen, dabei nicht höher als der Bildschirm) */
 const TARGET = 2.1;
 /** Näherung der Inhaltsbreite in vw (Seitenrand abgezogen) für `sizes` */
-const CONTENT_VW = 92;
+const CONTENT_VW = 86;
 /** Höchsthöhe der Fotos am Laptop bzw. Handy in px (Näherung von --cap, für `sizes`) */
 const CAP_PX = 860;
 const PHONE_CAP_PX = 540;
@@ -87,12 +87,13 @@ const sections = await Promise.all(
       const m = new Map<number, string>();
       for (const p of pages) {
         for (const [k, { w }] of leafSizes(p.lay, ratios)) {
-          m.set(k, `min(${round(w * vw)}vw, ${Math.round(w * capPx * p.a)}px)`);
+          m.set(k, Number.isFinite(capPx) ? `min(${round(w * vw)}vw, ${Math.round(w * capPx * p.a)}px)` : `${round(w * vw)}vw`);
         }
       }
       return m;
     };
-    const dSizes = sizesOf([...desk, ...strip], CONTENT_VW, CAP_PX);
+    // Große Fotos füllen am Laptop immer die Breite (ohne Höhengrenze), der Streifen bleibt unter --cap
+    const dSizes = new Map([...sizesOf(strip, CONTENT_VW, CAP_PX), ...sizesOf(desk, CONTENT_VW, Infinity)]);
     const pSizes = sizesOf([...phone, ...pStrip], 92, PHONE_CAP_PX);
     return {
       it,
@@ -110,7 +111,6 @@ const sections = await Promise.all(
       dSizes,
       pSizes,
       eager: new Set(i === 0 ? desk[0]!.ks : []),
-      pq: rootPQ(desk[0]!.lay, ratios),
       line: short(it.beschreibung),
       key: `${it.gallery.slug}-${i + 1}`,
     };
@@ -129,7 +129,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
 
   <div class="mappen">
     {
-      sections.map(({ it, i, images, items, title, year, ratios, desk, strip, phone, pStrip, dSizes, pSizes, eager, pq, line, key }) => {
+      sections.map(({ it, i, images, items, title, year, ratios, desk, strip, phone, pStrip, dSizes, pSizes, eager, line, key }) => {
         type V = 'd' | 'p';
         // Länge a·W + b·g als CSS: W = Breite der Wurzel (100cqw, die Wurzel ist ein Container), g = Lücke
         const len = ([a, b]: Lin) => `calc(${(a * 100).toFixed(4)}cqw + ${b.toFixed(4)} * var(--gap))`;
@@ -197,7 +197,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
         return (
           <section class="mappe" id={`werk-${i + 1}`} aria-labelledby={`werk-t-${i + 1}`}>
             <div class="container container--wide">
-              <div class="frame" style={`--P:${pq[0].toFixed(5)};--Q:${pq[1].toFixed(4)}`}>
+              <div class="frame">
               <a class="mappe-link" href={mappeUrl(it.gallery)}>
                 <h2 class="display mappe-title" id={`werk-t-${i + 1}`}>
                   <Fragment set:html={titleHtml(title)} />
@@ -400,11 +400,14 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     line-height: 1.45;
     color: var(--ink-soft);
   }
-  /* Rahmen je Mappe: so breit wie die großen Fotos (höchstens Spaltenbreite, höchstens --cap hoch), mittig; Titel
-     und Zeile stehen darin, also immer bündig mit dem ersten Foto. Am Handy volle Breite. */
+  /* Spalte je Mappe: links und rechts bei allen Mappen an derselben Kante (seit 12.12.2026). Die großen Fotos füllen
+     die Breite immer ganz – auch wenn sie dafür höher als der Bildschirm werden (z. B. Mappen mit 1–2 Fotos). */
   .frame {
-    width: min(100% - 2 * var(--inset), calc((var(--cap) - var(--Q) * var(--gap)) / var(--P)));
+    width: calc(100% - 2 * var(--inset));
     margin-inline: auto;
+  }
+  .v--d > .root {
+    width: 100%;
   }
   .photos {
     margin-top: clamp(1.25rem, 2.5vw, 2rem);

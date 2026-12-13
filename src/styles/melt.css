@@ -49,7 +49,7 @@
 }
 
 /* Alles, was in Climate Crisis steht (und nur das). Die feinen Titel (kleine Karten, Listen, nächstes / vorheriges Album …)
-   sind ausgenommen und bleiben in Melodrama (nächste Regel). */
+   sind ausgenommen (nächste Regel: --font-card, ungeschmolzen). */
 html
   :is(.logo, .bm-name, .wordmark, .display, .subhead, .prose h2, .work-title, .nav-desktop a, .bm-list a):not(
     .card-title,
@@ -71,9 +71,8 @@ html
   stroke-linejoin: round;
 }
 
-/* Feine Titel (kleine Karten, Listen, Nachbar-Links): immer die Titelschrift von vorher, nie Climate Crisis – dort muss
-   die Schrift feiner sein als die Überschrift der Seite. --font-display ist Climate Crisis, deshalb die Schriftliste
-   ausgeschrieben. Gewicht, Größe und Abstand kommen weiter von den Seiten selbst. */
+/* Kleine Titel (Karten, Listen, Nachbar-Links): --font-card – seit 12.12.2026 wie alle Titel Climate Crisis (vorher
+   Melodrama); nur der Schrift-Test (html[data-schrift]) setzt hier eine andere Schrift. */
 html :is(.card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display) {
   font-family: var(--font-card);
 }
