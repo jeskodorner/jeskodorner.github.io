@@ -41,9 +41,6 @@ const CAROUSEL_FROM = 6;
 const TARGET = 2.1;
 /** Näherung der Inhaltsbreite in vw (Seitenrand abgezogen) für `sizes` */
 const CONTENT_VW = 86;
-/** Höchsthöhe der Fotos am Laptop bzw. Handy in px (Näherung von --cap, für `sizes`) */
-const CAP_PX = 860;
-const PHONE_CAP_PX = 540;
 
 /** Beschreibung kurz: erster Satz, höchstens ~140 Zeichen (sonst am Wortende gekürzt, mit „…“) */
 function short(text?: string) {
@@ -83,18 +80,18 @@ const sections = await Promise.all(
     const phone: Page[] = phoneBlocks(split ? split.head.ks : ks, ratios);
     const pStrip: Page[] = split ? paginatePhone(ratios, split.rest) : [];
     // sizes je Foto: Anteil an der Breite seiner Anordnung × Breite der Anordnung (Näherung)
-    const sizesOf = (pages: Page[], vw: number, capPx: number) => {
+    const sizesOf = (pages: Page[], vw: number) => {
       const m = new Map<number, string>();
       for (const p of pages) {
         for (const [k, { w }] of leafSizes(p.lay, ratios)) {
-          m.set(k, Number.isFinite(capPx) ? `min(${round(w * vw)}vw, ${Math.round(w * capPx * p.a)}px)` : `${round(w * vw)}vw`);
+          m.set(k, `${round(w * vw)}vw`);
         }
       }
       return m;
     };
-    // Große Fotos füllen am Laptop immer die Breite (ohne Höhengrenze), der Streifen bleibt unter --cap
-    const dSizes = new Map([...sizesOf(strip, CONTENT_VW, CAP_PX), ...sizesOf(desk, CONTENT_VW, Infinity)]);
-    const pSizes = sizesOf([...phone, ...pStrip], 92, PHONE_CAP_PX);
+    // Alle Anordnungen füllen immer die Breite (ohne Höhengrenze)
+    const dSizes = sizesOf([...desk, ...strip], CONTENT_VW);
+    const pSizes = sizesOf([...phone, ...pStrip], 92);
     return {
       it,
       i,
@@ -353,7 +350,6 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   }
   .mappe {
     --gap: clamp(0.75rem, 0.5rem + 0.6vw, 1rem);
-    --cap: min(86svh, 960px);
     min-width: 0;
     scroll-margin-top: calc(var(--header-h) + 1rem);
   }
@@ -406,9 +402,6 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     width: calc(100% - 2 * var(--inset));
     margin-inline: auto;
   }
-  .v--d > .root {
-    width: 100%;
-  }
   .photos {
     margin-top: clamp(1.25rem, 2.5vw, 2rem);
   }
@@ -418,7 +411,6 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   }
   @media (max-width: 699.98px) {
     .mappe {
-      --cap: 66svh;
     }
     .frame {
       width: 100%;
@@ -434,12 +426,12 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   /* ---------- Anordnung (src/lib/arrange.ts) ----------
      Jede Länge der Anordnung ist a·Breite + b·Lücke. Die Wurzel ist ein Container: Die Fotos stehen absolut, mit Maßen
      in cqw (Breite der Wurzel) plus Vielfachen von --gap – so hat jedes Foto genau sein Seitenverhältnis, ohne Anschnitt,
-     und kein Browser muss Höhen erraten. Die Höhe der Wurzel gibt .root-h vor (P·Breite + Q·Lücke); breiter als
-     (--cap − Q·Lücke) / P wird sie nicht, damit sie nicht höher als --cap wird. */
+     und kein Browser muss Höhen erraten. Die Höhe der Wurzel gibt .root-h vor (P·Breite + Q·Lücke). */
   .root {
     position: relative;
     container-type: inline-size;
-    width: min(100%, calc((var(--cap) - var(--Q) * var(--gap)) / var(--P)));
+    /* immer volle Breite (seit 12.12.2026): alle Fotos einer Mappe haben dieselben Kanten, auch Hochformate */
+    width: 100%;
   }
   .root-h {
     display: block;
@@ -469,8 +461,10 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     display: grid;
     gap: var(--gap);
   }
+  /* Jeder Block über die volle Breite, auch ein einzelnes Hochformat – so haben alle Fotos dieselben Kanten
+     (seit 12.12.2026; vorher war ein großes Hochformat auf 66 % der Bildschirmhöhe begrenzt und schmaler) */
   .stack > .root {
-    justify-self: center;
+    min-width: 0;
   }
   /* Der Streifen zum Blättern steht dicht unter den großen Fotos */
   .carousel {
