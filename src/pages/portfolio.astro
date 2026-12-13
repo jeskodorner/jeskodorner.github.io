@@ -3,16 +3,17 @@
  * Portfolio: die kuratierte Auswahl (Feld „portfolio“ in den Alben). Seit 12.12.2026 steht jede Mappe mit ihren Fotos
  * direkt auf der Seite (Vorbild: eine Pressebilder-Seite): Titel mit Jahr (Climate Crisis, Link zur Mappe), darunter
  * höchstens ein Satz Beschreibung, darunter die Fotos – innerhalb des Seiteninhalts, links und rechts bündig mit dem Titel.
- *  - Mappen mit weniger als 5 Fotos („Reihe“): alle Fotos in einer Reihe, gleich hoch, füllt genau die Breite (höchstens
- *    78svh / 860px hoch, dann links bündig und schmaler). Kein Scrollen, keine Pfeile. Am Handy höchstens 2 Fotos je Reihe.
- *  - Mappen mit 5 oder mehr Fotos („Karussell“, Seiten): Die Fotos stehen in Seiten zu je 3 (bleibt 1 übrig, hat die
- *    letzte Seite 4; bleiben 2 übrig, hat sie 2). Jede Seite ist genau so breit wie der Inhalt und zeigt ihre Fotos als
- *    bündige Reihe – nie ein angeschnittenes oder durchscheinendes Nachbarfoto. Seitenweise blättern per Pfeil-Laschen
- *    (außen im Rand, auf schmalen Schirmen auf den Fotos), Wischen oder Pfeiltasten. Dünner Scrollbalken („Scrollrad“) nur
- *    bei großen Mappen (mehr als 3 Seiten). Am Handy besteht eine Seite aus einem Foto (Scrollbalken dort immer).
+ *  - Alle Fotos der Mappe (wie auf der Mappen-Seite), das Portfolio-Foto vorne. Bis 5 Fotos stehen alle auf einmal da,
+ *    ab 6 Fotos als Karussell mit Seiten zu 3–5 Fotos. Die Anordnung („spannend“: ein großes Foto, daneben zwei
+ *    übereinander usw.) rechnet src/lib/arrange.ts aus: füllt die Breite, kein Foto deutlich kleiner als die anderen.
+ *  - Karussell: jede Seite füllt die Breite, der Streifen nimmt die Höhe der gezeigten Seite an. Blättern per
+ *    Pfeil-Laschen (außen im Rand, auf schmalen Schirmen auf den Fotos), Wischen oder Pfeiltasten; Scrollbalken nur bei
+ *    großen Mappen (mehr als 3 Seiten).
+ *  - Handy: bis 5 Fotos alle untereinander über die volle Breite; Karussell-Seiten mit einem Hochformat oder zwei
+ *    Querformaten untereinander (nie zwei kleine nebeneinander).
  * Ein Klick auf ein Foto öffnet die Großansicht mit den Fotos dieser Mappe (wie auf der Mappen-Seite, scripts/open-album.ts).
  * Welche Fotos: Liste „fotos“ im Portfolio-Eintrag des Albums (mappe), sonst `mappe:` im Album, sonst nur das
- * Portfolio-Foto. Vorher: Streifen mit Pfeilen neben dem Titel und Datum als Unterzeile (Git-Stand vom 12.12.2026), davor
+ * Portfolio-Foto. Vorher (Git-Stand vom 12.12.2026, Commit 14440fd): Reihen/Karussell ohne Anordnung; davor Streifen mit Pfeilen neben dem Titel und Datum als Unterzeile (Git-Stand vom 12.12.2026), davor
  * ein Raster mit einem Bild je Mappe, davor die „Bühne“ (PortfolioStage.astro, Git-Tag alte-version-portfolio-buehne-dez),
  * davor die Hängung (Hanging.astro).
  */
@@ -22,6 +23,7 @@ import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl, mappeImages } from '../lib/mappe';
+import { best, grow, leafSizes, paginate, paginatePhone, type Lay, type Page } from '../lib/arrange';
 import { photoData } from '../lib/lightbox-data';
 import { cardImage } from '../lib/og';
 import { preloadImage } from '../lib/images';
@@ -33,16 +35,17 @@ const works = await getSelectedWorks();
 const og = cardImage('portfolio', works[0]?.image.alt);
 
 const MAX_WIDTH = 1600;
-/** Ab so vielen Fotos wird aus der Reihe ein Karussell */
-const CAROUSEL_FROM = 5;
+/** Ab so vielen Fotos wird aus der Anordnung ein Karussell (bis 5 Fotos alle auf einmal) */
+const CAROUSEL_FROM = 6;
+/** Gewünschtes Seitenverhältnis einer Anordnung am Laptop (Breite füllen, dabei nicht höher als der Bildschirm) */
+const TARGET = 2.1;
 /** Näherung der Inhaltsbreite in vw (Seitenrand abgezogen) für `sizes` */
 const CONTENT_VW = 92;
-/** Fotos je Seite im Karussell; bleibt ein Foto übrig, bekommt die letzte Seite 4 */
-const PAGE_SIZE = 3;
+/** Höchsthöhe der Fotos am Laptop bzw. Handy in px (Näherung von --cap, für `sizes`) */
+const CAP_PX = 860;
+const PHONE_CAP_PX = 540;
 /** Mehr Seiten als das: „große Mappe“ mit sichtbarem Scrollbalken */
 const BIG_PAGES = 3;
-/** Höchsthöhe einer Foto-Reihe im Karussell (px-Teil von min(70svh, 720px)) */
-const CAROUSEL_CAP_PX = 720;
 
 /** Beschreibung kurz: erster Satz, höchstens ~140 Zeichen (sonst am Wortende gekürzt, mit „…“) */
 function short(text?: string) {
@@ -64,92 +67,33 @@ const round = (n: number, d = 1) => Number(n.toFixed(d));
 
 const sections = await Promise.all(
   works.map(async (it, i) => {
-    const list = it.mappe?.length || it.gallery.entry.data.mappe?.length;
-    const images = list ? mappeImages(it.gallery, it.image, it.mappe) : [it.image];
+    // Alle Fotos der Mappe (wie auf der Mappen-Seite: eigene Liste oder automatisch), das Portfolio-Foto vorne
+    const all = mappeImages(it.gallery, it.image, it.mappe);
+    const images = all.length > 1 && all[all.length - 1] === it.image ? [it.image, ...all.slice(0, -1)] : all;
     const items = await Promise.all(images.map((img) => photoData(it.gallery, img)));
     const title = it.name ?? it.album;
     const year = yearFor(title, Boolean(it.meta), it.gallery.date);
     const ratios = images.map((img) => img.src.width / img.src.height);
+    const ks = images.map((_, k) => k);
     const carousel = images.length >= CAROUSEL_FROM;
-    const sum = ratios.reduce((a, b) => a + b, 0);
-    // Karussell: Seiten zu je 3 Fotos (Rest 1 → letzte Seite mit 4)
-    const pages: number[][] = [];
-    for (let k = 0; k < images.length; ) {
-      const left = images.length - k;
-      const take = left === 4 ? 4 : Math.min(PAGE_SIZE, left);
-      pages.push(Array.from({ length: take }, (_, j) => k + j));
-      k += take;
-    }
-    const pageOf = (k: number) => pages.find((p) => p.includes(k))!;
-    // Handy: eigene Seiten nach Bildformat – ein Querformat allein, zwei Hochformate nebeneinander (sammeln, bis die
-    // Summe der Seitenverhältnisse ≥ 1,2; nicht über 2,3). So sind die Seiten am Handy etwa gleich hoch.
-    const pgroups: number[][] = [];
-    let pgCur: number[] = [];
-    let pgSum = 0;
-    ratios.forEach((r, k) => {
-      if (pgCur.length && (pgSum >= 1.2 || pgSum + r > 2.3)) {
-        pgroups.push(pgCur);
-        pgCur = [];
-        pgSum = 0;
+    // Laptop: bis 5 Fotos eine Anordnung über die ganze Breite, sonst Seiten zu 3–5 Fotos.
+    // Handy: bis 5 Fotos alle untereinander, sonst Seiten (Hochformat allein, Querformate zu zweit untereinander).
+    const desk: Page[] = carousel ? paginate(ratios) : [{ ks, ...best(ks, ratios, TARGET) }];
+    const phone: Page[] = carousel
+      ? paginatePhone(ratios)
+      : ks.map((k) => ({ ks: [k], lay: { t: 'i', k } as Lay, a: ratios[k]! }));
+    // sizes je Foto: Anteil an der Breite seiner Anordnung × Breite der Anordnung (Näherung)
+    const sizesOf = (pages: Page[], vw: number, capPx: number) => {
+      const m = new Map<number, string>();
+      for (const p of pages) {
+        for (const [k, { w }] of leafSizes(p.lay, ratios)) {
+          m.set(k, `min(${round(w * vw)}vw, ${Math.round(w * capPx * p.a)}px)`);
+        }
       }
-      pgCur.push(k);
-      pgSum += r;
-    });
-    // Bleibt am Ende ein einzelnes Hochformat übrig, kommt es zur vorigen Seite (sonst bestimmt es allein die Höhe)
-    if (pgCur.length && pgroups.length && pgSum < 1.2) pgroups[pgroups.length - 1]!.push(...pgCur);
-    else if (pgCur.length) pgroups.push(pgCur);
-    const pgroupOf = (k: number) => pgroups.find((g) => g.includes(k))!;
-    const gsum = (g: number[]) => g.reduce((a, j) => a + ratios[j]!, 0);
-    // Anteil eines Fotos an der Breite seiner Handy-Seite (Division bewusst über Variablen: „]! /“ hält Astros Übersetzer für einen regulären Ausdruck)
-    const pshare = (k: number) => {
-      const r = ratios[k] ?? 1;
-      const g = gsum(pgroupOf(k));
-      return r / g;
+      return m;
     };
-    const shotStyle = (k: number) =>
-      carousel
-        ? `--r:${ratios[k]!.toFixed(4)};--pw:${pshare(k).toFixed(4)};--pk:${pgroupOf(k).length}`
-        : `--r:${ratios[k]!.toFixed(4)}`;
-    const pFirst = (k: number) => carousel && pgroupOf(k)[0] === k;
-    const pSolo = (k: number) => carousel && pgroupOf(k).length === 1;
-    const big = carousel && pages.length > BIG_PAGES;
-    // Höhe des Karussells: alle Seiten gleich hoch = die Höhe, bei der auch die breiteste Seite noch ganz hineinpasst
-    // (Seitenhöhe = min((Breite − Lücken) / Summe der Verhältnisse, --cap); davon das Minimum). Kein leerer Streifen
-    // unter niedrigeren Seiten, kein Höhensprung beim Blättern.
-    const keys = new Set(pages.map((p) => `${p.length}:${p.reduce((a, k) => a + ratios[k]!, 0).toFixed(4)}`));
-    const phD =
-      'min(' +
-      [...keys]
-        .map((q) => {
-          const [n, sm] = q.split(':');
-          return `min(calc((100cqw - ${Number(n) - 1} * var(--gap)) / ${sm}), var(--cap))`;
-        })
-        .join(',') +
-      ')';
-    const phP =
-      'max(' +
-      pgroups
-        .map((g) => `min(calc((100cqw - ${g.length - 1} * var(--gap)) / ${gsum(g).toFixed(4)}), var(--cap))`)
-        .join(',') +
-      ')';
-    // Handy: Reihen mit höchstens 2 Fotos
-    const lines: number[][] = [];
-    for (let k = 0; k < images.length; k += 2) lines.push([k, ...(k + 1 < images.length ? [k + 1] : [])]);
-    // sizes je Foto (Näherung): Reihe = Anteil an der Breite, Karussell = Anteil an der Seite (Handy: ein Foto je Seite)
-    const sizesFor = (k: number) => {
-      const r = ratios[k]!;
-      if (carousel) {
-        const pSum = pageOf(k).reduce((a, j) => a + ratios[j]!, 0);
-        const desk = round((r / pSum) * CONTENT_VW);
-        const ph = round(pshare(k) * 100);
-        return `(max-width: 699px) ${ph}vw, min(${desk}vw, ${Math.round(r * CAROUSEL_CAP_PX)}px)`;
-      }
-      const line = lines.find((l) => l.includes(k))!;
-      const lineSum = line.reduce((a, j) => a + ratios[j]!, 0);
-      const phone = round((r / lineSum) * 100);
-      const desk = round((r / sum) * CONTENT_VW);
-      return `(max-width: 699px) ${phone}vw, min(${desk}vw, ${Math.round(r * 860)}px)`;
-    };
+    const dSizes = sizesOf(desk, CONTENT_VW, CAP_PX);
+    const pSizes = sizesOf(phone, 92, PHONE_CAP_PX);
     return {
       it,
       i,
@@ -159,16 +103,12 @@ const sections = await Promise.all(
       year,
       ratios,
       carousel,
-      sum,
-      pages,
-      shotStyle,
-      pFirst,
-      pSolo,
-      big,
-      phD,
-      phP,
-      lines,
-      sizesFor,
+      desk,
+      phone,
+      dSizes,
+      pSizes,
+      eager: new Set(i === 0 ? desk[0]!.ks : []),
+      bigD: carousel && desk.length > BIG_PAGES,
       line: short(it.beschreibung),
       key: `${it.gallery.slug}-${i + 1}`,
     };
@@ -176,7 +116,7 @@ const sections = await Promise.all(
 );
 const first = sections[0];
 const firstImg = first?.images[0];
-const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor(0), MAX_WIDTH) : undefined;
+const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.get(0)!, MAX_WIDTH) : undefined;
 ---
 
 <BaseLayout title={t.selected.title} description={t.selected.intro} image={og} preload={hero}>
@@ -187,15 +127,15 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
 
   <div class="mappen">
     {
-      sections.map(({ it, i, images, items, title, year, ratios, carousel, sum, pages, shotStyle, pFirst, pSolo, big, phD, phP, lines, sizesFor, line, key }) => {
-        const pic = (k: number) => {
+      sections.map(({ it, i, images, items, title, year, ratios, carousel, desk, phone, dSizes, pSizes, eager, bigD, line, key }) => {
+        type V = 'd' | 'p';
+        const pic = (k: number, v: V, g?: number) => {
           const img = images[k]!;
+          const isEager = v === 'd' && eager.has(k);
           return (
             <a
               class="shot"
-              style={shotStyle(k)}
-              data-pfirst={pFirst(k) ? '' : undefined}
-              data-psolo={pSolo(k) ? '' : undefined}
+              style={g === undefined ? undefined : `flex-grow:${g.toFixed(4)}`}
               href={items[k]!.set.largest.url}
               data-open-album={key}
               data-photo={k + 1}
@@ -203,17 +143,55 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
               <Picture
                 src={img.src}
                 alt={img.alt}
-                sizes={sizesFor(k)}
+                sizes={(v === 'd' ? dSizes : pSizes).get(k)!}
                 color={img.color}
                 lqip={img.lqip}
-                loading={i === 0 && k < 3 ? 'eager' : 'lazy'}
-                fetchpriority={i === 0 && k === 0 ? 'high' : undefined}
+                loading={isEager ? 'eager' : 'lazy'}
+                fetchpriority={isEager && k === 0 ? 'high' : undefined}
                 maxWidth={MAX_WIDTH}
                 pictureClass="shot-pic"
               />
             </a>
           );
         };
+        const node = (n: Lay, v: V, g?: number): any =>
+          n.t === 'i' ? (
+            pic(n.k, v, g)
+          ) : (
+            <div class={`n n--${n.t}`} style={g === undefined ? undefined : `flex-grow:${g.toFixed(4)}`}>
+              {n.ch.map((c) => node(c, v, grow(c, n.t as 'r' | 'c', ratios)))}
+            </div>
+          );
+        const root = (p: Page, v: V) => (
+          <div class="root" style={`--a:${p.a.toFixed(4)}`}>
+            {node(p.lay, v)}
+          </div>
+        );
+        const slider = (pages: Page[], v: V, big: boolean) => (
+          <div class:list={['v', `v--${v}`, 'carousel', { 'is-big': big }]} data-carousel>
+            <div class="cv">
+              <div
+                class="strip"
+                id={`strip-${i + 1}-${v}`}
+                data-strip
+                tabindex="0"
+                role="region"
+                aria-roledescription="Karussell"
+                aria-label={title}
+              >
+                {pages.map((p) => (
+                  <div class="page">{root(p, v)}</div>
+                ))}
+              </div>
+              <button class="tab tab--prev" type="button" data-dir="-1" aria-controls={`strip-${i + 1}-${v}`} aria-label="Vorherige Fotos" data-off>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+              </button>
+              <button class="tab tab--next" type="button" data-dir="1" aria-controls={`strip-${i + 1}-${v}`} aria-label="Nächste Fotos" data-off>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+              </button>
+            </div>
+          </div>
+        );
         return (
           <section class="mappe" id={`werk-${i + 1}`} aria-labelledby={`werk-t-${i + 1}`}>
             <div class="container container--wide">
@@ -228,42 +206,10 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
                 </h2>
               </a>
               {line && <p class="mappe-line">{line}</p>}
-              {carousel ? (
-                <div class:list={['carousel', { 'is-big': big }]} data-carousel>
-                  <div class="cv" style={`--ph-d:${phD};--ph-p:${phP}`}>
-                    <div
-                      class="strip"
-                      id={`strip-${i + 1}`}
-                      data-strip
-                      tabindex="0"
-                      role="region"
-                      aria-roledescription="Karussell"
-                      aria-label={title}
-                    >
-                      {pages.map((pg) => (
-                        <div class="page">{pg.map((k) => pic(k))}</div>
-                      ))}
-                    </div>
-                    <button class="tab tab--prev" type="button" data-dir="-1" aria-controls={`strip-${i + 1}`} aria-label="Vorherige Fotos" data-off>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
-                    </button>
-                    <button class="tab tab--next" type="button" data-dir="1" aria-controls={`strip-${i + 1}`} aria-label="Nächste Fotos" data-off>
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div class="row" style={`--sum:${sum.toFixed(4)};--n:${images.length}`}>
-                  {lines.map((l) => (
-                    <div
-                      class:list={['row-line', { 'row-line--solo': l.length === 1 }]}
-                      style={`--lsum:${l.reduce((a, k) => a + ratios[k]!, 0).toFixed(4)};--ln:${l.length}`}
-                    >
-                      {l.map((k) => pic(k))}
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div class="photos">
+                {carousel ? slider(desk, 'd', bigD) : <div class="v v--d block">{root(desk[0]!, 'd')}</div>}
+                {carousel ? slider(phone, 'p', true) : <div class="v v--p stack">{phone.map((p) => root(p, 'p'))}</div>}
+              </div>
             </div>
             <ul class="album-src" hidden data-album-src={key} data-count={images.length} data-title={title}>
               {items.map((photo) => (
@@ -292,7 +238,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
   import { initAlbumLinks } from '../scripts/open-album';
   initAlbumLinks();
 
-  // Karussell: seitenweise blättern. Halte-Punkte = Seiten (am Handy: einzelne Fotos, dort ist .page „display: contents“).
+  // Karussell: seitenweise blättern. Halte-Punkte = Seiten (Laptop und Handy haben je ein eigenes Karussell).
   // Pfeil-Laschen unsichtbar auf der ersten bzw. letzten Seite; Klick/Pfeiltaste = genau eine Seite weiter.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((car) => {
@@ -300,11 +246,17 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
     const prev = car.querySelector<HTMLButtonElement>('[data-dir="-1"]');
     const next = car.querySelector<HTMLButtonElement>('[data-dir="1"]');
     if (!strip || !prev || !next) return;
-    const stops = () => {
-      const pages = Array.from(strip.querySelectorAll<HTMLElement>('.page'));
-      return pages[0] && getComputedStyle(pages[0]).display === 'contents'
-        ? Array.from(strip.querySelectorAll<HTMLElement>('.shot[data-pfirst]'))
-        : pages;
+    const cv = car.querySelector<HTMLElement>('.cv')!;
+    const stops = () => Array.from(strip.querySelectorAll<HTMLElement>('.page'));
+    // Jede Seite füllt die Breite und ist so hoch, wie ihre Anordnung es verlangt: der Streifen nimmt die Höhe der
+    // gezeigten Seite an (sanft), die Pfeile stehen in deren Mitte.
+    const fit = (idx: number) => {
+      const page = stops()[idx];
+      const h = page?.firstElementChild?.getBoundingClientRect().height;
+      if (!h) return;
+      const pad = parseFloat(getComputedStyle(strip).paddingBottom) || 0;
+      strip.style.height = `${Math.round(h + pad)}px`;
+      cv.style.setProperty('--cur-h', `${Math.round(h)}px`);
     };
     const current = (s: HTMLElement[]) => {
       let best = 0;
@@ -319,6 +271,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
       if (pending !== null) return;
       const s = stops();
       const k = current(s);
+      fit(k);
       prev.toggleAttribute('data-off', k <= 0);
       next.toggleAttribute('data-off', k >= s.length - 1);
     };
@@ -336,6 +289,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
       strip.style.scrollSnapType = 'none';
       prev.toggleAttribute('data-off', idx <= 0);
       next.toggleAttribute('data-off', idx >= s.length - 1);
+      fit(idx);
       strip.scrollTo({ left: goal, behavior: reduced.matches ? 'instant' : 'smooth' });
       const watch = () => {
         if (token !== paging) return;
@@ -424,22 +378,71 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
     line-height: 1.45;
     color: var(--ink-soft);
   }
-  .row,
-  .carousel {
+  .photos {
     margin-top: clamp(1.25rem, 2.5vw, 2rem);
+    --cap: min(86svh, 960px);
+  }
+  /* Laptop- und Handy-Fassung stehen beide im HTML; je nach Breite wird eine gezeigt (versteckte Fotos laden nicht) */
+  .photos > .v--p {
+    display: none;
+  }
+  @media (max-width: 699.98px) {
+    .photos {
+      --cap: 66svh;
+    }
+    .photos > .v--d {
+      display: none;
+    }
+    .photos > .v--p {
+      display: block;
+    }
+    .photos > .v--p.stack {
+      display: grid;
+    }
   }
 
+  /* ---------- Anordnung: Baum aus Reihen (n--r, gleich hoch) und Spalten (n--c, gleich breit) ----------
+     Die Wurzel hat das Seitenverhältnis der ganzen Anordnung (--a) und füllt die Breite (höchstens --cap hoch).
+     Innen verteilt flex-grow die Fläche genau nach den Seitenverhältnissen (src/lib/arrange.ts); die Lücken schluckt
+     object-fit: cover mit ein, zwei Prozent Anschnitt. */
+  .root {
+    display: flex;
+    width: min(100%, calc(var(--cap) * var(--a)));
+    aspect-ratio: var(--a);
+  }
+  .root > :global(*) {
+    flex: 1 1 0px;
+  }
+  .n {
+    display: flex;
+    gap: var(--gap);
+    min-width: 0;
+    min-height: 0;
+  }
+  .n--r {
+    flex-direction: row;
+  }
+  .n--c {
+    flex-direction: column;
+  }
+  .n > :global(*) {
+    flex-basis: 0px;
+    flex-shrink: 1;
+  }
   .shot {
+    position: relative;
     display: block;
-    aspect-ratio: var(--r);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     background: var(--wall-3);
     cursor: zoom-in;
     outline-offset: 4px;
   }
   .shot :global(.shot-pic) {
+    position: absolute;
+    inset: 0;
     display: block;
-    width: 100%;
-    height: 100%;
   }
   .shot :global(img) {
     display: block;
@@ -447,54 +450,24 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
     height: 100%;
     object-fit: cover;
   }
-
-  /* ---------- Reihe (weniger als 5 Fotos): alle Fotos gleich hoch, füllen genau die Breite ----------
-     Höhe = (Breite − Lücken) / Summe der Seitenverhältnisse, höchstens --cap; ist das die Grenze, wird die Reihe schmaler
-     (max-width = Summe · --cap + Lücken) und bleibt links bündig. Ohne Skript, ohne Sprung beim Laden. */
-  .row {
-    --cap: min(78svh, 860px);
+  /* Laptop, bis 5 Fotos: die Anordnung mittig, falls sie wegen der Höhe nicht die ganze Breite füllt */
+  .block {
     display: flex;
-    align-items: flex-start;
+    justify-content: center;
+  }
+  /* Handy, bis 5 Fotos: alle untereinander, jedes über die volle Breite */
+  .stack {
     gap: var(--gap);
-    width: 100%;
-    max-width: calc(var(--sum) * var(--cap) + (var(--n) - 1) * var(--gap));
-  }
-  .row-line {
-    display: contents;
-  }
-  .row .shot {
-    flex: var(--r) 1 0px;
-    min-width: 0;
-  }
-  /* Handy: höchstens 2 Fotos je Reihe, jede Reihe für sich bündig; ein einzelnes Foto bekommt die ganze Breite (höchstens 70svh hoch) */
-  @media (max-width: 699.98px) {
-    .row {
-      display: grid;
-      max-width: none;
-    }
-    .row-line {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--gap);
-      width: 100%;
-      max-width: calc(var(--lsum) * var(--cap) + (var(--ln) - 1) * var(--gap));
-    }
-    .row-line--solo {
-      --cap: 70svh;
-    }
   }
 
-  /* ---------- Karussell (5 und mehr Fotos): Seiten zu je 3 Fotos ----------
-     Jede Seite ist genau so breit wie der Inhalt (flex: 0 0 100%) und zeigt ihre Fotos als bündige Reihe, alle gleich hoch
-     (Höhe = (Breite − Lücken) / Summe der Seitenverhältnisse, höchstens --cap; ist das die Grenze, wird die Reihe schmaler
-     und bleibt links oben bündig). Die Streifenhöhe ergibt sich aus der höchsten Seite (--ph: gleiche Rechnung, für die
-     Pfeile). Zwischen den Seiten steht die Foto-Lücke, so liegt beim Einrasten nie etwas vom Nachbarn im Bild. */
+  /* ---------- Karussell (6 und mehr Fotos): Seiten zu 3–5 Fotos (Handy: 1–2 untereinander) ----------
+     Jede Seite ist genau so breit wie der Inhalt und füllt sie mit ihrer Anordnung; der Streifen nimmt per Skript die
+     Höhe der gezeigten Seite an. Zwischen den Seiten steht die Foto-Lücke, beim Einrasten ist nie etwas vom Nachbarn
+     zu sehen. */
   .carousel {
     container-type: inline-size;
   }
   .cv {
-    --cap: min(70svh, 720px);
-    --ph: var(--ph-d);
     --tab-w: 40px;
     position: relative;
   }
@@ -511,6 +484,11 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
     /* kleine Mappen: kein Scrollbalken (blättern per Pfeil, Wischen, Tasten) */
     scrollbar-width: none;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .strip {
+      transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
   .strip::-webkit-scrollbar {
     display: none;
   }
@@ -518,17 +496,13 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
     flex: 0 0 100%;
     min-width: 0;
     display: flex;
+    justify-content: center;
     align-items: flex-start;
-    gap: var(--gap);
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
-  .page .shot {
-    flex: none;
-    width: calc(var(--r) * var(--ph));
-  }
 
-  /* „Scrollrad“: dünner Balken unter den Fotos, mit Abstand – nur bei großen Mappen (mehr als 3 Seiten).
+  /* „Scrollrad“: dünner Balken unter den Fotos, mit Abstand – nur bei großen Mappen (und am Handy immer).
      Firefox kennt nur die genormten Eigenschaften; Chrome/Safari würden damit den Balken wieder als flüchtigen
      Overlay-Balken zeichnen (am Mac unsichtbar), deshalb dort die ::-webkit-scrollbar-Regeln (sichtbar, 6px) */
   .is-big .strip {
@@ -553,11 +527,11 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
     border-radius: 3px;
   }
 
-  /* Pfeil-Laschen: schmale, halbtransparente Tafeln, senkrecht mittig zur höchsten Fotoreihe (nicht zum Scrollbalken).
+  /* Pfeil-Laschen: schmale, halbtransparente Tafeln, senkrecht mittig zur gezeigten Seite (--cur-h vom Skript).
      Breit genug (Seitenrand ≥ Lasche + 6px, ab ca. 1320px): außen im Rand neben den Fotos. Sonst auf den Foto-Kanten. */
   .tab {
     position: absolute;
-    top: calc(var(--ph) / 2);
+    top: calc(var(--cur-h, 20rem) / 2);
     transform: translateY(-50%);
     display: grid;
     place-items: center;
@@ -612,55 +586,9 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
     outline: 2px solid var(--ink);
     outline-offset: -4px;
   }
-
-  /* Handy: eine Seite = ein Foto, volle Breite, höchstens 62svh hoch, links oben bündig; jedes Foto ist ein eigener Halte-Punkt
-     (.page löst sich auf, die Fotos sind direkte Flex-Kinder). Der rechte Rand füllt die Breite auf genau 100 %.
-     Der Scrollbalken steht hier bei jeder Mappe. */
   @media (max-width: 699.98px) {
-    .cv {
-      --cap: 62svh;
-      --ph: var(--ph-p);
-    }
-    .strip {
-      gap: 0;
-      padding-bottom: 0.9rem;
-      scrollbar-width: auto;
-    }
-    .strip::-webkit-scrollbar {
-      display: block;
-      height: 6px;
-    }
-    .strip::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    .strip::-webkit-scrollbar-thumb {
-      background: var(--ink-soft);
-      border-radius: 3px;
-    }
-    .page {
-      display: contents;
-    }
-    /* Handy-Seiten (siehe pgroups): Fotos einer Seite füllen zusammen genau die Breite; nach jeder Seite die Lücke.
-       Ein einzelnes Hochformat wird höchstens --cap hoch, der Rest der Seite bleibt frei (kein Anschnitt des Nachbarn). */
-    .page .shot {
-      flex: none;
-      max-width: none;
-      width: calc((100cqw - (var(--pk) - 1) * var(--gap)) * var(--pw));
-      margin-right: var(--gap);
-      scroll-snap-align: none;
-      /* oben bündig: gleicher Abstand zum Titel wie bei allen Mappen */
-      align-self: flex-start;
-    }
-    .page .shot[data-pfirst] {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-    .page .shot[data-psolo] {
-      width: min(100cqw, calc(var(--cap) * var(--r)));
-      margin-right: calc(100cqw - min(100cqw, calc(var(--cap) * var(--r))) + var(--gap));
-    }
     .tab {
-      width: 40px;
+      width: 44px;
       height: 56px;
     }
   }

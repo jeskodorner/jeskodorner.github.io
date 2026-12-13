@@ -133,7 +133,7 @@
   --ph: #262421; /* Platzhalterfläche hinter Fotos, solange sie laden */
   --print: #1c1b19; /* Bildkarte im Portfolio-Stapel */
   --loop-btn-bg: rgb(20 19 18 / 0.85); /* Pause-Knopf auf Schleifenvideos */
-  --glass-hi: rgb(255 255 255 / 0.05); /* Kopfleiste (Glas): Lichtschein oben */
+  --glass-hi: rgb(255 255 255 / 0.05); /* ungenutzt seit 12.12.2026 (Kopfleiste ist einfarbig, vorher Glas): Lichtschein oben */
   --glass-edge: rgb(255 255 255 / 0.12); /* … Lichtkante oben */
   --glass-edge-2: rgb(255 255 255 / 0.04); /* … Kante unten */
   --glass-shadow-rgb: 0 0 0; /* … Schatten darunter */

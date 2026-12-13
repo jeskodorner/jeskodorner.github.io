@@ -56,20 +56,10 @@ const isCurrent = (match: string[]) => current(path, match);
     height: var(--header-h);
     display: flex;
     align-items: center;
-    /* „Liquid Glass“ in Beige (seit 06.12.2026): kräftig beige, stark unscharf, oben eine helle Lichtkante wie bei Glas,
-       unten statt einer Linie ein weicher Schatten. Vorher fast deckend mit dünner Linie, kurz ganz durchsichtig. */
-    background:
-      linear-gradient(180deg, var(--glass-hi), transparent 55%),
-      color-mix(in srgb, var(--wall) 76%, transparent);
-    /* über eine Variable: beim Bauen wurden die Filter sonst ohne Leerzeichen zusammengeschoben
-       („blur(22px)saturate(…)“) und vom Browser verworfen – die Leiste war dann gar nicht unscharf */
-    --glass: blur(24px) saturate(1.25) brightness(1.04);
-    -webkit-backdrop-filter: var(--glass);
-    backdrop-filter: var(--glass); /* zuletzt: beim Bauen bleibt nur die letzte der beiden Angaben übrig */
-    box-shadow:
-      inset 0 1px 0 var(--glass-edge),
-      inset 0 -1px 0 var(--glass-edge-2),
-      0 12px 28px -20px rgb(var(--glass-shadow-rgb) / 0.45);
+    /* Einfarbig seit 12.12.2026, vorher „Liquid Glass“ (durchscheinend, unscharf, Lichtkante, Schatten):
+       deckend in der Seitenfarbe, nur eine feine Linie unten. */
+    background: var(--wall);
+    box-shadow: inset 0 -1px 0 var(--line);
     view-transition-name: site-header;
   }
   .bar {
@@ -276,10 +266,6 @@ const isCurrent = (match: string[]) => current(path, match);
   @keyframes header-compact {
     to {
       height: calc(var(--header-h) - 0.5rem); /* vorher −1rem: zu knapp um den Menüknopf */
-      box-shadow:
-        inset 0 1px 0 var(--glass-edge),
-        inset 0 -1px 0 var(--glass-edge-2),
-        0 14px 30px -18px rgb(var(--glass-shadow-rgb) / 0.5);
     }
   }
 </style>

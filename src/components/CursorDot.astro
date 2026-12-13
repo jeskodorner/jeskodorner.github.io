@@ -113,10 +113,21 @@
         dot.classList.add('is-visible');
       }
     } catch {}
+    // Beim Scrollen gleiten Links unter der stehenden Maus durch: dann bleibt der Kreis klein.
+    // Groß wird er erst wieder, wenn die Maus wirklich bewegt wird (geänderte Koordinaten).
+    let scrolling = false;
+    const onScroll = () => {
+      scrolling = true;
+      dot.classList.remove('is-link');
+    };
+    addEventListener('scroll', onScroll, { capture: true, passive: true });
+    addEventListener('wheel', onScroll, { passive: true });
     addEventListener(
       'pointermove',
       (e) => {
         if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        if (scrolling && e.clientX === x && e.clientY === y) return;
+        scrolling = false;
         x = e.clientX;
         y = e.clientY;
         if (!frame) frame = requestAnimationFrame(draw);
