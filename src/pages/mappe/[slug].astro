@@ -28,6 +28,7 @@ import type { Gallery, GalleryImage } from '../../lib/galleries';
 import { photoData } from '../../lib/lightbox-data';
 import { cardImage } from '../../lib/og';
 import { tidyTitle, titleHtml } from '../../lib/text';
+import { longestWordEm } from '../../lib/titlefit';
 import { useTranslations, formatMonth } from '../../i18n';
 
 export async function getStaticPaths() {
@@ -96,7 +97,7 @@ const mappeVideo = g.entry.data.mappeVideo;
     <a class="back btn btn--small" href={`/portfolio/#werk-${werk}`} data-back>
       <Icon name="arrow-left" /> {t.back}
     </a>
-    <h1 class="display display-1 display-compact" set:html={titleHtml(title)} />
+    <h1 class="display display-1 display-compact fit"><span class="fit-t" style={`--lw: ${longestWordEm(title)}`} set:html={titleHtml(title)} /></h1>
     {meta && <p class="label muted">{meta}</p>}
     {beschreibung && <p class="mappe-text">{beschreibung}</p>}
   </section>

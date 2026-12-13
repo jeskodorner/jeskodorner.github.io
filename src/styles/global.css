@@ -220,6 +220,20 @@ html:not(.js) .js-only {
   font-size: clamp(2.4rem, 1.2rem + 4.5vw, 6.5rem);
   max-width: 14em;
 }
+/* Titel in Großbuchstaben (seit 13.12.2026): .fit-t höchstens so groß, dass sein längstes Wort (--lw, in em, beim Bauen
+   gerechnet, src/lib/titlefit.ts) in die Breite des Titels passt – sonst wurden lange Wörter wie „Ausstellungseröffnung“
+   am Handy mitten im Wort getrennt */
+.fit {
+  container-type: inline-size;
+}
+.fit > .fit-t {
+  display: block;
+  font-size: min(1em, calc(98cqi / var(--lw, 1)));
+  /* Buchstaben- und Wortabstand neu in der eigenen (evtl. kleineren) Größe rechnen – geerbt kämen sie in der Größe des
+     Titels an und die Buchstaben rutschten ineinander (Werte wie in melt.css) */
+  letter-spacing: calc(var(--melt-track-base) + var(--melt, 0) * var(--melt-track));
+  word-spacing: calc(var(--melt, 0) * var(--melt-word));
+}
 .display-3 {
   font-size: var(--fs-h3);
   line-height: 1.04; /* vorher 0,92 – zweizeilige Titel unten bei „Nächste Galerie“ stießen sonst aneinander */

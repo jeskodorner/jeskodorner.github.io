@@ -61,6 +61,9 @@ html
     .nb .display
   ) {
   --melt: var(--melt-base);
+  /* immer Großbuchstaben (Jesko 13.12.2026): die geschmolzenen Kleinbuchstaben sind kaum lesbar, die Großbuchstaben
+     (Menüpunkte) gut. Nur die Darstellung – die Texte selbst bleiben, wie sie geschrieben sind. */
+  text-transform: uppercase;
   font-style: normal;
   font-synthesis: none;
   font-variation-settings: 'YEAR' calc(1979 + var(--melt) * 56);
@@ -75,6 +78,7 @@ html
    Melodrama); nur der Schrift-Test (html[data-schrift]) setzt hier eine andere Schrift. */
 html :is(.card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display) {
   font-family: var(--font-card);
+  text-transform: uppercase;
 }
 
 /* Schrift-Test (?schrift=fett|fein, Skript in BaseHead.astro, Schalter in TestPanel.astro): Familjen Grotesk statt Libre

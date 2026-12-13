@@ -19,6 +19,7 @@ import JustifyNow from '../../components/JustifyNow.astro';
 import { responsive } from '../../lib/images';
 import { useTranslations } from '../../i18n';
 import { tidyTitle } from '../../lib/text';
+import { longestWordEm } from '../../lib/titlefit';
 import { cardImage } from '../../lib/og';
 import { getFilms, filmTeaser, filmUrl, filmPreview, filmAlt, type Film } from '../../lib/films';
 import { videoInfo } from '../../lib/video';
@@ -86,7 +87,7 @@ const bts = await Promise.all(
           <Icon name="arrow-left" /> {t.back}
         </a>
         <header class="intro">
-          <h1 class="display display-1 display-compact" style={`view-transition-name: ft-${film.id}`}>{tidyTitle(d.title)}</h1>
+          <h1 class="display display-1 display-compact fit" style={`view-transition-name: ft-${film.id}`}><span class="fit-t" style={`--lw: ${longestWordEm(d.title)}`}>{tidyTitle(d.title)}</span></h1>
           <div class="prose text">
             <Content />
           </div>

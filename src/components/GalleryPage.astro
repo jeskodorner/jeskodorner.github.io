@@ -14,6 +14,7 @@ import { cardImage } from '../lib/og';
 import { useTranslations, formatMonth } from '../i18n';
 import { site } from '../config/site';
 import { tidyTitle, titleHtml } from '../lib/text';
+import { longestWordEm } from '../lib/titlefit';
 
 export interface Props {
   gallery: Gallery;
@@ -81,7 +82,7 @@ const jsonLd = gallery.isUnlisted
           </a>
         )
       }
-      <h1 class="display display-1 display-compact title" style={`view-transition-name: gt-${gallery.slug}`} set:html={titleHtml(gallery.title)} />
+      <h1 class="display display-1 display-compact title fit" style={`view-transition-name: gt-${gallery.slug}`}><span class="fit-t" style={`--lw: ${longestWordEm(gallery.title)}`} set:html={titleHtml(gallery.title)} /></h1>
       {gallery.showDate && <p class="label muted">{formatMonth(gallery.date)}</p>}
       {gallery.description && <p class="band-lead">{gallery.description}</p>}
     </header>

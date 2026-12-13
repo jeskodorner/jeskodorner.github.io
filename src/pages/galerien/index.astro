@@ -8,6 +8,7 @@ import { preloadImage } from '../../lib/images';
 import { cardSizes } from '../../lib/sizes';
 import { useTranslations, formatMonth } from '../../i18n';
 import { tidyTitle, titleHtml } from '../../lib/text';
+import { longestWordEm } from '../../lib/titlefit';
 import { THEMEN } from '../../lib/themen';
 
 const t = useTranslations();
@@ -110,7 +111,7 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
                       maxWidth={isWide ? 2000 : big ? 1800 : 1200}
                     />
                   </span>
-                  <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
+                  <span class="card-title" style={`view-transition-name: gt-${g.slug}; --lw: ${longestWordEm(g.title)}`} set:html={titleHtml(g.title)} />
                   {/* Unter dem Titel nur Monat und Jahr; geschütztes Leerzeichen: nie zwischen Monat und Jahr umbrechen */}
                   {g.showDate && <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>}
                 </a>
@@ -304,7 +305,7 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     margin-bottom: clamp(1.75rem, 3vw, 3rem);
   }
   .cards--big .card-title {
-    font-size: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
+    --ct: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
   }
   /* Breites Album: eine ganze Reihe für sich (justify-layout.js behandelt es als Zeilenumbruch). Foto im Originalformat,
      nur in der Höhe begrenzt (zugeschnitten am Fokuspunkt des Titelbilds); Titel und Datum wie bei den anderen Kacheln */
@@ -316,7 +317,7 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     object-fit: cover;
   }
   .card-item[data-wide] .card-title {
-    font-size: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
+    --ct: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
   }
   /* Filter: ausgeblendete Karten und leere Reihen (display:flex der Liste würde `hidden` sonst überstimmen) */
   .cards[hidden],
@@ -331,6 +332,8 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     flex-grow: calc(var(--r) * 100);
     flex-basis: calc(var(--r) * var(--row));
     min-width: 0;
+    /* Maß für den Kartentitel (cqi = Breite der Kachel) */
+    container-type: inline-size;
   }
   .card {
     display: grid;
@@ -361,7 +364,10 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     font-weight: var(--display-wght);
     font-synthesis-weight: none;
     /* seit 12.12.2026 gut ein Fünftel größer (vorher clamp(1.15rem, 0.95rem + 0.7vw, 1.75rem)) */
-    font-size: clamp(1.4rem, 1.15rem + 0.85vw, 2.15rem);
+    --ct: clamp(1.4rem, 1.15rem + 0.85vw, 2.15rem);
+    /* höchstens so groß, dass das längste Wort (--lw, in em, beim Bauen gerechnet) in die Kachel passt – Titel in
+       Großbuchstaben (seit 13.12.2026) werden sonst mitten im Wort getrennt */
+    font-size: min(var(--ct), calc(98cqi / var(--lw, 1)));
     line-height: 1;
     letter-spacing: -0.005em;
     text-wrap: pretty;
