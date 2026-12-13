@@ -19,7 +19,9 @@ export interface Props {
   note?: string;
 }
 
-const { title, url, note } = Astro.props;
+const { title: rawTitle, url, note } = Astro.props;
+// gewollte Zeilenumbrüche im Titel nicht in Betreff und Text der E-Mail übernehmen
+const title = rawTitle.replace(/\s+/g, ' ').trim();
 const t = useTranslations();
 const firstName = site.name.split(' ')[0];
 ---

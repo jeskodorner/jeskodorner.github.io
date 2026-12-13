@@ -648,8 +648,8 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor
       width: calc((100cqw - (var(--pk) - 1) * var(--gap)) * var(--pw));
       margin-right: var(--gap);
       scroll-snap-align: none;
-      /* Seiten unterschiedlicher Höhe stehen mittig im gleich hohen Feld */
-      align-self: center;
+      /* oben bündig: gleicher Abstand zum Titel wie bei allen Mappen */
+      align-self: flex-start;
     }
     .page .shot[data-pfirst] {
       scroll-snap-align: start;

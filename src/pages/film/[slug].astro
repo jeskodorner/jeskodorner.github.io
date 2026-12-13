@@ -94,7 +94,7 @@ const bts = await Promise.all(
           {
             d.anfrage && (
               <p class="actions">
-                <EmailLink class="btn btn--solid" text={t.film.request} subject={t.film.requestSubject(d.title)} />
+                <EmailLink class="btn btn--solid" text={t.film.request} subject={t.film.requestSubject(d.title.replace(/\s+/g, ' ').trim())} />
               </p>
             )
           }

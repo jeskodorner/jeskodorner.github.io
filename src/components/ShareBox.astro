@@ -16,7 +16,9 @@ export interface Props {
   compact?: boolean;
 }
 
-const { url, title, template, compact = false } = Astro.props;
+const { url, title: rawTitle, template, compact = false } = Astro.props;
+// Titel aus dem CMS können Zeilenumbrüche enthalten (gewollter Umbruch in der Überschrift) – im Teilen-Text nicht
+const title = rawTitle.replace(/\s+/g, ' ').trim();
 const t = useTranslations();
 const text = fillShareText(template, title, url);
 const whatsapp = `https://wa.me/?text=${encodeURIComponent(text)}`;

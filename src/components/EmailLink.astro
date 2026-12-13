@@ -41,7 +41,8 @@ const rev = (s: string) => [...s].reverse().join('');
     const rev = (s = '') => [...s].reverse().join('');
     const address = `${rev(a.dataset.u)}@${rev(a.dataset.d)}`;
     const params = [
-      a.dataset.subject && `subject=${encodeURIComponent(a.dataset.subject)}`,
+      // Zeilenumbrüche aus Titeln (gewollter Umbruch in der Überschrift) gehören nicht in den Betreff
+      a.dataset.subject && `subject=${encodeURIComponent(a.dataset.subject.replace(/\s+/g, ' ').trim())}`,
       a.dataset.body && `body=${encodeURIComponent(a.dataset.body)}`,
     ].filter(Boolean);
     a.href = `mailto:${address}${params.length ? `?${params.join('&')}` : ''}`;
