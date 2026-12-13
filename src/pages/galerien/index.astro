@@ -8,10 +8,12 @@ import { preloadImage } from '../../lib/images';
 import { cardSizes } from '../../lib/sizes';
 import { useTranslations, formatMonth } from '../../i18n';
 import { tidyTitle, titleHtml } from '../../lib/text';
-import { longestWordEm } from '../../lib/titlefit';
+import { galleryCardLw } from '../../lib/titlewidths';
 import { THEMEN } from '../../lib/themen';
 
 const t = useTranslations();
+// Alle Kartentitel gleich groß (13.12.2026): ein --lw für die ganze Seite = breitestes Wort aller Galerietitel
+const lw = await galleryCardLw();
 const all = await getPublicGalleries();
 // „Groß in der Galerie zeigen“ (CMS, seit 06.12.2026): diese Alben vorne in eigenen Reihen mit großen Titelbildern,
 // danach alle übrigen wie bisher (jeweils nach Datum, das neueste zuerst)
@@ -81,7 +83,7 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
   }
 
   <!-- Alle Galerien wie in Lightroom in gleich hohen, randvollen Reihen; ein Klick öffnet das Album -->
-  <div class="container container--wide">
+  <div class="container container--wide" style={`--lw: ${lw}`}>
     {
       groups.map(({ list, big }) => (
         <ul class:list={['cards', { 'cards--big': big }]} role="list" data-justify>
@@ -111,7 +113,7 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
                       maxWidth={isWide ? 2000 : big ? 1800 : 1200}
                     />
                   </span>
-                  <span class="card-title" style={`view-transition-name: gt-${g.slug}; --lw: ${longestWordEm(g.title)}`} set:html={titleHtml(g.title)} />
+                  <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
                   {/* Unter dem Titel nur Monat und Jahr; geschütztes Leerzeichen: nie zwischen Monat und Jahr umbrechen */}
                   {g.showDate && <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>}
                 </a>
@@ -287,10 +289,16 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
      Breite ∝ Seitenverhältnis (flex-grow). scripts/justify.ts füllt jede Reihe, ohne JS bleibt die letzte ungestreckt (::after). */
   .cards {
     /* am Handy höhere Reihen (seit 11.12.2026): vorher 118 px – Karten wurden 111 px schmal, das Datum ragte hinaus */
-    --row: clamp(165px, 45px + 19vw, 340px);
+    --row: clamp(175px, 50px + 22vw, 400px);
     /* So schmal wird kein Titelbild (Hochformate bleiben groß genug, der Titel passt darunter) */
     /* seit 12.12.2026 am Handy 46 vw statt 42 vw (größere Titel: „Photoautomat“ brach sonst mitten im Wort) */
-    --min-w: clamp(150px, 46vw, 200px);
+    /* schmalste Kachel der normalen Reihen; auch die Obergrenze der Kartentitel (.card-title), in allen Reihen gleich */
+    --card-min: clamp(150px, 46vw, 260px);
+    /* Titelgröße (13.12.2026) einmal hier gerechnet, damit Titel und Datum (.card-meta) sie teilen; --lw kommt vom
+       Behälter der Reihen, --ct gilt für alle Kartentitel gleich */
+    --ct: clamp(1.4rem, 1.15rem + 0.85vw, 2.15rem);
+    --ctf: min(var(--ct), calc(0.98 * var(--card-min) / var(--lw, 1)));
+    --min-w: var(--card-min);
     list-style: none;
     padding: 0;
     display: flex;
@@ -304,9 +312,6 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     --min-w: clamp(200px, 60vw, 320px);
     margin-bottom: clamp(1.75rem, 3vw, 3rem);
   }
-  .cards--big .card-title {
-    --ct: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
-  }
   /* Breites Album: eine ganze Reihe für sich (justify-layout.js behandelt es als Zeilenumbruch). Foto im Originalformat,
      nur in der Höhe begrenzt (zugeschnitten am Fokuspunkt des Titelbilds); Titel und Datum wie bei den anderen Kacheln */
   .card-item[data-wide] {
@@ -315,9 +320,6 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
   .card-item[data-wide] .card-frame :global(img) {
     max-height: min(78svh, 900px);
     object-fit: cover;
-  }
-  .card-item[data-wide] .card-title {
-    --ct: clamp(1.5rem, 1rem + 1.4vw, 2.6rem);
   }
   /* Filter: ausgeblendete Karten und leere Reihen (display:flex der Liste würde `hidden` sonst überstimmen) */
   .cards[hidden],
@@ -332,8 +334,6 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     flex-grow: calc(var(--r) * 100);
     flex-basis: calc(var(--r) * var(--row));
     min-width: 0;
-    /* Maß für den Kartentitel (cqi = Breite der Kachel) */
-    container-type: inline-size;
   }
   .card {
     display: grid;
@@ -364,12 +364,13 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
     font-weight: var(--display-wght);
     font-synthesis-weight: none;
     /* seit 12.12.2026 gut ein Fünftel größer (vorher clamp(1.15rem, 0.95rem + 0.7vw, 1.75rem)) */
-    --ct: clamp(1.4rem, 1.15rem + 0.85vw, 2.15rem);
-    /* höchstens so groß, dass das längste Wort (--lw, in em, beim Bauen gerechnet) in die Kachel passt – Titel in
-       Großbuchstaben (seit 13.12.2026) werden sonst mitten im Wort getrennt */
-    font-size: min(var(--ct), calc(98cqi / var(--lw, 1)));
+    /* Alle Kartentitel gleich groß (13.12.2026, Jeskos Wunsch „gleiche Schriften immer gleich groß“) – auch in den „groß“-
+       Reihen und bei breiten Karten (dort entfallen die eigenen --ct). Höchstens so groß, dass das breiteste Wort ALLER
+       Titel (--lw, in em, beim Bauen gerechnet, src/lib/titlewidths.ts) in die schmalste Kachel passt (--min-w der
+       normalen .cards): Titel in Großbuchstaben werden sonst mitten im Wort getrennt. Kein cqi je Kachel: sonst wären
+       breite Karten wieder größer. Buchstaben- und Wortabstand kommen aus melt.css (Stufe klein). */
+    font-size: var(--ctf);
     line-height: 1;
-    letter-spacing: -0.005em;
     text-wrap: pretty;
     overflow-wrap: break-word;
     /* keine automatische Silbentrennung mehr („Photoauto-mat“) – bewusste Umbrüche nur per Enter im CMS */
@@ -378,7 +379,10 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
   .card-meta {
     white-space: nowrap;
     color: var(--ink-soft);
-    font-size: clamp(0.72rem, 0.66rem + 0.25vw, var(--fs-xs));
+    /* Monat und Jahr sichtbar kleiner als der Titel (13.12.2026). Die geschmolzenen Titel-Großbuchstaben sind nur gut
+       halb so hoch wie ihre Schriftgröße, die des Datums fast drei Viertel – darum 0,45 statt eines „ehrlichen“
+       Verhältnisses; nie kleiner als 0,68rem (noch lesbar) */
+    font-size: max(0.68rem, calc(var(--ctf) * 0.45));
   }
   @media (hover: hover) {
     .card:hover :global(img) {

@@ -222,7 +222,8 @@ html:not(.js) .js-only {
 }
 /* Titel in Großbuchstaben (seit 13.12.2026): .fit-t höchstens so groß, dass sein längstes Wort (--lw, in em, beim Bauen
    gerechnet, src/lib/titlefit.ts) in die Breite des Titels passt – sonst wurden lange Wörter wie „Ausstellungseröffnung“
-   am Handy mitten im Wort getrennt */
+   am Handy mitten im Wort getrennt. Seit 13.12.2026 gilt --lw für das breiteste Wort ALLER Galerie-, Mappen- und Filmtitel
+   (src/lib/titlewidths.ts, Stufe Überschrift): so ist der Seitentitel auf allen diesen Seiten gleich groß. */
 .fit {
   container-type: inline-size;
 }

@@ -7,7 +7,6 @@ import type { ImageMetadata } from 'astro';
 import Icon from './Icon.astro';
 import Picture from './Picture.astro';
 import { tidyTitle, titleHtml } from '../lib/text';
-import { longestWordEm } from '../lib/titlefit';
 
 interface Item {
   url: string;
@@ -22,14 +21,20 @@ export interface Props {
   nextLabel: string;
   /** Name der Navigation für Screenreader, z. B. „Weitere Galerien“ */
   label: string;
+  /** Breite des breitesten Worts aller Titel dieser Liste in em (Stufe klein, src/lib/titlewidths.ts): gibt allen
+   *  Nachbar-Titeln dieser Art dieselbe Größe (13.12.2026) */
+  lw: number;
+  /** größtes Seitenverhältnis (Breite/Höhe) der Vorschaubilder dieser Liste: so viel Platz bleibt dem Titel im ungünstigsten
+   *  Fall, damit alle Titel unabhängig vom eigenen Bild gleich groß sind */
+  ratio: number;
 }
 
-const { prev, next, prevLabel, nextLabel, label } = Astro.props;
+const { prev, next, prevLabel, nextLabel, label, lw, ratio } = Astro.props;
 ---
 
 {
   (prev || next) && (
-    <nav class="neighbours container container--wide" aria-label={label}>
+    <nav class="neighbours container container--wide" aria-label={label} style={`--lw: ${lw}; --nb-r: ${ratio}`}>
       {prev && (
         <a class="nb nb--prev" href={prev.url}>
           <span class="label muted">
@@ -38,7 +43,7 @@ const { prev, next, prevLabel, nextLabel, label } = Astro.props;
           <span class="nb-body">
             {prev.img && <Picture src={prev.img.src} alt="" sizes="240px" color={prev.img.color} lqip={prev.img.lqip} class="nb-img" />}
             <span class="display display-3 nb-t">
-              <span style={`--lw: ${longestWordEm(prev.title)}`} set:html={titleHtml(prev.title)} />
+              <span set:html={titleHtml(prev.title)} />
             </span>
           </span>
         </a>
@@ -50,7 +55,7 @@ const { prev, next, prevLabel, nextLabel, label } = Astro.props;
           </span>
           <span class="nb-body">
             <span class="display display-3 nb-t">
-              <span style={`--lw: ${longestWordEm(next.title)}`} set:html={titleHtml(next.title)} />
+              <span set:html={titleHtml(next.title)} />
             </span>
             {next.img && <Picture src={next.img.src} alt="" sizes="240px" color={next.img.color} lqip={next.img.lqip} class="nb-img" />}
           </span>
@@ -74,6 +79,8 @@ const { prev, next, prevLabel, nextLabel, label } = Astro.props;
   }
   .nb--next .nb-body {
     justify-content: flex-end;
+    /* sonst schrumpft die Zeile in der rechtsbündigen Spalte auf die Breite ihres Inhalts (Titel hatte Breite 0) */
+    width: 100%;
   }
   @media (min-width: 760px) {
     .neighbours {
@@ -84,6 +91,8 @@ const { prev, next, prevLabel, nextLabel, label } = Astro.props;
     }
   }
   .nb {
+    --nb-h: clamp(72px, 9vw, 130px);
+    container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
@@ -96,14 +105,20 @@ const { prev, next, prevLabel, nextLabel, label } = Astro.props;
     overflow-wrap: break-word;
     hyphens: manual;
   }
-  /* Titel in Großbuchstaben (seit 13.12.2026): höchstens so groß, dass das längste Wort (--lw, in em, beim Bauen
-     gerechnet) in den Platz neben dem Bild passt – sonst wurde z. B. „Ausstellungseröffnung“ mitten im Wort getrennt */
+  /* Titel in Großbuchstaben (seit 13.12.2026): höchstens so groß, dass das breiteste Wort ALLER Titel dieser Liste (--lw,
+     in em, beim Bauen gerechnet) in den Platz neben dem Bild passt – sonst wurde z. B. „Ausstellungseröffnung“ mitten im
+     Wort getrennt. Beide Titel sind gleich breit (flex 1 1 0), also hat jeder dieselbe Größe, auf allen Seiten gleich. */
   .nb-t {
     flex: 1 1 0;
-    container-type: inline-size;
   }
   .nb-t > span {
-    font-size: min(1em, calc(98cqi / var(--lw, 1)));
+    /* Platz = Breite der Spalte (.nb, cqi) – Lücke – das breiteste Vorschaubild der Liste (Höhe × --nb-r): so hängt die
+       Größe nicht vom eigenen Bild ab, und „Nächstes“ und „Vorheriges“ sind auf allen Seiten gleich groß */
+    font-size: min(1em, calc(0.98 * (100cqi - 1.25rem - var(--nb-h) * var(--nb-r, 1.5)) / var(--lw, 1)));
+    /* Buchstaben- und Wortabstand neu in der eigenen (evtl. kleineren) Größe rechnen – geerbt kämen sie in der Größe des
+       Titels an (Werte wie in melt.css, Stufe klein) */
+    letter-spacing: calc(var(--melt-track-base) + var(--melt, 0) * var(--melt-track));
+    word-spacing: calc(var(--melt, 0) * var(--melt-word));
   }
   .nb .label {
     display: inline-flex;
@@ -125,7 +140,7 @@ const { prev, next, prevLabel, nextLabel, label } = Astro.props;
   .nb :global(.nb-img) {
     object-fit: cover;
     width: auto;
-    height: clamp(72px, 9vw, 130px);
+    height: var(--nb-h);
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.08),
       0 8px 20px -8px rgb(0 0 0 / 0.32);

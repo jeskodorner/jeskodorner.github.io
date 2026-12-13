@@ -10,7 +10,8 @@
    Genau DREI Schmelzgrade (Jeskos Wunsch: nicht viele verschiedene), unten in :root:
      Name (Startseite, Menü, Logo, Fußzeile)           --melt-name  0,3   am wenigsten geschmolzen
      Überschriften (.display, .subhead, .prose h2)      --melt-head  0,6
-     Klein (Menüpunkte, Kopfzeilen-Menü, Portfolio-Titel) --melt-small 0,85  am stärksten
+     Klein (Menüpunkte, Kopfzeilen-Menü, Portfolio-Titel, seit 13.12.2026 auch alle kleinen Titel: Karten, Listen,
+            Nachbar-Links, Startseite, Großansicht)         --melt-small 0,85  am stärksten
    Mit Maus schmilzt jeder Link (und jeder Titel in einem überfahrenen Link) beim Überfahren und bei Tastaturfokus um
    --melt-step weiter, höchstens bis 1. Weil --melt registriert ist, lässt es sich weich überblenden. */
 
@@ -41,17 +42,27 @@
 :where(.display, .subhead, .prose h2) {
   --melt-base: var(--melt-head);
 }
-:where(.work-title, .nav-desktop a, .bm-list a) {
+:where(.work-title, .nav-desktop a, .bm-list a, .card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display) {
   --melt-base: var(--melt-small);
 }
 :where(.logo, .bm-name, .wordmark) {
   --melt-base: var(--melt-name);
 }
 
-/* Alles, was in Climate Crisis steht (und nur das). Die feinen Titel (kleine Karten, Listen, nächstes / vorheriges Album …)
-   sind ausgenommen (nächste Regel: --font-card, ungeschmolzen). */
+/* Alles, was in Climate Crisis steht (und nur das). Seit 13.12.2026 schmelzen auch die kleinen Titel (Karten, Listen,
+   nächstes / vorheriges Album, Startseite, Großansicht) – in der kleinen Stufe (--melt-small). Vorher waren sie
+   ausgenommen und standen ungeschmolzen, fast ohne Enge. */
 html
-  :is(.logo, .bm-name, .wordmark, .display, .subhead, .prose h2, .work-title, .nav-desktop a, .bm-list a):not(
+  :is(
+    .logo,
+    .bm-name,
+    .wordmark,
+    .display,
+    .subhead,
+    .prose h2,
+    .work-title,
+    .nav-desktop a,
+    .bm-list a,
     .card-title,
     .film-title,
     .hs-title,
@@ -75,7 +86,8 @@ html
 }
 
 /* Kleine Titel (Karten, Listen, Nachbar-Links): --font-card – seit 12.12.2026 wie alle Titel Climate Crisis (vorher
-   Melodrama); nur der Schrift-Test (html[data-schrift]) setzt hier eine andere Schrift. */
+   Melodrama), seit 13.12.2026 auch geschmolzen (Hauptregel oben); nur der Schrift-Test (html[data-schrift]) setzt hier
+   eine andere Schrift. */
 html :is(.card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display) {
   font-family: var(--font-card);
   text-transform: uppercase;
@@ -98,6 +110,10 @@ html[data-schrift] :is(.card-title, .film-title, .hs-title, .hs-dash, .jd-d-titl
   font-style: normal;
   font-synthesis: none;
   font-variation-settings: normal;
+  /* ohne Schmelzen (13.12.2026): die Enge und die Kontur der Hauptregel gelten nur für Climate Crisis */
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-text-stroke: 0;
 }
 
 /* Mit Maus (und bei Tastaturfokus): Links schmelzen beim Überfahren weiter, langsam. Gilt für Links in Climate Crisis
@@ -107,23 +123,15 @@ html[data-schrift] :is(.card-title, .film-title, .hs-title, .hs-dash, .jd-d-titl
     :is(
       a:is(.logo, .bm-name, .display, .work-title, .nav-desktop a, .bm-list a):hover,
       a:is(.logo, .bm-name, .display, .work-title, .nav-desktop a, .bm-list a):focus-visible,
-      a:hover :is(.logo, .bm-name, .display, .subhead, .work-title),
-      a:focus-visible :is(.logo, .bm-name, .display, .subhead, .work-title)
-    ):not(.card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display) {
+      a:hover :is(.logo, .bm-name, .display, .subhead, .work-title, .card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display),
+      a:focus-visible :is(.logo, .bm-name, .display, .subhead, .work-title, .card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display)
+    ) {
     --melt: min(1, calc(var(--melt-base) + var(--melt-step)));
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   html
-    :is(.logo, .bm-name, .display, .work-title, .nav-desktop a, .bm-list a, .subhead):not(
-      .card-title,
-      .film-title,
-      .hs-title,
-      .hs-dash,
-      .jd-d-title,
-      .board-num,
-      .nb .display
-    ) {
+    :is(.logo, .bm-name, .display, .work-title, .nav-desktop a, .bm-list a, .subhead, .card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display) {
     transition:
       --melt 0.9s cubic-bezier(0.16, 1, 0.3, 1),
       background-color 0.2s,

@@ -19,7 +19,7 @@ import JustifyNow from '../../components/JustifyNow.astro';
 import { responsive } from '../../lib/images';
 import { useTranslations } from '../../i18n';
 import { tidyTitle } from '../../lib/text';
-import { longestWordEm } from '../../lib/titlefit';
+import { filmNeighbourLw, filmNeighbourRatio, pageTitleLw } from '../../lib/titlewidths';
 import { cardImage } from '../../lib/og';
 import { getFilms, filmTeaser, filmUrl, filmPreview, filmAlt, type Film } from '../../lib/films';
 import { videoInfo } from '../../lib/video';
@@ -44,6 +44,10 @@ const { film, prev, next } = Astro.props;
 const nextPreview = next && filmPreview(next);
 const prevPreview = prev && filmPreview(prev);
 const t = useTranslations();
+// gemeinsame Titelgrößen (13.12.2026): breitestes Wort aller Titel dieser Art
+const nbLw = await filmNeighbourLw();
+const nbRatio = await filmNeighbourRatio();
+const h1Lw = await pageTitleLw();
 const { Content } = await render(film);
 const d = film.data;
 const playerSizes = '(min-width: 1000px) 56vw, 92vw';
@@ -87,7 +91,7 @@ const bts = await Promise.all(
           <Icon name="arrow-left" /> {t.back}
         </a>
         <header class="intro">
-          <h1 class="display display-1 display-compact fit" style={`view-transition-name: ft-${film.id}`}><span class="fit-t" style={`--lw: ${longestWordEm(d.title)}`}>{tidyTitle(d.title)}</span></h1>
+          <h1 class="display display-1 display-compact fit" style={`view-transition-name: ft-${film.id}`}><span class="fit-t" style={`--lw: ${h1Lw}`}>{tidyTitle(d.title)}</span></h1>
           <div class="prose text">
             <Content />
           </div>
@@ -153,6 +157,8 @@ const bts = await Promise.all(
     label="Weitere Filme"
     prevLabel={t.film.prev}
     nextLabel={t.film.next}
+    lw={nbLw}
+    ratio={nbRatio}
     prev={prev && { url: filmUrl(prev), title: prev.data.title, img: prevPreview && { src: prevPreview.src } }}
     next={next && { url: filmUrl(next), title: next.data.title, img: nextPreview && { src: nextPreview.src } }}
   />

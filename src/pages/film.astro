@@ -139,14 +139,14 @@ const first = films.map(filmPreview).find(Boolean);
     height: 100%;
     background: var(--c);
   }
-  /* Titel klein wie in der Galerie-Übersicht – nur „Film“ oben ist groß */
+  /* Titel klein wie in der Galerie-Übersicht – nur „Film“ oben ist groß. Enge und Schmelzen (Stufe klein) kommen seit
+     13.12.2026 aus melt.css, nicht mehr von hier. */
   .film-title {
     font-family: var(--font-display);
     font-weight: var(--display-wght);
     font-synthesis-weight: none;
     font-size: clamp(1.5rem, 1.15rem + 1vw, 2.25rem);
     line-height: 1;
-    letter-spacing: -0.005em;
     text-wrap: pretty;
   }
   .film-tags {

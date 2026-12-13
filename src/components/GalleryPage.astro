@@ -14,7 +14,7 @@ import { cardImage } from '../lib/og';
 import { useTranslations, formatMonth } from '../i18n';
 import { site } from '../config/site';
 import { tidyTitle, titleHtml } from '../lib/text';
-import { longestWordEm } from '../lib/titlefit';
+import { galleryNeighbourLw, galleryNeighbourRatio, pageTitleLw } from '../lib/titlewidths';
 
 export interface Props {
   gallery: Gallery;
@@ -23,6 +23,10 @@ export interface Props {
 const { gallery } = Astro.props;
 const t = useTranslations();
 const { prev, next } = await getNeighbours(gallery);
+// gemeinsame Titelgrößen (13.12.2026): breitestes Wort aller Titel dieser Art
+const nbLw = await galleryNeighbourLw();
+const nbRatio = await galleryNeighbourRatio();
+const h1Lw = await pageTitleLw();
 const og = cardImage(`album/${gallery.slug}`, gallery.cover.alt);
 const absUrl = new URL(gallery.url, Astro.site ?? site.url).href;
 const hasBody = Boolean(gallery.entry.body?.trim());
@@ -82,7 +86,7 @@ const jsonLd = gallery.isUnlisted
           </a>
         )
       }
-      <h1 class="display display-1 display-compact title fit" style={`view-transition-name: gt-${gallery.slug}`}><span class="fit-t" style={`--lw: ${longestWordEm(gallery.title)}`} set:html={titleHtml(gallery.title)} /></h1>
+      <h1 class="display display-1 display-compact title fit" style={`view-transition-name: gt-${gallery.slug}`}><span class="fit-t" style={`--lw: ${h1Lw}`} set:html={titleHtml(gallery.title)} /></h1>
       {gallery.showDate && <p class="label muted">{formatMonth(gallery.date)}</p>}
       {gallery.description && <p class="band-lead">{gallery.description}</p>}
     </header>
@@ -139,6 +143,8 @@ const jsonLd = gallery.isUnlisted
     label="Weitere Alben"
     prevLabel={t.galleries.prev}
     nextLabel={t.galleries.next}
+    lw={nbLw}
+    ratio={nbRatio}
     prev={prev && { url: prev.url, title: prev.title, img: { src: prev.cover.src, color: prev.cover.color, lqip: prev.cover.lqip } }}
     next={next && { url: next.url, title: next.title, img: { src: next.cover.src, color: next.cover.color, lqip: next.cover.lqip } }}
   />
