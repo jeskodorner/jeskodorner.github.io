@@ -84,6 +84,8 @@
   /* der Name „JESKO DORNER“ (Startseite, Menü, Logo, Fußzeile): Climate Crisis (seit 12.12.2026; 20.–12.2026 Migha Black) */
   --font-name: 'Climate Crisis', 'Migha Black', 'Arial Narrow', sans-serif;
   /* Text, Knöpfe, Etiketten: Libre Franklin (Franklin Gothic, Zeitungs- und Magazinklassiker); vorher Archivo */
+  /* Feine Kartentitel (melt.css): Melodrama; im Schrift-Test (html[data-schrift]) Basteleur */
+  --font-card: 'Melodrama', 'Didot', 'Bodoni 72', Georgia, serif;
   --font-sans: 'Libre Franklin Variable', 'Franklin Gothic Medium', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Fließende Schriftgrößen 360 px → 2560 px */

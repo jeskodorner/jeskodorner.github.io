@@ -75,7 +75,26 @@ html
    die Schrift feiner sein als die Überschrift der Seite. --font-display ist Climate Crisis, deshalb die Schriftliste
    ausgeschrieben. Gewicht, Größe und Abstand kommen weiter von den Seiten selbst. */
 html :is(.card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display) {
-  font-family: 'Melodrama', 'Didot', 'Bodoni 72', Georgia, serif;
+  font-family: var(--font-card);
+}
+
+/* Schrift-Test (?schrift=fett|fein, Skript in BaseHead.astro, Schalter in TestPanel.astro): Familjen Grotesk statt Libre
+   Franklin für den Text, Basteleur statt Melodrama für die feinen Titel. Basteleur hat nur einen Schnitt je Familie:
+   keine Stärke, keine Achsen, keine künstlich gerechnete Fettung oder Schräge. */
+html[data-schrift] {
+  --font-sans: 'Familjen Grotesk', 'Libre Franklin Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+html[data-schrift='fett'] {
+  --font-card: 'Basteleur Fett', 'Melodrama', 'Didot', 'Bodoni 72', Georgia, serif;
+}
+html[data-schrift='fein'] {
+  --font-card: 'Basteleur Fein', 'Melodrama', 'Didot', 'Bodoni 72', Georgia, serif;
+}
+html[data-schrift] :is(.card-title, .film-title, .hs-title, .hs-dash, .jd-d-title, .board-num, .nb .display) {
+  font-weight: normal;
+  font-style: normal;
+  font-synthesis: none;
+  font-variation-settings: normal;
 }
 
 /* Mit Maus (und bei Tastaturfokus): Links schmelzen beim Überfahren weiter, langsam. Gilt für Links in Climate Crisis

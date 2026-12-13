@@ -86,7 +86,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <script is:inline>
   document.documentElement.classList.add('js');
   // Test-Umschalter (versteckt, src/components/TestPanel.astro): ?farbe=blau|a|b|warm|0 (nacht = Standard) und ?bg=0|1|2|3|4|seite werden in
-  // localStorage „jd-test“ gemerkt (dazu ?druck=0|riso|buchstabe)
+  // localStorage „jd-test“ gemerkt (dazu ?druck=0|riso|buchstabe und ?schrift=0|fett|fein)
   // und auf jeder Seite angewendet; ?test=0 beendet den Test.
   try {
     var d = document.documentElement;
@@ -95,20 +95,23 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     var f = u.searchParams.get('farbe');
     var b = u.searchParams.get('bg');
     var dr = u.searchParams.get('druck');
+    var sc = u.searchParams.get('schrift');
     if (u.searchParams.get('test') === '0') {
       localStorage.removeItem('jd-test');
     } else {
       var st = null;
       try { st = JSON.parse(localStorage.getItem('jd-test') || 'null'); } catch (e) {}
-      if (f !== null || b !== null || dr !== null) {
+      if (f !== null || b !== null || dr !== null || sc !== null) {
         st = st && typeof st === 'object' ? st : {};
         if (/^(blau|a|b|nacht|warm|0)$/.test(f)) st.farbe = f === 'nacht' ? '0' : f; // „nacht“ ist seit 12.12.2026 der Standard (alte Links)
         if (/^([0-4]|seite)$/.test(b)) st.bg = b;
         if (/^(0|riso|buchstabe)$/.test(dr)) st.druck = dr;
+        if (/^(0|fett|fein)$/.test(sc)) st.schrift = sc;
         localStorage.setItem('jd-test', JSON.stringify(st));
         u.searchParams.delete('farbe');
         u.searchParams.delete('bg');
         u.searchParams.delete('druck');
+        u.searchParams.delete('schrift');
         history.replaceState(null, '', u.pathname + u.search + u.hash);
       }
       if (st) {
@@ -124,6 +127,8 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         else if (/^[1-4]$/.test(st.bg)) d.dataset.bg = st.bg;
         // „Druckfehler mit Absicht“ (src/styles/melt.css + Skript in TestPanel.astro): Riso-Versatz oder ein geschmolzener Buchstabe
         if (/^(riso|buchstabe)$/.test(st.druck)) d.dataset.druck = st.druck;
+        // Schrift-Test (Familjen Grotesk + Basteleur, src/styles/melt.css)
+        if (/^(fett|fein)$/.test(st.schrift)) d.dataset.schrift = st.schrift;
       }
     }
   } catch (e) {}

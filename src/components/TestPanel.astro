@@ -1,6 +1,6 @@
 ---
 // Verstecktes Test-Feld (nur sichtbar, wenn der Test läuft): Farben und Hintergrund auf jeder Seite vergleichen.
-// Aktiv wird es über ?farbe=blau|a|b|warm|0 (nacht = Standard, alte Links) und/oder ?bg=0|1|2|3|4|seite (Skript in BaseHead.astro); ?test=0 beendet es.
+// Aktiv wird es über ?farbe=blau|a|b|warm|0 (nacht = Standard, alte Links), ?bg=0|1|2|3|4|seite und/oder ?schrift=0|fett|fein (Skript in BaseHead.astro); ?test=0 beendet es.
 const farben = [
   ['0', 'Jetzt'],
   ['blau', 'Blau (alt)'],
@@ -21,6 +21,11 @@ const druck = [
   ['riso', 'Riso'],
   ['buchstabe', 'Ein Buchstabe'],
 ];
+const schrift = [
+  ['0', 'Jetzt'],
+  ['fett', 'Neu fett'],
+  ['fein', 'Neu fein'],
+];
 ---
 
 <aside class="jd-test-panel" aria-label="Test-Umschalter" data-test-panel>
@@ -37,6 +42,10 @@ const druck = [
     {druck.map(([v, l]) => <button type="button" data-druck={v} aria-pressed="false">{l}</button>)}
   </div>
   <div class="row">
+    <span class="label">Schrift:</span>
+    {schrift.map(([v, l]) => <button type="button" data-schrift={v} aria-pressed="false">{l}</button>)}
+  </div>
+  <div class="row">
     <button type="button" class="end" data-end>Test beenden</button>
   </div>
 </aside>
@@ -49,7 +58,7 @@ const druck = [
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta && !meta.dataset.orig) meta.dataset.orig = meta.content;
 
-  type State = { farbe?: string; bg?: string; druck?: string };
+  type State = { farbe?: string; bg?: string; druck?: string; schrift?: string };
   const read = (): State => {
     try {
       return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
@@ -73,6 +82,9 @@ const druck = [
     });
     panel?.querySelectorAll<HTMLButtonElement>('[data-druck]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.druck === (s.druck ?? '0')));
+    });
+    panel?.querySelectorAll<HTMLButtonElement>('[data-schrift]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.schrift === (s.schrift ?? '0')));
     });
   };
 
@@ -188,6 +200,11 @@ const druck = [
       if (s.druck === '0') delete root.dataset.druck;
       else root.dataset.druck = s.druck;
       applyDruck();
+    } else if (btn.dataset.schrift !== undefined) {
+      s.schrift = btn.dataset.schrift;
+      write(s);
+      if (s.schrift === '0') delete root.dataset.schrift;
+      else root.dataset.schrift = s.schrift;
     }
     mark();
   });

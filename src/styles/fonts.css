@@ -90,3 +90,56 @@
   size-adjust: 64%;
   src: url('../assets/fonts/climate-crisis-latin-variable.woff2') format('woff2-variations');
 }
+
+/* ---------- Schrift-Test (versteckt, ?schrift=fett|fein, html[data-schrift] – siehe src/styles/tokens.css, melt.css und
+   src/components/TestPanel.astro). Beide Schriften werden nur geladen, wenn der Test läuft und sie benutzt werden. ----------
+   Basteleur (Velvetyne / Keussel, SIL OFL 1.1, src/assets/fonts/OFL-basteleur.txt): zwei Schnitte ohne Achsen, deshalb
+   zwei Familien („Bold“ = fett, „Moonlight“ = fein), jede für jede angeforderte Stärke, damit der Browser nichts fett rechnet.
+   Quelle: gitlab.com/velvetyne/basteleur, fonts/webfonts. Ersetzt im Test Melodrama (kleine Kartentitel).
+   Gemessen (Versalhöhe / x-Höhe / Breite von „Hamburgefonstiv“ je 100 px): Melodrama 0,83 / 0,62 / 828; Basteleur Fett
+   0,75 / 0,56 / 1034, Fein 0,75 / 0,55 / 968. Basteleur ist deutlich breiter als Melodrama („Fußballtrikot“ in einer
+   Karte der Archiv-Übersicht: Melodrama 176 px, Fein 225, Fett 246 bei 206 px Platz). Damit kein Wort mitten im Wort
+   bricht: size-adjust Fett 77 %, Fein 84 % – dafür sind die Buchstaben kleiner als bei Melodrama (Versalhöhe 0,58 / 0,63
+   statt 0,83); bei 100 % (Versalhöhe 0,75) bräche das Wort. ascent-/descent-override = die Werte von Melodrama
+   (0,847 / 0,257 der Schriftgröße), geteilt durch size-adjust, damit Grundlinie und Zeilenhöhe der Kartentitel nicht springen. */
+@font-face {
+  font-family: 'Basteleur Fett';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  size-adjust: 77%;
+  ascent-override: 110%;
+  descent-override: 33.4%;
+  line-gap-override: 0%;
+  src: url('../assets/fonts/basteleur-bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Basteleur Fein';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  size-adjust: 84%;
+  ascent-override: 100.8%;
+  descent-override: 30.6%;
+  line-gap-override: 0%;
+  src: url('../assets/fonts/basteleur-moonlight.woff2') format('woff2');
+}
+
+/* Familjen Grotesk (Familjen Grotesk Project Authors, SIL OFL 1.1, src/assets/fonts/OFL-familjen-grotesk.txt), variabel
+   400–700, aus @fontsource-variable/familjen-grotesk 5.3.1, Zeichensatz latin. Ersetzt im Test Libre Franklin
+   (--font-sans). size-adjust 110 %: Libre Franklin 0,74 Versalhöhe / 0,53 x-Höhe / 821 Breite, Familjen Grotesk bei 100 %
+   0,65 / 0,50 / 754 → bei 110 % 0,715 / 0,55 / 829 (gleiche Zeilenbreite, Umbrüche bleiben); Zeilenwerte wie Libre Franklin
+   (0,97 / 0,25, geteilt durch 1,1). Angeforderte Stärken außerhalb (300, 750, 800) rechnet der Browser auf 400 bzw. 700 zurück. */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  size-adjust: 110%;
+  ascent-override: 88.2%;
+  descent-override: 22.7%;
+  line-gap-override: 0%;
+  src: url('../assets/fonts/familjen-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
