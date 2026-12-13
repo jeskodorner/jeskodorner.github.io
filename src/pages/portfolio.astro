@@ -23,7 +23,7 @@ import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl, mappeImages } from '../lib/mappe';
-import { best, leafSizes, paginatePhone, phoneBlocks, place, rootPQ, splitBig, stripPages, type Lin, type Page } from '../lib/arrange';
+import { best, leafSizes, phoneBlocks, place, rootPQ, splitBig, type Lin, type Page } from '../lib/arrange';
 import { photoData } from '../lib/lightbox-data';
 import { cardImage } from '../lib/og';
 import { preloadImage } from '../lib/images';
@@ -76,9 +76,10 @@ const sections = await Promise.all(
     // Große Mappen: oben 3–5 große Fotos, darunter ein Streifen zum Blättern mit den übrigen
     const split = carousel ? splitBig(ratios, TARGET) : null;
     const desk: Page[] = split ? [split.head] : [{ ks, ...best(ks, ratios, TARGET) }];
-    const strip: Page[] = split ? stripPages(split.rest, ratios) : [];
+    // Streifen: die übrigen Fotos in einer Reihe, alle gleich hoch und im eigenen Format (ändern beim Blättern nie Größe
+    // oder Ausschnitt)
+    const strip: number[] = split ? split.rest : [];
     const phone: Page[] = phoneBlocks(split ? split.head.ks : ks, ratios);
-    const pStrip: Page[] = split ? paginatePhone(ratios, split.rest) : [];
     // sizes je Foto: Anteil an der Breite seiner Anordnung × Breite der Anordnung (Näherung)
     const sizesOf = (pages: Page[], vw: number) => {
       const m = new Map<number, string>();
@@ -90,8 +91,14 @@ const sections = await Promise.all(
       return m;
     };
     // Alle Anordnungen füllen immer die Breite (ohne Höhengrenze)
-    const dSizes = sizesOf([...desk, ...strip], CONTENT_VW);
-    const pSizes = sizesOf([...phone, ...pStrip], 92);
+    const dSizes = sizesOf(desk, CONTENT_VW);
+    const pSizes = sizesOf(phone, 92);
+    // Streifen-Fotos: Höhe wie --strip-h (Laptop 24vw, höchstens 22rem; Handy 58vw) × Seitenverhältnis
+    for (const k of strip) {
+      const r = ratios[k]!;
+      dSizes.set(k, `min(${round(24 * r)}vw, ${Math.round(352 * r)}px)`);
+      pSizes.set(k, `${round(58 * r)}vw`);
+    }
     return {
       it,
       i,
@@ -104,7 +111,6 @@ const sections = await Promise.all(
       desk,
       strip,
       phone,
-      pStrip,
       dSizes,
       pSizes,
       eager: new Set(i === 0 ? desk[0]!.ks : []),
@@ -126,16 +132,16 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
 
   <div class="mappen">
     {
-      sections.map(({ it, i, images, items, title, year, ratios, desk, strip, phone, pStrip, dSizes, pSizes, eager, line, key }) => {
+      sections.map(({ it, i, images, items, title, year, ratios, desk, strip, phone, dSizes, pSizes, eager, line, key }) => {
         type V = 'd' | 'p';
         // Länge a·W + b·g als CSS: W = Breite der Wurzel (100cqw, die Wurzel ist ein Container), g = Lücke
         const len = ([a, b]: Lin) => `calc(${(a * 100).toFixed(4)}cqw + ${b.toFixed(4)} * var(--gap))`;
-        const pic = (k: number, v: V, pos: string) => {
+        const pic = (k: number, v: V, pos: string, film = false) => {
           const img = images[k]!;
           const isEager = v === 'd' && eager.has(k);
           return (
             <a
-              class="shot"
+              class={film ? 'shot shot--film' : 'shot'}
               style={pos}
               href={items[k]!.set.largest.url}
               data-open-album={key}
@@ -166,7 +172,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
             </div>
           );
         };
-        const slider = (pages: Page[], v: V) => (
+        const slider = (ks: number[], v: V) => (
           <div class="carousel" data-carousel>
             <div class="cv">
               <div
@@ -178,9 +184,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
                 aria-roledescription="Karussell"
                 aria-label={title}
               >
-                {pages.map((p) => (
-                  <div class="page">{root(p, v)}</div>
-                ))}
+                {ks.map((k) => pic(k, v, `--r:${ratios[k]!.toFixed(4)}`, true))}
               </div>
               <button class="tab tab--prev" type="button" data-dir="-1" aria-controls={`strip-${i + 1}-${v}`} aria-label="Vorherige Fotos" data-off>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
@@ -213,7 +217,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
                 </div>
                 <div class="v v--p">
                   <div class="stack">{phone.map((p) => root(p, 'p'))}</div>
-                  {pStrip.length > 0 && slider(pStrip, 'p')}
+                  {strip.length > 0 && slider(strip, 'p')}
                 </div>
               </div>
               </div>
@@ -245,63 +249,49 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   import { initAlbumLinks } from '../scripts/open-album';
   initAlbumLinks();
 
-  // Karussell: seitenweise blättern. Halte-Punkte = Seiten (Laptop und Handy haben je ein eigenes Karussell).
-  // Pfeil-Laschen unsichtbar auf der ersten bzw. letzten Seite; Klick/Pfeiltaste = genau eine Seite weiter.
+  // Streifen: Pfeil/Taste = eine Bildschirmbreite weiter, Ziel ist der Anfang eines Fotos (das erste, das nicht ganz zu
+  // sehen ist, bzw. rückwärts das, ab dem eine Breite davor beginnt). Pfeile unsichtbar am Anfang bzw. Ende.
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((car) => {
     const strip = car.querySelector<HTMLElement>('[data-strip]');
     const prev = car.querySelector<HTMLButtonElement>('[data-dir="-1"]');
     const next = car.querySelector<HTMLButtonElement>('[data-dir="1"]');
     if (!strip || !prev || !next) return;
-    const cv = car.querySelector<HTMLElement>('.cv')!;
-    const stops = () => Array.from(strip.querySelectorAll<HTMLElement>('.page'));
-    // Jede Seite füllt die Breite und ist so hoch, wie ihre Anordnung es verlangt: der Streifen nimmt die Höhe der
-    // gezeigten Seite an (sanft), die Pfeile stehen in deren Mitte.
-    const fit = (idx: number) => {
-      const page = stops()[idx];
-      const h = page?.firstElementChild?.getBoundingClientRect().height;
-      if (!h) return;
-      const pad = parseFloat(getComputedStyle(strip).paddingBottom) || 0;
-      strip.style.height = `${Math.round(h + pad)}px`;
-      cv.style.setProperty('--cur-h', `${Math.round(h)}px`);
-    };
-    const current = (s: HTMLElement[]) => {
-      let best = 0;
-      s.forEach((el, k) => {
-        if (Math.abs(el.offsetLeft - strip.scrollLeft) < Math.abs(s[best]!.offsetLeft - strip.scrollLeft)) best = k;
-      });
-      return best;
-    };
-    let paging = 0;
-    let pending: number | null = null;
+    const shots = () => Array.from(strip.children) as HTMLElement[];
+    const max = () => strip.scrollWidth - strip.clientWidth;
     const update = () => {
-      if (pending !== null) return;
-      const s = stops();
-      const k = current(s);
-      fit(k);
-      prev.toggleAttribute('data-off', k <= 0);
-      next.toggleAttribute('data-off', k >= s.length - 1);
+      prev.toggleAttribute('data-off', strip.scrollLeft <= 2);
+      next.toggleAttribute('data-off', strip.scrollLeft >= max() - 2);
     };
-    // Blättern per Pfeil/Taste: Einrasten währenddessen aus (Chrome rastet sonst bei manchen Seiten am Ziel vorbei
-    // oder bleibt stehen), erst am Ziel wieder an. Mehrere schnelle Klicks zählen weiter (pending).
+    let goal: number | null = null;
+    let token = 0;
     const go = (dir: number) => {
-      const s = stops();
-      const idx = Math.min(Math.max((pending ?? current(s)) + dir, 0), s.length - 1);
-      const target = s[idx];
-      if (!target) return;
-      pending = idx;
-      const goal = Math.min(target.offsetLeft, strip.scrollWidth - strip.clientWidth);
-      const token = ++paging;
+      const from = goal ?? strip.scrollLeft;
+      const w = strip.clientWidth;
+      const s = shots();
+      let to: number;
+      if (dir > 0) {
+        // (ein Foto, das breiter als der Bildschirm ist und schon vorne steht, zählt nicht – sonst bliebe es stehen)
+        const first = s.find((el) => el.offsetLeft > from + 1 && el.offsetLeft + el.offsetWidth > from + w + 1);
+        to = first ? first.offsetLeft : max();
+      } else {
+        const first = s.find((el) => el.offsetLeft >= from - w - 1);
+        to = first ? first.offsetLeft : 0;
+        if (to >= from - 1) to = s.filter((el) => el.offsetLeft < from - 1).pop()?.offsetLeft ?? 0;
+      }
+      to = Math.max(0, Math.min(to, max()));
+      goal = to;
+      const mine = ++token;
       const t0 = performance.now();
+      // Einrasten währenddessen aus (Chrome rastet sonst manchmal vorbei), am Ziel wieder an
       strip.style.scrollSnapType = 'none';
-      prev.toggleAttribute('data-off', idx <= 0);
-      next.toggleAttribute('data-off', idx >= s.length - 1);
-      fit(idx);
-      strip.scrollTo({ left: goal, behavior: reduced.matches ? 'instant' : 'smooth' });
+      prev.toggleAttribute('data-off', to <= 2);
+      next.toggleAttribute('data-off', to >= max() - 2);
+      strip.scrollTo({ left: to, behavior: reduced.matches ? 'instant' : 'smooth' });
       const watch = () => {
-        if (token !== paging) return;
-        if (Math.abs(strip.scrollLeft - goal) < 1.5 || performance.now() - t0 > 2500) {
-          pending = null;
+        if (mine !== token) return;
+        if (Math.abs(strip.scrollLeft - to) < 1.5 || performance.now() - t0 > 2500) {
+          goal = null;
           strip.style.scrollSnapType = '';
           update();
         } else setTimeout(watch, 50);
@@ -319,8 +309,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
       else return;
       e.preventDefault();
     });
-    strip.addEventListener('scroll', update, { passive: true });
-    strip.addEventListener('scrollend', update);
+    strip.addEventListener('scroll', () => goal === null && update(), { passive: true });
     new ResizeObserver(update).observe(strip);
     update();
   });
@@ -471,12 +460,18 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     margin-top: var(--gap);
   }
 
-  /* ---------- Karussell (6 und mehr Fotos): Seiten zu 3–5 Fotos (Handy: 1–2 untereinander) ----------
-     Jede Seite ist genau so breit wie der Inhalt und füllt sie mit ihrer Anordnung; der Streifen nimmt per Skript die
-     Höhe der gezeigten Seite an. Zwischen den Seiten steht die Foto-Lücke, beim Einrasten ist nie etwas vom Nachbarn
-     zu sehen. */
+  /* ---------- Streifen (6 und mehr Fotos) ----------
+     Seit 12.12.2026 ein Filmstreifen: alle Fotos gleich hoch (--strip-h) im eigenen Format, nebeneinander zum Blättern.
+     Beim Blättern ändert sich nichts an Größe, Höhe oder Ausschnitt; Pfeil/Taste springt eine Bildschirmbreite weiter,
+     eingerastet wird am Anfang eines Fotos. (Vorher Seiten zu 3–5 Fotos mit wechselnder Höhe.) */
   .carousel {
-    container-type: inline-size;
+    --strip-h: clamp(12rem, 24vw, 22rem);
+  }
+  @media (max-width: 699.98px) {
+    .carousel {
+      /* so hoch, dass ein Querformat (3 : 2) ganz auf den Bildschirm passt */
+      --strip-h: 58vw;
+    }
   }
   .cv {
     --tab-w: 40px;
@@ -485,39 +480,32 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   .strip {
     position: relative;
     display: flex;
-    align-items: flex-start;
     gap: var(--gap);
+    height: var(--strip-h);
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     outline-offset: -2px;
-    /* kleine Mappen: kein Scrollbalken (blättern per Pfeil, Wischen, Tasten) */
+    /* kein Scrollbalken (blättern per Pfeil, Wischen, Tasten) */
     scrollbar-width: none;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .strip {
-      transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
   }
   .strip::-webkit-scrollbar {
     display: none;
   }
-  .page {
-    flex: 0 0 100%;
-    min-width: 0;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
+  .shot--film {
+    position: relative;
+    flex: 0 0 auto;
+    height: 100%;
+    aspect-ratio: var(--r);
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 
-  /* Pfeil-Laschen: schmale, halbtransparente Tafeln, senkrecht mittig zur gezeigten Seite (--cur-h vom Skript).
+  /* Pfeil-Laschen: schmale, halbtransparente Tafeln, senkrecht mittig zum Streifen.
      Breit genug (Seitenrand ≥ Lasche + 6px, ab ca. 1320px): außen im Rand neben den Fotos. Sonst auf den Foto-Kanten. */
   .tab {
     position: absolute;
-    top: calc(var(--cur-h, 20rem) / 2);
+    top: 50%;
     transform: translateY(-50%);
     display: grid;
     place-items: center;
@@ -531,11 +519,6 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
     backdrop-filter: blur(6px);
     color: var(--ink);
     cursor: pointer;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .tab {
-      transition: top 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    }
   }
   .tab[data-off] {
     visibility: hidden;
