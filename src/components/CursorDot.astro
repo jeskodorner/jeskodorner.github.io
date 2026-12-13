@@ -1,10 +1,13 @@
 ---
 /* Mauszeiger als kleiner Kreis, der die Farben darunter umdreht (Jesko, 12.12.2026). Nur mit Maus/Trackpad;
    auf Touch-Geräten bleibt alles wie es ist. Über Links und Knöpfen wird der Kreis etwas größer, damit man
-   ohne Hand-Zeiger sieht, dass man klicken kann. In Textfeldern bleibt der normale Text-Cursor. */
+   ohne Hand-Zeiger sieht, dass man klicken kann. In Textfeldern bleibt der normale Text-Cursor.
+   Der Kreis ist selbst ein Popover (oberste Ebene): Menü und andere Popover/Dialoge liegen in dieser obersten Ebene
+   über allem, egal welcher z-index – ohne das verschwand der Kreis im geöffneten Menü. Öffnet sich etwas, wird der
+   Kreis neu nach oben geholt. */
 ---
 
-<div class="jd-cursor" aria-hidden="true"></div>
+<div class="jd-cursor" aria-hidden="true" popover="manual"></div>
 
 <style is:global>
   @media (hover: hover) and (pointer: fine) {
@@ -17,8 +20,13 @@
     }
     .jd-cursor {
       position: fixed;
+      inset: auto;
       left: 0;
       top: 0;
+      border: 0;
+      padding: 0;
+      overflow: visible;
+      color: inherit;
       z-index: 2147483647;
       width: 14px;
       height: 14px;
@@ -69,6 +77,23 @@
   if (dot && fine.matches) {
     const root = document.documentElement;
     root.classList.add('jd-cursor-on');
+    // in die oberste Ebene, und nach jedem anderen geöffneten Popover/Dialog wieder darüber
+    const raise = () => {
+      if (!('showPopover' in dot)) return;
+      try {
+        if (dot.matches(':popover-open')) dot.hidePopover();
+        dot.showPopover();
+      } catch {}
+    };
+    raise();
+    document.addEventListener(
+      'toggle',
+      (e) => {
+        const t = e.target as HTMLElement;
+        if (t !== dot && (e as ToggleEvent).newState === 'open') raise();
+      },
+      true,
+    );
     const LINK = 'a, button, [role="button"], label, summary, [data-open-album], .pswp__img';
     const TEXT = 'input, textarea, select, [contenteditable="true"]';
     let x = 0;
