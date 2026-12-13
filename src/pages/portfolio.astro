@@ -1,14 +1,17 @@
 ---
 /**
  * Portfolio: die kuratierte Auswahl (Feld „portfolio“ in den Alben). Seit 12.12.2026 steht jede Mappe mit ihren Fotos
- * direkt auf der Seite (Vorbild: eine Pressebilder-Seite – Titelzeile, eine kleine Zeile mit Angaben, darunter die Fotos
- * groß): Titel (Climate Crisis, Link zur Mappe), eine Zeile mit Monat und Beschreibung, darunter ein waagerechter
- * Streifen mit allen Fotos der Mappe in gleicher Höhe. Ist ein Streifen breiter als der Bildschirm, scrollt er
- * waagerecht (Pfeile rechts neben dem Titel, Wischen, Pfeiltasten). Ein Klick auf ein Foto öffnet die Großansicht mit
- * den Fotos dieser Mappe (wie auf der Mappen-Seite, scripts/open-album.ts).
+ * direkt auf der Seite (Vorbild: eine Pressebilder-Seite): Titel mit Jahr (Climate Crisis, Link zur Mappe), darunter
+ * höchstens ein Satz Beschreibung, darunter die Fotos – innerhalb des Seiteninhalts, links und rechts bündig mit dem Titel.
+ *  - Mappen mit weniger als 5 Fotos („Reihe“): alle Fotos in einer Reihe, gleich hoch, füllt genau die Breite (höchstens
+ *    78svh / 860px hoch, dann links bündig und schmaler). Kein Scrollen, keine Pfeile. Am Handy höchstens 2 Fotos je Reihe.
+ *  - Mappen mit 5 oder mehr Fotos („Karussell“): waagerechter Streifen mit etwa 3 Fotos auf einmal (am Handy etwa 1,15),
+ *    halbtransparente Pfeil-Laschen links und rechts auf den Fotos, darunter ein dünner Scrollbalken („Scrollrad“).
+ * Ein Klick auf ein Foto öffnet die Großansicht mit den Fotos dieser Mappe (wie auf der Mappen-Seite, scripts/open-album.ts).
  * Welche Fotos: Liste „fotos“ im Portfolio-Eintrag des Albums (mappe), sonst `mappe:` im Album, sonst nur das
- * Portfolio-Foto. Vorher ein Raster mit einem Bild je Mappe (Git-Stand vor dem 12.12.2026), davor die „Bühne“
- * (PortfolioStage.astro, Git-Tag alte-version-portfolio-buehne-dez), davor die Hängung (Hanging.astro).
+ * Portfolio-Foto. Vorher: Streifen mit Pfeilen neben dem Titel und Datum als Unterzeile (Git-Stand vom 12.12.2026), davor
+ * ein Raster mit einem Bild je Mappe, davor die „Bühne“ (PortfolioStage.astro, Git-Tag alte-version-portfolio-buehne-dez),
+ * davor die Hängung (Hanging.astro).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Picture from '../components/Picture.astro';
@@ -26,9 +29,11 @@ const t = useTranslations();
 const works = await getSelectedWorks();
 const og = cardImage('portfolio', works[0]?.image.alt);
 
-// Höhe der Fotos im Streifen: 64svh (höchstens 640px), am Handy 52svh – gleiche Zahlen wie in den Styles unten
-const sizes = (r: number) => `(max-width: 699px) ${Math.round(r * 52)}vh, min(${Math.round(r * 64)}vh, ${Math.round(r * 640)}px)`;
 const MAX_WIDTH = 1600;
+/** Ab so vielen Fotos wird aus der Reihe ein Karussell */
+const CAROUSEL_FROM = 5;
+/** Näherung der Inhaltsbreite in vw (Seitenrand abgezogen) für `sizes` */
+const CONTENT_VW = 92;
 
 /** Beschreibung kurz: erster Satz, höchstens ~140 Zeichen (sonst am Wortende gekürzt, mit „…“) */
 function short(text?: string) {
@@ -39,18 +44,64 @@ function short(text?: string) {
   return first.slice(0, 140).replace(/\s+\S*$/, '').replace(/[,;:–—-]+$/, '') + '…';
 }
 
+/** Jahr für den Titel: Jahr des Albums – nur wenn das Datum gezeigt werden soll und der Titel kein Jahr enthält */
+function yearFor(title: string, shown: boolean, date: Date) {
+  if (!shown) return '';
+  if (/\b(19|20)\d{2}\b/.test(title) || /\s\d{2}$/.test(title.trim()) || /\d{1,2}\.\d{1,2}\.\d{2,4}/.test(title)) return '';
+  return String(date.getUTCFullYear());
+}
+
+const round = (n: number, d = 1) => Number(n.toFixed(d));
+
 const sections = await Promise.all(
   works.map(async (it, i) => {
     const list = it.mappe?.length || it.gallery.entry.data.mappe?.length;
     const images = list ? mappeImages(it.gallery, it.image, it.mappe) : [it.image];
     const items = await Promise.all(images.map((img) => photoData(it.gallery, img)));
     const title = it.name ?? it.album;
-    const line = [it.meta, short(it.beschreibung)].filter(Boolean).join(' · ');
-    return { it, i, images, items, title, line, key: `${it.gallery.slug}-${i + 1}` };
+    const year = yearFor(title, Boolean(it.meta), it.gallery.date);
+    const ratios = images.map((img) => img.src.width / img.src.height);
+    const carousel = images.length >= CAROUSEL_FROM;
+    const sum = ratios.reduce((a, b) => a + b, 0);
+    const avg = sum / ratios.length;
+    // Handy: Reihen mit höchstens 2 Fotos
+    const lines: number[][] = [];
+    for (let k = 0; k < images.length; k += 2) lines.push([k, ...(k + 1 < images.length ? [k + 1] : [])]);
+    // sizes je Foto (Näherung): Reihe = Anteil an der Breite, Karussell = ein Drittel (Handy ≈ 1,15 Fotos)
+    const sizesFor = (k: number) => {
+      const r = ratios[k]!;
+      if (carousel) {
+        const phone = Math.min(100, round((r / (1.15 * avg)) * 100));
+        const desk = round((r / (3 * avg)) * CONTENT_VW);
+        return `(max-width: 699px) min(${phone}vw, ${Math.round(r * 62)}vh), min(${desk}vw, ${Math.round(r * 760)}px)`;
+      }
+      const line = lines.find((l) => l.includes(k))!;
+      const lineSum = line.reduce((a, j) => a + ratios[j]!, 0);
+      const phone = round((r / lineSum) * 100);
+      const desk = round((r / sum) * CONTENT_VW);
+      return `(max-width: 699px) ${phone}vw, min(${desk}vw, ${Math.round(r * 860)}px)`;
+    };
+    return {
+      it,
+      i,
+      images,
+      items,
+      title,
+      year,
+      ratios,
+      carousel,
+      sum,
+      avg,
+      lines,
+      sizesFor,
+      line: short(it.beschreibung),
+      key: `${it.gallery.slug}-${i + 1}`,
+    };
   }),
 );
-const firstImg = sections[0]?.images[0];
-const hero = firstImg ? await preloadImage(firstImg.src, sizes(firstImg.src.width / firstImg.src.height), MAX_WIDTH) : undefined;
+const first = sections[0];
+const firstImg = first?.images[0];
+const hero = firstImg && first ? await preloadImage(firstImg.src, first.sizesFor(0), MAX_WIDTH) : undefined;
 ---
 
 <BaseLayout title={t.selected.title} description={t.selected.intro} image={og} preload={hero}>
@@ -61,66 +112,84 @@ const hero = firstImg ? await preloadImage(firstImg.src, sizes(firstImg.src.widt
 
   <div class="mappen">
     {
-      sections.map(({ it, i, images, items, title, line, key }) => (
-        <section
-          class="mappe"
-          id={`werk-${i + 1}`}
-          aria-labelledby={`werk-t-${i + 1}`}
-          style={`--rmax:${Math.max(...images.map((im) => im.src.width / im.src.height)).toFixed(4)}`}
-        >
-          <div class="container container--wide mappe-head">
-            <div class="mappe-titles">
+      sections.map(({ it, i, images, items, title, year, ratios, carousel, sum, avg, lines, sizesFor, line, key }) => {
+        const pic = (k: number) => {
+          const img = images[k]!;
+          return (
+            <a
+              class="shot"
+              style={`--r:${ratios[k]!.toFixed(4)}`}
+              href={items[k]!.set.largest.url}
+              data-open-album={key}
+              data-photo={k + 1}
+            >
+              <Picture
+                src={img.src}
+                alt={img.alt}
+                sizes={sizesFor(k)}
+                color={img.color}
+                lqip={img.lqip}
+                loading={i === 0 && k < 3 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 && k === 0 ? 'high' : undefined}
+                maxWidth={MAX_WIDTH}
+                pictureClass="shot-pic"
+              />
+            </a>
+          );
+        };
+        return (
+          <section class="mappe" id={`werk-${i + 1}`} aria-labelledby={`werk-t-${i + 1}`}>
+            <div class="container container--wide">
               <a class="mappe-link" href={mappeUrl(it.gallery)}>
-                <h2 class="display mappe-title" id={`werk-t-${i + 1}`} set:html={titleHtml(title)} />
+                <h2 class="display mappe-title" id={`werk-t-${i + 1}`}>
+                  <Fragment set:html={titleHtml(title)} />
+                  {year && (
+                    <>
+                      &nbsp;<span class="mappe-year">{year}</span>
+                    </>
+                  )}
+                </h2>
               </a>
               {line && <p class="mappe-line">{line}</p>}
+              {carousel ? (
+                <div class="carousel" data-carousel>
+                  <div class="cv" style={`--avg:${avg.toFixed(4)}`}>
+                    <div class="strip" id={`strip-${i + 1}`} data-strip tabindex="0" role="region" aria-label={title}>
+                      {images.map((_, k) => pic(k))}
+                    </div>
+                    <button class="tab tab--prev" type="button" data-dir="-1" aria-controls={`strip-${i + 1}`} aria-label="Zurück" hidden>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+                    </button>
+                    <button class="tab tab--next" type="button" data-dir="1" aria-controls={`strip-${i + 1}`} aria-label="Weiter" hidden>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div class="row" style={`--sum:${sum.toFixed(4)};--n:${images.length}`}>
+                  {lines.map((l) => (
+                    <div
+                      class:list={['row-line', { 'row-line--solo': l.length === 1 }]}
+                      style={`--lsum:${l.reduce((a, k) => a + ratios[k]!, 0).toFixed(4)};--ln:${l.length}`}
+                    >
+                      {l.map((k) => pic(k))}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            <div class="arrows" data-arrows hidden>
-              <button class="arrow-btn" type="button" data-dir="-1" aria-controls={`strip-${i + 1}`} aria-label="Zurück">
-                <Icon name="arrow-left" />
-              </button>
-              <button class="arrow-btn" type="button" data-dir="1" aria-controls={`strip-${i + 1}`} aria-label="Weiter">
-                <Icon name="arrow-right" />
-              </button>
-            </div>
-          </div>
-          <div class="strip" id={`strip-${i + 1}`} data-strip tabindex="0" role="region" aria-label={title}>
-            {images.map((img, k) => {
-              const r = img.src.width / img.src.height;
-              return (
-                <a
-                  class="shot"
-                  style={`--r:${r.toFixed(4)}`}
-                  href={items[k]!.set.largest.url}
-                  data-open-album={key}
-                  data-photo={k + 1}
-                >
-                  <Picture
-                    src={img.src}
-                    alt={img.alt}
-                    sizes={sizes(r)}
-                    color={img.color}
-                    lqip={img.lqip}
-                    loading={i === 0 && k < 3 ? 'eager' : 'lazy'}
-                    fetchpriority={i === 0 && k === 0 ? 'high' : undefined}
-                    maxWidth={MAX_WIDTH}
-                    pictureClass="shot-pic"
-                  />
-                </a>
-              );
-            })}
-          </div>
-          <ul class="album-src" hidden data-album-src={key} data-count={images.length} data-title={title}>
-            {items.map((photo) => (
-              <li>
-                <a class="ph" href={photo.set.largest.url} {...photo.attrs}>
-                  {it.gallery.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
+            <ul class="album-src" hidden data-album-src={key} data-count={images.length} data-title={title}>
+              {items.map((photo) => (
+                <li>
+                  <a class="ph" href={photo.set.largest.url} {...photo.attrs}>
+                    {it.gallery.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })
     }
   </div>
 
@@ -136,22 +205,22 @@ const hero = firstImg ? await preloadImage(firstImg.src, sizes(firstImg.src.widt
   import { initAlbumLinks } from '../scripts/open-album';
   initAlbumLinks();
 
-  // Pfeile: nur zeigen, wenn der Streifen breiter ist als der Platz; an den Enden gesperrt
+  // Karussell: Pfeil-Laschen nur, wo es weitergeht (vorn kein „Zurück“, hinten kein „Weiter“); Klick = eine Seite weiter
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll<HTMLElement>('[data-strip]').forEach((strip) => {
-    const arrows = strip.parentElement?.querySelector<HTMLElement>('[data-arrows]');
-    if (!arrows) return;
-    const [prev, next] = [...arrows.querySelectorAll<HTMLButtonElement>('button')];
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((car) => {
+    const strip = car.querySelector<HTMLElement>('[data-strip]');
+    const prev = car.querySelector<HTMLButtonElement>('[data-dir="-1"]');
+    const next = car.querySelector<HTMLButtonElement>('[data-dir="1"]');
+    if (!strip || !prev || !next) return;
     const update = () => {
       const max = strip.scrollWidth - strip.clientWidth;
-      arrows.hidden = max <= 2;
-      if (prev) prev.disabled = strip.scrollLeft <= 2;
-      if (next) next.disabled = strip.scrollLeft >= max - 2;
+      prev.hidden = max <= 2 || strip.scrollLeft <= 2;
+      next.hidden = max <= 2 || strip.scrollLeft >= max - 2;
     };
-    arrows.addEventListener('click', (e) => {
+    car.addEventListener('click', (e) => {
       const b = (e.target as Element).closest<HTMLButtonElement>('button[data-dir]');
-      if (!b || b.disabled) return;
-      strip.scrollBy({ left: Number(b.dataset.dir) * strip.clientWidth * 0.8, behavior: reduced.matches ? 'instant' : 'smooth' });
+      if (!b) return;
+      strip.scrollBy({ left: Number(b.dataset.dir) * strip.clientWidth, behavior: reduced.matches ? 'instant' : 'smooth' });
     });
     strip.addEventListener('scroll', update, { passive: true });
     new ResizeObserver(update).observe(strip);
@@ -169,38 +238,17 @@ const hero = firstImg ? await preloadImage(firstImg.src, sizes(firstImg.src.widt
   }
   .mappen {
     display: grid;
-    gap: clamp(3.5rem, 2rem + 5vw, 7rem);
+    gap: clamp(4rem, 2.5rem + 6vw, 8rem);
   }
   .mappe {
-    /* Linker Rand des Seiteninhalts (wie .container--wide); der Streifen beginnt dort und läuft rechts bis zum
-       Bildschirmrand */
-    --edge: max(var(--gutter), calc((100% - 2400px) / 2 + var(--gutter)));
-    --h: min(64svh, 640px);
     --gap: clamp(0.75rem, 0.5rem + 0.6vw, 1rem);
     min-width: 0;
-  }
-  /* Handy: höchstens so hoch, dass auch das breiteste Foto der Mappe ganz auf den Bildschirm passt (alle Fotos eines
-     Streifens bleiben gleich hoch) */
-  @media (max-width: 699.98px) {
-    .mappe {
-      --h: min(52svh, calc((100vw - 2 * var(--gutter)) / var(--rmax, 1)));
-    }
-  }
-  .mappe {
     scroll-margin-top: calc(var(--header-h) + 1rem);
-  }
-  .mappe-head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: clamp(1rem, 2vw, 1.5rem);
-  }
-  .mappe-titles {
-    min-width: 0;
   }
   .mappe-link {
     display: block;
+    width: fit-content;
+    max-width: 100%;
     color: var(--ink);
     text-decoration: none;
     outline-offset: 6px;
@@ -212,6 +260,27 @@ const hero = firstImg ? await preloadImage(firstImg.src, sizes(firstImg.src.widt
     overflow-wrap: break-word;
     margin: 0;
   }
+  /* Jahr im Titel: gleiche Schrift, etwas stärker geschmolzen (dünner, enger). Die Schmelz-Regeln von melt.css gelten nur
+     für .display selbst, deshalb hier noch einmal für das Jahr; beim Überfahren des Links schmilzt es mit. */
+  .mappe-year {
+    --melt: var(--melt-small);
+    font-variation-settings: 'YEAR' calc(1979 + var(--melt) * 56);
+    letter-spacing: calc(var(--melt-track-base) + var(--melt) * var(--melt-track));
+    -webkit-text-stroke: calc(var(--melt) * var(--melt-stroke)) currentColor;
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+  }
+  @media (hover: hover) {
+    .mappe-link:hover .mappe-year,
+    .mappe-link:focus-visible .mappe-year {
+      --melt: min(1, calc(var(--melt-small) + var(--melt-step)));
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .mappe-year {
+      transition: --melt 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
   .mappe-line {
     margin: 0.6rem 0 0;
     max-width: 70ch;
@@ -219,60 +288,14 @@ const hero = firstImg ? await preloadImage(firstImg.src, sizes(firstImg.src.widt
     line-height: 1.45;
     color: var(--ink-soft);
   }
-  .arrows {
-    flex: none;
-    display: flex;
-    gap: 0.4rem;
+  .row,
+  .carousel {
+    margin-top: clamp(1.25rem, 2.5vw, 2rem);
   }
-  .arrows[hidden] {
-    display: none;
-  }
-  .arrow-btn {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
-    border-radius: 50%;
-    background: none;
-    color: var(--ink);
-    font-size: 1.25rem;
-    cursor: pointer;
-    transition:
-      opacity 0.2s,
-      border-color 0.2s;
-  }
-  .arrow-btn:disabled {
-    opacity: 0.3;
-    cursor: default;
-  }
-  @media (hover: hover) {
-    .arrow-btn:not(:disabled):hover {
-      border-color: var(--ink);
-    }
-  }
-  /* Streifen: gleich hohe Fotos, links bündig mit dem Seiteninhalt, rechts bis zum Rand (das nächste Foto schaut herein) */
-  .strip {
-    display: flex;
-    gap: var(--gap);
-    padding-inline: var(--edge) var(--gutter);
-    scroll-padding-inline-start: var(--edge);
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent;
-    padding-bottom: 0.6rem;
-    outline-offset: -2px;
-  }
+
   .shot {
-    flex: none;
     display: block;
-    height: var(--h);
     aspect-ratio: var(--r);
-    scroll-snap-align: start;
     background: var(--wall-3);
     cursor: zoom-in;
     outline-offset: 4px;
@@ -288,6 +311,140 @@ const hero = firstImg ? await preloadImage(firstImg.src, sizes(firstImg.src.widt
     height: 100%;
     object-fit: cover;
   }
+
+  /* ---------- Reihe (weniger als 5 Fotos): alle Fotos gleich hoch, füllen genau die Breite ----------
+     Höhe = (Breite − Lücken) / Summe der Seitenverhältnisse, höchstens --cap; ist das die Grenze, wird die Reihe schmaler
+     (max-width = Summe · --cap + Lücken) und bleibt links bündig. Ohne Skript, ohne Sprung beim Laden. */
+  .row {
+    --cap: min(78svh, 860px);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gap);
+    width: 100%;
+    max-width: calc(var(--sum) * var(--cap) + (var(--n) - 1) * var(--gap));
+  }
+  .row-line {
+    display: contents;
+  }
+  .row .shot {
+    flex: var(--r) 1 0px;
+    min-width: 0;
+  }
+  /* Handy: höchstens 2 Fotos je Reihe, jede Reihe für sich bündig; ein einzelnes Foto bekommt die ganze Breite (höchstens 70svh hoch) */
+  @media (max-width: 699.98px) {
+    .row {
+      display: grid;
+      max-width: none;
+    }
+    .row-line {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--gap);
+      width: 100%;
+      max-width: calc(var(--lsum) * var(--cap) + (var(--ln) - 1) * var(--gap));
+    }
+    .row-line--solo {
+      --cap: 70svh;
+    }
+  }
+
+  /* ---------- Karussell (5 und mehr Fotos): etwa 3 Fotos auf einmal ----------
+     Höhe = (Breite − 2 Lücken) / (3 · mittleres Seitenverhältnis), höchstens --cap; Breite des Inhalts über cqw. */
+  .carousel {
+    container-type: inline-size;
+  }
+  .cv {
+    --cap: min(70svh, 760px);
+    --ph: min(calc((100cqw - 2 * var(--gap)) / (3 * var(--avg))), var(--cap));
+    position: relative;
+  }
+  @media (max-width: 699.98px) {
+    .cv {
+      --cap: 62svh;
+      --ph: min(calc(100cqw / (1.15 * var(--avg))), var(--cap));
+    }
+  }
+  .strip {
+    display: flex;
+    gap: var(--gap);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    /* „Scrollrad“: dünner Balken unter den Fotos, mit Abstand */
+    padding-bottom: 0.9rem;
+    outline-offset: -2px;
+  }
+  /* Firefox kennt nur die genormten Eigenschaften; Chrome/Safari würden damit den Balken wieder als flüchtigen
+     Overlay-Balken zeichnen (am Mac unsichtbar), deshalb dort die ::-webkit-scrollbar-Regeln (sichtbar, 6px) */
+  @supports (-moz-appearance: none) {
+    .strip {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ink-soft) transparent;
+    }
+  }
+  .strip .shot {
+    flex: none;
+    height: var(--ph);
+    scroll-snap-align: start;
+  }
+  .strip::-webkit-scrollbar {
+    height: 6px;
+  }
+  .strip::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .strip::-webkit-scrollbar-thumb {
+    background: var(--ink-soft);
+    border-radius: 3px;
+  }
+  /* Pfeil-Laschen auf dem linken und rechten Rand der Fotos, senkrecht mittig zu den Fotos (nicht zum Scrollbalken) */
+  .tab {
+    position: absolute;
+    top: calc(var(--ph) / 2);
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--wall) 72%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .tab[hidden] {
+    display: none;
+  }
+  .tab--prev {
+    left: 0;
+  }
+  .tab--next {
+    right: 0;
+  }
+  .tab svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tab:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
+  }
+  @media (max-width: 699.98px) {
+    .tab {
+      width: 40px;
+      height: 56px;
+    }
+  }
+
   .more {
     padding-top: clamp(3rem, 7vw, 6rem);
   }

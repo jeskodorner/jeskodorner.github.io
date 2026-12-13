@@ -1,0 +1,115 @@
+---
+/* Mauszeiger als kleiner Kreis, der die Farben darunter umdreht (Jesko, 12.12.2026). Nur mit Maus/Trackpad;
+   auf Touch-Geräten bleibt alles wie es ist. Über Links und Knöpfen wird der Kreis etwas größer, damit man
+   ohne Hand-Zeiger sieht, dass man klicken kann. In Textfeldern bleibt der normale Text-Cursor. */
+---
+
+<div class="jd-cursor" aria-hidden="true"></div>
+
+<style is:global>
+  @media (hover: hover) and (pointer: fine) {
+    html.jd-cursor-on,
+    html.jd-cursor-on * {
+      cursor: none !important;
+    }
+    html.jd-cursor-on :is(input, textarea, select, [contenteditable='true']) {
+      cursor: auto !important;
+    }
+    .jd-cursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 2147483647;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      background: #fff;
+      mix-blend-mode: difference;
+      pointer-events: none;
+      opacity: 0;
+      will-change: translate, scale;
+    }
+    .jd-cursor-on .jd-cursor.is-visible {
+      opacity: 1;
+    }
+    .jd-cursor {
+      --s: 1;
+    }
+    .jd-cursor.is-link {
+      --s: 2.6;
+    }
+    .jd-cursor.is-down {
+      --s: 0.7;
+    }
+    .jd-cursor.is-text {
+      opacity: 0 !important;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .jd-cursor {
+        transition:
+          opacity 0.2s ease,
+          scale 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+    }
+    .jd-cursor {
+      scale: var(--s);
+    }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
+    .jd-cursor {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const dot = document.querySelector<HTMLElement>('.jd-cursor');
+  if (dot && fine.matches) {
+    const root = document.documentElement;
+    root.classList.add('jd-cursor-on');
+    const LINK = 'a, button, [role="button"], label, summary, [data-open-album], .pswp__img';
+    const TEXT = 'input, textarea, select, [contenteditable="true"]';
+    let x = 0;
+    let y = 0;
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      dot.style.translate = `${x}px ${y}px`;
+    };
+    // Letzte Position der vorigen Seite übernehmen, damit der Kreis nach dem Seitenwechsel nicht fehlt
+    try {
+      const last = JSON.parse(sessionStorage.getItem('jd-cursor') || 'null');
+      if (last) {
+        x = last[0];
+        y = last[1];
+        draw();
+        dot.classList.add('is-visible');
+      }
+    } catch {}
+    addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        x = e.clientX;
+        y = e.clientY;
+        if (!frame) frame = requestAnimationFrame(draw);
+        dot.classList.add('is-visible');
+        const t = e.target as Element | null;
+        dot.classList.toggle('is-text', !!t?.closest?.(TEXT));
+        dot.classList.toggle('is-link', !!t?.closest?.(LINK));
+      },
+      { passive: true },
+    );
+    addEventListener('pointerdown', () => dot.classList.add('is-down'), { passive: true });
+    addEventListener('pointerup', () => dot.classList.remove('is-down'), { passive: true });
+    document.addEventListener('pointerleave', () => dot.classList.remove('is-visible'));
+    addEventListener('blur', () => dot.classList.remove('is-visible'));
+    addEventListener('pagehide', () => {
+      try {
+        sessionStorage.setItem('jd-cursor', JSON.stringify([x, y]));
+      } catch {}
+    });
+  }
+</script>
