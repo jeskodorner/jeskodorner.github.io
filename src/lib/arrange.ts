@@ -91,10 +91,15 @@ const mixed = (n: Lay): boolean =>
 const hasCol3 = (n: Lay): boolean =>
   n.t !== 'i' && ((n.t === 'c' && n.ch.length >= 3) || n.ch.some(hasCol3));
 
-/** Bewertung (kleiner ist besser) einer Anordnung bei gewünschtem Seitenverhältnis target */
-export function score(n: Lay, r: number[], target: number) {
+/**
+ * Bewertung (kleiner ist besser) einer Anordnung bei gewünschtem Seitenverhältnis target.
+ * prio (seit 13.12.2026, CMS „Große Fotos“): Indizes der Fotos mit Vorrang – hat eins eine kleinere Fläche als das
+ * größte Foto ohne Vorrang, gibt es eine kräftige Strafe, damit sie praktisch immer zu den größten gehören.
+ */
+export function score(n: Lay, r: number[], target: number, prio?: Set<number>) {
   const A = asp(n, r);
-  const sizes = [...leafSizes(n, r).values()];
+  const leaves = leafSizes(n, r);
+  const sizes = [...leaves.values()];
   const fair = 1 / sizes.length;
   let s = 3 * Math.log(A / target) ** 2;
   // Höher als gewünscht ist schlimmer als flacher: dann würde es schmaler als die Seite (Platz rechts)
@@ -108,15 +113,20 @@ export function score(n: Lay, r: number[], target: number) {
     if (Math.max(...areas) / Math.min(...areas) < 1.35) s += 1.5;
   }
   if (mixed(n)) s -= 0.12;
+  if (prio?.size) {
+    let maxOther = 0;
+    for (const [k, { area }] of leaves) if (!prio.has(k)) maxOther = Math.max(maxOther, area);
+    for (const [k, { area }] of leaves) if (prio.has(k) && area < maxOther) s += 4 * (maxOther / area - 1);
+  }
   return s;
 }
 
-/** Beste Anordnung für die Fotos ks */
-export function best(ks: number[], r: number[], target: number) {
+/** Beste Anordnung für die Fotos ks (prio: Fotos mit Vorrang, siehe score) */
+export function best(ks: number[], r: number[], target: number, prio?: Set<number>) {
   let lay = candidates(ks)[0]!;
   let sc = Infinity;
   for (const c of candidates(ks)) {
-    const v = score(c, r, target);
+    const v = score(c, r, target, prio);
     if (v < sc) {
       sc = v;
       lay = c;
@@ -197,14 +207,18 @@ export function paginatePhone(r: number[], only?: number[]): Page[] {
  * Streifen zum Blättern mit den übrigen Fotos. Jede Streifen-Seite ist eine Reihe aus 2–4 Fotos, gleich hoch, über die
  * ganze Breite (wie eine Pressebilder-Seite).
  */
-export function splitBig(r: number[], target: number) {
+export function splitBig(r: number[], target: number, prio?: Set<number>) {
   const n = r.length;
   let choice: { head: Page; rest: number[]; cost: number } | null = null;
-  for (const k of [3, 4, 5]) {
-    if (n - k < 2) continue;
+  // Mit Vorrang-Fotos (die stehen ganz vorne, siehe portfolio.astro): oben mindestens so viele Fotos, wie bis zum
+  // letzten Vorrang-Foto nötig sind, höchstens 5 – der Rest der großen Fotos kommt in den Streifen
+  const need = prio?.size ? Math.max(...prio) + 1 : 0;
+  const feasible = [3, 4, 5].filter((k) => n - k >= 2);
+  const wanted = feasible.filter((k) => k >= need);
+  for (const k of wanted.length ? wanted : [feasible[feasible.length - 1]!]) {
     const ks = Array.from({ length: k }, (_, j) => j);
     const rest = Array.from({ length: n - k }, (_, j) => k + j);
-    const h = best(ks, r, target);
+    const h = best(ks, r, target, prio);
     const cost = 2 * h.score + (k === 4 ? 0.3 : k === 5 ? 0.8 : 0) + stripPlan(rest, r).cost;
     if (!choice || cost < choice.cost) choice = { head: { ks, lay: h.lay, a: h.a }, rest, cost };
   }
@@ -276,14 +290,23 @@ export function place(root: Lay, r: number[]) {
   return out;
 }
 
-/** Handy: Blöcke abwechselnd ein großes Foto und zwei kleine nebeneinander darunter (1, 2, 1, 2 …) */
-export function phoneBlocks(ks: number[], r: number[]): Page[] {
+/** Handy: Blöcke abwechselnd ein großes Foto und zwei kleine nebeneinander darunter (1, 2, 1, 2 …).
+ *  Ein Foto mit Vorrang (prio, seit 13.12.2026) steht immer allein; Paare bestehen nur aus Fotos ohne Vorrang. */
+export function phoneBlocks(ks: number[], r: number[], prio?: Set<number>): Page[] {
   const out: Page[] = [];
   let i = 0;
   let single = true;
+  const big = (j: number) => Boolean(prio?.has(ks[j]!));
   while (i < ks.length) {
     const left = ks.length - i;
-    const take = single ? (left === 2 && out.length ? 2 : 1) : Math.min(2, left);
+    let take: number;
+    if (big(i)) {
+      take = 1;
+      single = true; // gleich folgt der Wechsel: danach zwei kleine
+    } else {
+      take = single ? (left === 2 && out.length ? 2 : 1) : Math.min(2, left);
+      if (take === 2 && big(i + 1)) take = 1;
+    }
     const part = ks.slice(i, i + take);
     const lay: Lay = part.length === 1 ? img(part[0]!) : { t: 'r', ch: part.map(img) };
     out.push({ ks: part, lay, a: asp(lay, r) });

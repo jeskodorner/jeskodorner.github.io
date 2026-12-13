@@ -183,6 +183,14 @@ content:
               media: alben
               multiple:
                 max: 30
+          - name: gross
+            label: Große Fotos (Vorrang)
+            type: image
+            description: Diese Fotos stehen in der Portfolio-Übersicht oben bei den großen Fotos (nicht im Streifen zum Blättern) und werden größer gezeigt als die anderen; am Handy allein über die ganze Breite. Fehlt eins in „Fotos der Mappe“, kommt es automatisch dazu. Leer = wie bisher.
+            options:
+              media: alben
+              multiple:
+                max: 10
           - name: name
             label: Name der Mappe (optional)
             type: text

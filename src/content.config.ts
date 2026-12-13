@@ -147,6 +147,9 @@ const galleries = defineCollection({
             startseite: z.preprocess(empty, z.boolean().default(true)),
             vorschau: opt(z.string()),
             fotos: opt(z.array(z.string())),
+            /** Große Fotos mit Vorrang (seit 13.12.2026): stehen im Portfolio oben bei den großen Fotos und werden
+             *  größer gezeigt; fehlt eins in `fotos`, kommt es dazu. Form wie `fotos`. */
+            gross: opt(z.array(z.string())),
             name: opt(z.string()),
             beschreibung: opt(z.string()),
           })
@@ -315,6 +318,8 @@ const pages = defineCollection({
                 bild: opt(z.string()),
                 /** Fotos der Mappe (Dateinamen oder Pfade aus dem CMS), in dieser Reihenfolge; leer = automatisch */
                 mappe: opt(z.array(z.string())),
+                /** Große Fotos mit Vorrang (seit 13.12.2026, wie `portfolio.gross` im Album) */
+                gross: opt(z.array(z.string())),
                 name: opt(z.string()),
               })
               .strict(),

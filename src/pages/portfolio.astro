@@ -64,8 +64,17 @@ const round = (n: number, d = 1) => Number(n.toFixed(d));
 const sections = await Promise.all(
   works.map(async (it, i) => {
     // Alle Fotos der Mappe (wie auf der Mappen-Seite: eigene Liste oder automatisch), das Portfolio-Foto vorne
-    const all = mappeImages(it.gallery, it.image, it.mappe);
-    const images = all.length > 1 && all[all.length - 1] === it.image ? [it.image, ...all.slice(0, -1)] : all;
+    const all = mappeImages(it.gallery, it.image, it.mappe, it.gross);
+    let images = all.length > 1 && all[all.length - 1] === it.image ? [it.image, ...all.slice(0, -1)] : all;
+    // Große Fotos (CMS „Große Fotos (Vorrang)“, seit 13.12.2026): ab 6 Fotos stehen sie gleich nach dem Portfolio-Foto,
+    // damit sie oben bei den großen Fotos landen (nicht im Streifen); das Portfolio-Foto nie doppelt
+    const gross = new Set(it.gross ?? []);
+    if (gross.size && images.length >= CAROUSEL_FROM) {
+      const rest = images.filter((img) => img !== it.image);
+      images = [it.image, ...rest.filter((img) => gross.has(img.file)), ...rest.filter((img) => !gross.has(img.file))];
+    }
+    // Index der Fotos mit Vorrang (größer zeigen; am Handy allein)
+    const prio = new Set(images.flatMap((img, k) => (gross.has(img.file) ? [k] : [])));
     const items = await Promise.all(images.map((img) => photoData(it.gallery, img)));
     const title = it.name ?? it.album;
     const year = yearFor(title, Boolean(it.meta), it.gallery.date);
@@ -75,12 +84,12 @@ const sections = await Promise.all(
     // Laptop: bis 5 Fotos eine Anordnung über die ganze Breite.
     // Handy: abwechselnd ein großes Foto und zwei kleinere nebeneinander darunter.
     // Große Mappen: oben 3–5 große Fotos, darunter ein Streifen zum Blättern mit den übrigen
-    const split = carousel ? splitBig(ratios, TARGET) : null;
-    const desk: Page[] = split ? [split.head] : [{ ks, ...best(ks, ratios, TARGET) }];
+    const split = carousel ? splitBig(ratios, TARGET, prio.size ? prio : undefined) : null;
+    const desk: Page[] = split ? [split.head] : [{ ks, ...best(ks, ratios, TARGET, prio.size ? prio : undefined) }];
     // Streifen: die übrigen Fotos in einer Reihe, alle gleich hoch und im eigenen Format (ändern beim Blättern nie Größe
     // oder Ausschnitt)
     const strip: number[] = split ? split.rest : [];
-    const phone: Page[] = phoneBlocks(split ? split.head.ks : ks, ratios);
+    const phone: Page[] = phoneBlocks(split ? split.head.ks : ks, ratios, prio.size ? prio : undefined);
     // sizes je Foto: Anteil an der Breite seiner Anordnung × Breite der Anordnung (Näherung)
     const sizesOf = (pages: Page[], vw: number) => {
       const m = new Map<number, string>();

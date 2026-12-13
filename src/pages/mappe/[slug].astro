@@ -40,9 +40,9 @@ export async function getStaticPaths() {
       title: m.name ?? m.gallery.title,
       img: { src: m.lead.src, color: m.lead.color, lqip: m.lead.lqip },
     };
-  return mappen.map(({ gallery, lead, mappe, name, beschreibung, werk }, i) => ({
+  return mappen.map(({ gallery, lead, mappe, gross, name, beschreibung, werk }, i) => ({
     params: { slug: gallery.slug },
-    props: { gallery, lead, mappe, name, beschreibung, werk, prev: nb(mappen[i - 1]), next: nb(mappen[i + 1]) },
+    props: { gallery, lead, mappe, gross, name, beschreibung, werk, prev: nb(mappen[i - 1]), next: nb(mappen[i + 1]) },
   }));
 }
 
@@ -51,6 +51,8 @@ interface Props {
   lead: GalleryImage;
   /** Fotos der Mappe aus dem Portfolio-Eintrag */
   mappe?: string[];
+  /** Große Fotos aus dem Portfolio-Eintrag: kommen zur Mappe dazu, falls sie fehlen */
+  gross?: string[];
   /** Eigener Name aus dem Portfolio-Eintrag – Titel der Mappe (das Album behält seinen Namen) */
   name?: string;
   /** Beschreibung der Mappe aus dem Portfolio (optional), steht unter dem Titel */
@@ -61,7 +63,7 @@ interface Props {
   next?: { url: string; title: string; img?: { src: ImageMetadata; color?: string; lqip?: string } };
 }
 
-const { gallery: g, lead, mappe, name, beschreibung, werk, prev, next } = Astro.props;
+const { gallery: g, lead, mappe, gross, name, beschreibung, werk, prev, next } = Astro.props;
 // Titel der Mappe: eigener Name aus dem Portfolio, sonst der Name des Albums (seit 22.11.2026)
 const title = name ?? g.title;
 const t = useTranslations();
@@ -69,7 +71,7 @@ const t = useTranslations();
 const nbLw = await mappeNeighbourLw();
 const nbRatio = await mappeNeighbourRatio();
 const h1Lw = await pageTitleLw();
-const images = mappeImages(g, lead, mappe);
+const images = mappeImages(g, lead, mappe, gross);
 // Wie viele Fotos das ganze Album mehr zeigt: nur dann lohnt „Ganzes Album ansehen“ (seit 23.11.2026; vorher führte der
 // Knopf bei kleinen Alben zu genau denselben Fotos)
 const albumCount = g.images.length;

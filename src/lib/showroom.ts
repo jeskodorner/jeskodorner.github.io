@@ -23,6 +23,8 @@ export interface WorkItem {
   meta?: string;
   /** Fotos der Mappe aus dem Portfolio-Eintrag (Dateinamen), sonst undefined */
   mappe?: string[];
+  /** Große Fotos mit Vorrang (Dateinamen, seit 13.12.2026): im Portfolio oben und größer; fehlt eins in `mappe`, kommt es dazu */
+  gross?: string[];
   /** Beschreibung der Mappe (optional) */
   beschreibung?: string;
   /** Erscheint in der Diashow der Startseite (CMS: „Auf der Startseite zeigen“, ohne Angabe ja) */
@@ -56,9 +58,11 @@ export async function getSelectedWorks(): Promise<WorkItem[]> {
         const image = bild ? g.images.find((i) => i.file === bild) : g.cover;
         if (!image) throw new Error(`${g.folder}/index.md → portfolio.vorschau: Bild „${bild}“ gibt es im Album nicht.`);
         const mappe = p.fotos?.map((f) => fileOf(f)).filter((f): f is string => Boolean(f));
+        const gross = p.gross?.map((f) => fileOf(f)).filter((f): f is string => Boolean(f));
         return {
           ...workFor(g, image, p.name?.trim() || undefined),
           mappe: mappe?.length ? mappe : undefined,
+          gross: gross?.length ? gross : undefined,
           beschreibung: p.beschreibung?.trim() || undefined,
           startseite: p.startseite !== false,
         };
@@ -78,6 +82,11 @@ export async function getSelectedWorks(): Promise<WorkItem[]> {
     const image = bild ? g.images.find((i) => i.file === bild) : g.cover;
     if (!image) throw error(`Bild „${bild}“ gibt es in „${g.slug}“ nicht. Möglich: ${g.images.map((i) => i.file).join(', ')}`);
     const mappe = s.mappe?.map((p) => fileOf(p)).filter((f): f is string => Boolean(f));
-    return { ...workFor(g, image, s.name?.trim() || undefined), mappe: mappe?.length ? mappe : undefined };
+    const gross = s.gross?.map((p) => fileOf(p)).filter((f): f is string => Boolean(f));
+    return {
+      ...workFor(g, image, s.name?.trim() || undefined),
+      mappe: mappe?.length ? mappe : undefined,
+      gross: gross?.length ? gross : undefined,
+    };
   }));
 }
