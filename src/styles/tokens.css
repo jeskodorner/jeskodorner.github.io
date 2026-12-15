@@ -88,6 +88,8 @@
      im Schrift-Test (html[data-schrift]) Basteleur */
   --font-card: var(--font-display);
   --font-sans: 'Libre Franklin Variable', 'Franklin Gothic Medium', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Lesetexte (Unterzeilen, Fließtext): Alegreya, seit 15.12.2026 (vorher --font-sans) – Regel in global.css */
+  --font-text: 'Alegreya Variable', 'Iowan Old Style', Georgia, serif;
 
   /* Fließende Schriftgrößen 360 px → 2560 px */
   --fs-xs: 0.8125rem;
