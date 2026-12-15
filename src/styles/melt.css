@@ -85,6 +85,19 @@ html
   stroke-linejoin: round;
 }
 
+/* Buchstabenpaare, die bei der engen Titelschrift ineinanderlaufen (Jesko 15.12.2026: „FI zusammengewachsen“, „den
+   kleinstmöglichen Abstand“). Gemessen (F rot, I grün, 560 px): der Arm des F ragt bei jedem Schmelzgrad etwa 0,02em in
+   einen Buchstaben mit geradem linken Strich (I, L, E, R …) hinein – FI las sich wie ein A; F vor runden/schrägen
+   Buchstaben (O, A …) und T vor I berühren sich nur knapp; I vor T hat schon Luft. Das Skript in BaseLayout.astro setzt den
+   ersten Buchstaben solcher Paare in einen <span>; hier genau so viel Luft, dass 1 Bildpunkt Abstand bleibt. Alles
+   andere bleibt so dicht. titlefit.ts rechnet den em-Teil mit. */
+.kern-open {
+  margin-inline-end: calc(0.02em + 1px);
+}
+.kern-px {
+  margin-inline-end: 1px;
+}
+
 /* Kleine Titel (Karten, Listen, Nachbar-Links): --font-card – seit 12.12.2026 wie alle Titel Climate Crisis (vorher
    Melodrama), seit 13.12.2026 auch geschmolzen (Hauptregel oben); nur der Schrift-Test (html[data-schrift]) setzt hier
    eine andere Schrift. */

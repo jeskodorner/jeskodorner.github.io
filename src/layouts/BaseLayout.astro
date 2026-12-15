@@ -38,6 +38,56 @@ const backdrop = undefined;
       <slot />
     </main>
     {!bare && <Footer />}
+    <script is:inline>
+      // Titel in Climate Crisis: Buchstabenpaare, die bei der engen Schrift ineinanderlaufen, bekommen den kleinsten Abstand
+      // (melt.css): F vor geradem Strich → .kern-open, F vor anderem Buchstaben und T vor I → .kern-px. Läuft vor dem
+      // ersten Bild und für später eingefügte Titel (z. B. Großansicht) noch einmal.
+      (() => {
+        const SEL =
+          '.logo,.bm-name,.wordmark,.display,.subhead,.prose h2,.work-title,.nav-desktop a,.bm-list a,.card-title,.film-title,.hs-title,.hs-dash,.jd-d-title,.board-num,.nb .display';
+        const PAIR = /[Ff](?=\p{L})|[Tt](?=[Ii])/gu;
+        const STEM = /^[BDEFHIKLMNPRUÜbdefhiklmnpruü]/;
+        const fixEl = (el) => {
+          const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          const nodes = [];
+          while (w.nextNode()) {
+            const n = w.currentNode;
+            if (!n.parentElement.closest('.kern-open, .kern-px') && PAIR.test(n.data)) nodes.push(n);
+            PAIR.lastIndex = 0;
+          }
+          for (const n of nodes) {
+            const frag = document.createDocumentFragment();
+            let last = 0;
+            for (const m of n.data.matchAll(PAIR)) {
+              if (m.index > last) frag.append(n.data.slice(last, m.index));
+              const s = document.createElement('span');
+              const next = n.data.charAt(m.index + 1);
+              s.className = /[Ff]/.test(m[0]) && STEM.test(next) ? 'kern-open' : 'kern-px';
+              s.textContent = m[0];
+              frag.append(s);
+              last = m.index + 1;
+            }
+            frag.append(n.data.slice(last));
+            n.replaceWith(frag);
+          }
+        };
+        const fix = (root) => {
+          if (root.nodeType === 3) {
+            const t = root.parentElement && root.parentElement.closest(SEL);
+            if (t) fixEl(t);
+            return;
+          }
+          if (root.nodeType !== 1 || root.matches('.kern-open, .kern-px')) return;
+          const t = root.closest(SEL);
+          if (t) fixEl(t);
+          root.querySelectorAll(SEL).forEach(fixEl);
+        };
+        fix(document.body);
+        new MutationObserver((list) => {
+          for (const r of list) r.addedNodes.forEach(fix);
+        }).observe(document.body, { childList: true, subtree: true });
+      })();
+    </script>
     <TestPanel />
     <CursorDot />
     <script>

@@ -26,6 +26,9 @@ export const trackEm = (melt: number) => -0.03 - melt * 0.09;
 // wird deshalb die Standard-Instanz (YEAR 1979, die breiteste: mit dem Schmelzen werden die Buchstaben schmaler) – das
 // ist zur sicheren Seite hin gerundet; die echte Enge der Stufe fließt über den Buchstabenabstand ein.
 
+/** F vor einem Buchstaben mit geradem linken Strich – wie .kern-open im Skript in BaseLayout.astro (Großbuchstaben) */
+const KERN_PAIR = /F(?=[BDEFHIKLMNPRUÜ])/gu;
+
 /** Merker: „melt|Wort“ → Breite in em (Schrift und Rechnung sind je Lauf gleich) */
 const cache = new Map<string, number>();
 
@@ -37,9 +40,15 @@ function wordEm(word: string, melt: number): number {
   const f = getFont();
   const gs = f.glyphsForString(word);
   const em = gs.reduce((a, g) => a + g.advanceWidth / f.unitsPerEm, 0) * SIZE_ADJUST + trackEm(melt) * gs.length;
+  // F vor geradem Strich bekommt 0,02em + 1px Luft (.kern-open in melt.css); der 1px (und .kern-px) steckt im Spielraum
+  // der Rechnung (gemessen wird die breitere ungeschmolzene Form, rund 3 % zu breit)
+  const pairs = word.match(KERN_PAIR)?.length ?? 0;
+  return cacheSet(key, em + 0.02 * pairs);
+}
+const cacheSet = (key: string, em: number) => {
   cache.set(key, em);
   return em;
-}
+};
 
 /** Unteilbare Einheiten eines Titels: getrennt nur an normalen Leerzeichen und Umbrüchen; die geschützten Leerzeichen aus
  *  tidyTitle („Kunst –“, „x Hilda“) halten Einheiten zusammen, genau wie im Browser */
