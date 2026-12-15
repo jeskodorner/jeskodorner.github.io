@@ -88,7 +88,7 @@ const jsonLd = gallery.isUnlisted
       }
       <h1 class="display display-1 display-compact title fit" style={`view-transition-name: gt-${gallery.slug}`}><span class="fit-t" style={`--lw: ${h1Lw}`} set:html={titleHtml(gallery.title)} /></h1>
       {gallery.showDate && <p class="label muted">{formatMonth(gallery.date)}</p>}
-      {gallery.description && <p class="band-lead">{gallery.description}</p>}
+      {gallery.description && <p class="band-lead" set:html={gallery.descriptionHtml} />}
     </header>
 
     {

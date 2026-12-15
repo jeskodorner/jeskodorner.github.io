@@ -1,4 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { linkHtml, plainText } from './text';
 import type { ImageMetadata } from 'astro';
 import { site } from '../config/site';
 import { fileOf, folderOf as albumFolderOf } from './portfolio-paths';
@@ -53,7 +54,10 @@ export interface Gallery {
   title: string;
   date: Date;
   location?: string;
+  /** Kurzbeschreibung als reiner Text (Teilen, Suchmaschinen) */
   description: string;
+  /** Kurzbeschreibung als HTML mit Links ([Text](https://…) oder <a href>) – für die Albumseite */
+  descriptionHtml: string;
   visibility: 'public' | 'unlisted';
   isUnlisted: boolean;
   showExif: boolean;
@@ -199,7 +203,8 @@ async function load(): Promise<Gallery[]> {
       // Sammelalbum: Datum der neuesten Aufnahme
       date: (d.sammlung && shotDate(images[0]!.exif)) || d.date,
       location: d.location,
-      description: d.description,
+      description: plainText(d.description),
+      descriptionHtml: linkHtml(d.description),
       color: d.color ?? 'green',
       visibility: d.visibility,
       isUnlisted: d.visibility === 'unlisted',

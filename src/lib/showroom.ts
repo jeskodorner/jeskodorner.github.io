@@ -7,6 +7,7 @@ import { getEntry, type CollectionEntry } from 'astro:content';
 import { getPublicGalleries, type Gallery, type GalleryImage } from './galleries';
 import { formatMonth } from '../i18n';
 import { fileOf, folderOf } from './portfolio-paths';
+import { linkHtml, plainText } from './text';
 
 export interface WorkItem {
   image: GalleryImage;
@@ -27,6 +28,8 @@ export interface WorkItem {
   gross?: string[];
   /** Beschreibung der Mappe (optional) */
   beschreibung?: string;
+  /** dieselbe Beschreibung als HTML mit Links */
+  beschreibungHtml?: string;
   /** Erscheint in der Diashow der Startseite (CMS: „Auf der Startseite zeigen“, ohne Angabe ja) */
   startseite?: boolean;
 }
@@ -63,7 +66,8 @@ export async function getSelectedWorks(): Promise<WorkItem[]> {
           ...workFor(g, image, p.name?.trim() || undefined),
           mappe: mappe?.length ? mappe : undefined,
           gross: gross?.length ? gross : undefined,
-          beschreibung: p.beschreibung?.trim() || undefined,
+          beschreibung: p.beschreibung?.trim() ? plainText(p.beschreibung) : undefined,
+          beschreibungHtml: p.beschreibung?.trim() ? linkHtml(p.beschreibung) : undefined,
           startseite: p.startseite !== false,
         };
       }),

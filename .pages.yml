@@ -64,7 +64,7 @@ content:
       - name: description
         label: Kurzbeschreibung
         type: text
-        description: 1–2 Sätze. Steht im Album oben und in der Vorschau beim Teilen.
+        description: "1–2 Sätze. Steht im Album oben und in der Vorschau beim Teilen. Link: [Photoautomat Berlin](https://photoautomat.de) – eckige Klammern um den Text, runde um die Adresse."
       - name: visibility
         label: Sichtbarkeit
         type: select
@@ -198,7 +198,7 @@ content:
           - name: beschreibung
             label: Beschreibung der Mappe (optional)
             type: text
-            description: Steht in der Mappe unter dem Titel.
+            description: "Steht in der Mappe unter dem Titel. Link: [Text](https://…)"
       - { name: showExif, label: Aufnahmedaten zeigen, type: boolean }
       - name: cover
         label: Titelbild (optional)

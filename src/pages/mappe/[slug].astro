@@ -40,9 +40,9 @@ export async function getStaticPaths() {
       title: m.name ?? m.gallery.title,
       img: { src: m.lead.src, color: m.lead.color, lqip: m.lead.lqip },
     };
-  return mappen.map(({ gallery, lead, mappe, gross, name, beschreibung, werk }, i) => ({
+  return mappen.map(({ gallery, lead, mappe, gross, name, beschreibung, beschreibungHtml, werk }, i) => ({
     params: { slug: gallery.slug },
-    props: { gallery, lead, mappe, gross, name, beschreibung, werk, prev: nb(mappen[i - 1]), next: nb(mappen[i + 1]) },
+    props: { gallery, lead, mappe, gross, name, beschreibung, beschreibungHtml, werk, prev: nb(mappen[i - 1]), next: nb(mappen[i + 1]) },
   }));
 }
 
@@ -57,13 +57,14 @@ interface Props {
   name?: string;
   /** Beschreibung der Mappe aus dem Portfolio (optional), steht unter dem Titel */
   beschreibung?: string;
+  beschreibungHtml?: string;
   /** Platz im Portfolio (#werk-<n>) */
   werk: number;
   prev?: { url: string; title: string; img?: { src: ImageMetadata; color?: string; lqip?: string } };
   next?: { url: string; title: string; img?: { src: ImageMetadata; color?: string; lqip?: string } };
 }
 
-const { gallery: g, lead, mappe, gross, name, beschreibung, werk, prev, next } = Astro.props;
+const { gallery: g, lead, mappe, gross, name, beschreibung, beschreibungHtml, werk, prev, next } = Astro.props;
 // Titel der Mappe: eigener Name aus dem Portfolio, sonst der Name des Albums (seit 22.11.2026)
 const title = name ?? g.title;
 const t = useTranslations();
@@ -105,7 +106,7 @@ const mappeVideo = g.entry.data.mappeVideo;
     </a>
     <h1 class="display display-1 display-compact fit"><span class="fit-t" style={`--lw: ${h1Lw}`} set:html={titleHtml(title)} /></h1>
     {meta && <p class="label muted">{meta}</p>}
-    {beschreibung && <p class="mappe-text">{beschreibung}</p>}
+    {beschreibung && <p class="mappe-text" set:html={beschreibungHtml ?? beschreibung} />}
   </section>
 
   {
