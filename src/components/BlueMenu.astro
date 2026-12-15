@@ -444,6 +444,9 @@ const nameWords = site.name.split(' ').map((word) =>
     :is(.bm--aside, .bm--overlay) .bm-name {
       grid-column: 1;
       grid-row: 1;
+      /* „JESKO“ über „DORNER“ eng untereinander (Jesko 15.12.2026: zu viel Abstand): Climate Crisis steht mit size-adjust
+         53,5 % – die Großbuchstaben sind nur gut 0,39 Schrifthöhen hoch, bei 0,9 blieb eine Lücke größer als die Buchstaben */
+      line-height: 0.5;
     }
     :is(.bm--aside, .bm--overlay) .bm-name :global(.bm-w) {
       display: block;
