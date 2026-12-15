@@ -12,8 +12,8 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'always' },
   integrations: [
     sitemap({
-      // Unlisted-Galerien (/g/…), das HQ-Album (/album/) und die 404-Seite gehören nicht in die Sitemap.
-      filter: (page) => !page.includes('/vorschau-') && !page.includes('/g/') && !page.endsWith('/404/') && !page.endsWith('/album/'),
+      // Unlisted-Galerien (/g/…), das HQ-Album (/album/), der Layout-Editor (/gestalten/) und die 404-Seite gehören nicht in die Sitemap.
+      filter: (page) => !page.includes('/vorschau-') && !page.includes('/gestalten/') && !page.includes('/g/') && !page.endsWith('/404/') && !page.endsWith('/album/'),
     }),
   ],
   devToolbar: { enabled: false },

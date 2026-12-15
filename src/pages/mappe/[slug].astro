@@ -19,6 +19,7 @@
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Picture from '../../components/Picture.astro';
+import '../../styles/strip.css';
 import Icon from '../../components/Icon.astro';
 import LoopVideo from '../../components/LoopVideo.astro';
 import NeighbourNav from '../../components/NeighbourNav.astro';
@@ -26,6 +27,8 @@ import { getMappen, mappeImages, mappeUrl } from '../../lib/mappe';
 import type { ImageMetadata } from 'astro';
 import type { Gallery, GalleryImage } from '../../lib/galleries';
 import { photoData } from '../../lib/lightbox-data';
+import { getLayout } from '../../lib/layout';
+import LayoutGrid from '../../components/LayoutGrid.astro';
 import { cardImage } from '../../lib/og';
 import { tidyTitle, titleHtml } from '../../lib/text';
 import { mappeNeighbourLw, mappeNeighbourRatio, pageTitleLw } from '../../lib/titlewidths';
@@ -72,7 +75,10 @@ const t = useTranslations();
 const nbLw = await mappeNeighbourLw();
 const nbRatio = await mappeNeighbourRatio();
 const h1Lw = await pageTitleLw();
-const images = mappeImages(g, lead, mappe, gross);
+// Eigenes Layout (src/data/layouts/<Album>.json, Editor /gestalten/, seit 15.12.2026): statt der Blätter ein Raster; die
+// Großansicht blättert dann durch die Fotos des Layouts. Ohne Datei alles wie bisher.
+const layout = getLayout(g);
+const images = layout ? layout.images : mappeImages(g, lead, mappe, gross);
 // Wie viele Fotos das ganze Album mehr zeigt: nur dann lohnt „Ganzes Album ansehen“ (seit 23.11.2026; vorher führte der
 // Knopf bei kleinen Alben zu genau denselben Fotos)
 const albumCount = g.images.length;
@@ -123,7 +129,14 @@ const mappeVideo = g.entry.data.mappeVideo;
   }
 
   {/* Blätter: jedes Foto (oder jede Doppelseite) mit Luft auf der Wand; ein Klick öffnet die Großansicht */}
-  <ol class="sheets" role="list">
+  {
+    layout && (
+      <div class="container container--wide layout-wrap">
+        <LayoutGrid layout={layout} items={items} albumKey={g.slug} title={title} eagerFirst maxWidth={2000} />
+      </div>
+    )
+  }
+  {!layout && <ol class="sheets" role="list">
     {
       sheets.map((idx) => {
         const rs = idx.map((i) => images[i]!.src.width / images[i]!.src.height);
@@ -155,7 +168,7 @@ const mappeVideo = g.entry.data.mappeVideo;
         );
       })
     }
-  </ol>
+  </ol>}
 
   <ul class="album-src" hidden data-album-src={g.slug} data-count={images.length} data-title={title}>
     {
@@ -189,7 +202,10 @@ const mappeVideo = g.entry.data.mappeVideo;
 
 <script>
   import { initAlbumLinks } from '../../scripts/open-album';
+  import { initStrips } from '../../scripts/strip';
   import { initBackLinks } from '../../scripts/back-link';
+  // Fotokreisel eines eigenen Layouts (seit 15.12.2026) zuerst einrichten, dann erst die Großansicht verknüpfen
+  initStrips();
   initAlbumLinks();
   // „Zurück“: kam man von dieser Website (Startseite, Portfolio), geht es genau dorthin zurück – samt Stelle auf der Seite
   initBackLinks();
@@ -264,7 +280,8 @@ const mappeVideo = g.entry.data.mappeVideo;
     --avail-h: calc(100svh - var(--header-h) - 2 * clamp(0.75rem, 2vh, 1.25rem) - 2 * var(--mat));
     list-style: none;
     margin: 0;
-    padding: 0 var(--gutter);
+    /* seitlich wie alle Seiten: Rand plus Zusatzrand (seit 15.12.2026) */
+    padding: 0 calc(var(--gutter) + var(--inset));
     display: grid;
     gap: clamp(3rem, 12vh, 8rem);
   }

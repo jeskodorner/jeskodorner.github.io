@@ -178,7 +178,7 @@ content:
           - name: fotos
             label: Fotos der Mappe
             type: image
-            description: Welche Fotos die Mappe zeigt, in dieser Reihenfolge (aus dem Ordner dieses Albums). Leer = automatisch bis zu 8. Das Vorschaufoto steht in der Mappe nie vorne.
+            description: "Welche Fotos die Mappe zeigt, in dieser Reihenfolge (aus dem Ordner dieses Albums). Leer = automatisch bis zu 8. Das Vorschaufoto steht in der Mappe nie vorne. Eigenes Layout: jeskodorner.de/gestalten/ – ist dort eines gespeichert, gilt es statt ‚Fotos‘ und ‚Große Fotos‘."
             options:
               media: alben
               multiple:
@@ -186,7 +186,7 @@ content:
           - name: gross
             label: Große Fotos (Vorrang)
             type: image
-            description: Diese Fotos stehen in der Portfolio-Übersicht oben bei den großen Fotos (nicht im Streifen zum Blättern) und werden größer gezeigt als die anderen; am Handy allein über die ganze Breite. Fehlt eins in „Fotos der Mappe“, kommt es automatisch dazu. Leer = wie bisher.
+            description: "Diese Fotos stehen in der Portfolio-Übersicht oben bei den großen Fotos (nicht im Streifen zum Blättern) und werden größer gezeigt als die anderen; am Handy allein über die ganze Breite. Fehlt eins in „Fotos der Mappe“, kommt es automatisch dazu. Leer = wie bisher. Eigenes Layout: jeskodorner.de/gestalten/ – ist dort eines gespeichert, gilt es statt ‚Fotos‘ und ‚Große Fotos‘."
             options:
               media: alben
               multiple:

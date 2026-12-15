@@ -1,0 +1,849 @@
+---
+/**
+ * Versteckte Seite /gestalten/ (seit 15.12.2026): Jesko gestaltet hier das Layout der Portfolio-Mappen am Computer –
+ * Fotos aufs 12er-Raster ziehen, Größe und Ausschnitt ändern, „Fotokreisel“ anlegen – und speichert es über die
+ * GitHub-API als src/data/layouts/<ordner>.json (Format: siehe lib/layout.ts). Der Push löst den normalen Deploy aus.
+ * Nicht verlinkt, noindex, nicht in der Sitemap (astro.config.mjs). Bedienung: scripts/gestalten/editor.ts.
+ */
+import '../styles/fonts.css';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import BaseHead from '../components/BaseHead.astro';
+import { getPublicGalleries } from '../lib/galleries';
+import { getSelectedWorks } from '../lib/showroom';
+import { mappeUrl } from '../lib/mappe';
+
+const works = await getSelectedWorks();
+const galleries = await getPublicGalleries();
+const inPortfolio = [...new Set(works.map((w) => w.gallery.slug))];
+const mappeSlugs = new Set(inPortfolio);
+
+// Gespeicherte Layouts (src/data/layouts/<ordner>.json); fehlt der Ordner oder die Datei: automatisch wie bisher
+const layouts = import.meta.glob<unknown>('/src/data/layouts/*.json', { eager: true, import: 'default' });
+const layoutOf = (folder: string) => layouts[`/src/data/layouts/${folder}.json`] ?? null;
+
+// Reihenfolge: erst die Alben im Portfolio (wie dort), dann die übrigen
+const bySlug = new Map(galleries.map((g) => [g.slug, g]));
+const ordered = [
+  ...inPortfolio.map((s) => bySlug.get(s)).filter((g): g is NonNullable<typeof g> => Boolean(g)),
+  ...galleries.filter((g) => !mappeSlugs.has(g.slug)),
+];
+
+// Vorschaubilder in denselben Größen/Qualitäten wie auf der Website (480 und 1200 px, WebP 78) → keine Extra-Arbeit im Build
+const alben = await Promise.all(
+  ordered.map(async (g) => ({
+    folder: g.folder,
+    titel: g.title.replace(/\s*\n\s*/g, ' ').trim(),
+    portfolio: mappeSlugs.has(g.slug),
+    mappe: mappeSlugs.has(g.slug) ? mappeUrl(g) : null,
+    fotos: await Promise.all(
+      g.images.map(async (img) => {
+        const [thumb, gross] = await Promise.all(
+          [480, 1200].map((w) => getImage({ src: img.src, width: Math.min(w, img.src.width), format: 'webp', quality: 78 })),
+        );
+        return { bild: img.file, thumb: thumb!.src, gross: gross!.src, ratio: Math.round((img.src.width / img.src.height) * 1000) / 1000 };
+      }),
+    ),
+    layout: layoutOf(g.folder),
+  })),
+);
+const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="de" id="top">
+  <head>
+    <BaseHead title="Layout gestalten" description="Layout der Mappen gestalten" noindex noReferrer />
+  </head>
+  <body class="ge-body">
+    <p class="ge-small">Bitte am Computer öffnen – der Layout-Editor braucht einen großen Bildschirm und eine Maus.</p>
+
+    <div class="ge-app" id="ge-app">
+      <header class="ge-top">
+        <h1>Layout gestalten</h1>
+        <p class="ge-top-note">Versteckte Seite – nur für dich, nicht im Menü.</p>
+        <div class="ge-top-spacer"></div>
+        <button type="button" class="ge-btn ge-btn--quiet" id="ge-key-open">GitHub-Schlüssel</button>
+      </header>
+
+      <aside class="ge-albums" aria-label="Alben">
+        <label class="ge-search">
+          <span class="ge-sr">Album suchen</span>
+          <input type="search" id="ge-search" placeholder="Album suchen …" autocomplete="off" />
+        </label>
+        <div class="ge-album-list" id="ge-album-list"></div>
+      </aside>
+
+      <main class="ge-center">
+        <div class="ge-toolbar" id="ge-toolbar">
+          <div class="ge-album-title">
+            <strong id="ge-album-name">Kein Album gewählt</strong>
+            <span id="ge-album-meta" class="ge-muted"></span>
+          </div>
+          <div class="ge-tools">
+            <button type="button" class="ge-btn" id="ge-undo" title="Rückgängig (⌘Z)">↶ Rückgängig</button>
+            <button type="button" class="ge-btn" id="ge-redo" title="Wiederholen (⇧⌘Z)">↷ Wiederholen</button>
+            <span class="ge-sep"></span>
+            <div class="ge-seg" role="group" aria-label="Ansicht">
+              <button type="button" class="ge-btn is-on" id="ge-view-computer" aria-pressed="true">Computer</button>
+              <button type="button" class="ge-btn" id="ge-view-handy" aria-pressed="false">Handy</button>
+            </div>
+            <span class="ge-sep"></span>
+            <button type="button" class="ge-btn" id="ge-suggest" title="Legt die angehakten Fotos automatisch aufs Raster">Vorschlag</button>
+            <button type="button" class="ge-btn" id="ge-carousel">+ Fotokreisel hinzufügen</button>
+            <button type="button" class="ge-btn" id="ge-focus-mode" aria-pressed="false" title="Foto in der Kachel verschieben (oder Alt-Taste beim Ziehen)">Ausschnitt verschieben</button>
+          </div>
+          <div class="ge-save">
+            <button type="button" class="ge-btn ge-btn--quiet" id="ge-reset">Wieder automatisch</button>
+            <button type="button" class="ge-btn ge-btn--main" id="ge-save">Speichern</button>
+          </div>
+        </div>
+        <p class="ge-status" id="ge-status" role="status" aria-live="polite"></p>
+
+        <div class="ge-scroll" id="ge-scroll">
+          <div class="ge-empty" id="ge-none">
+            <h2>Links ein Album wählen</h2>
+            <p>Dann siehst du unten alle Fotos des Albums und kannst sie auf die Fläche ziehen.</p>
+          </div>
+          <div class="ge-hint" id="ge-hint" hidden>
+            Noch kein eigenes Layout – Fotos hierher ziehen oder „Vorschlag“ drücken.
+          </div>
+          <div class="ge-stage" id="ge-stage" hidden></div>
+          <div class="ge-phone-wrap" id="ge-phone-wrap" hidden>
+            <p class="ge-muted">So sieht es am Handy aus (nur ansehen). Zum Bearbeiten oben auf „Computer“ wechseln.</p>
+            <div class="ge-phone" id="ge-phone"></div>
+          </div>
+        </div>
+
+        <section class="ge-tray" aria-label="Fotos des Albums">
+          <div class="ge-tray-head">
+            <strong>Fotos</strong>
+            <span class="ge-muted" id="ge-tray-count"></span>
+            <span class="ge-muted">· Ziehen oder anklicken. Der Haken bestimmt, welche Fotos „Vorschlag“ benutzt.</span>
+            <button type="button" class="ge-link" id="ge-pick-all">Alle anhaken</button>
+            <button type="button" class="ge-link" id="ge-pick-none">Keine</button>
+          </div>
+          <div class="ge-tray-row" id="ge-tray"></div>
+        </section>
+      </main>
+
+      <aside class="ge-side" id="ge-side" aria-label="Auswahl"></aside>
+    </div>
+
+    <dialog class="ge-dialog" id="ge-key-dialog">
+      <form method="dialog" id="ge-key-form">
+        <h2>GitHub-Schlüssel</h2>
+        <p>
+          Zum Speichern braucht dieser Browser einmalig einen Schlüssel von GitHub. Er bleibt nur in diesem Browser gespeichert und
+          wird nur an GitHub geschickt.
+        </p>
+        <ol>
+          <li>
+            Öffne
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer"
+              >github.com/settings/personal-access-tokens/new</a
+            > (du bist dort angemeldet; sonst: github.com → Profilbild → Settings → Developer settings → Personal access tokens →
+            Fine-grained tokens → Generate new token).
+          </li>
+          <li>Name: z. B. „Layout-Editor“. Ablaufdatum: frei wählbar (z. B. 90 Tage).</li>
+          <li>Bei „Repository access“: <em>Only select repositories</em> → nur <strong>jeskodorner.github.io</strong>.</li>
+          <li>Bei „Permissions“ → „Repository permissions“: <strong>Contents</strong> auf <strong>Read and write</strong>.</li>
+          <li>„Generate token“ drücken, den Schlüssel kopieren und hier einfügen.</li>
+        </ol>
+        <label class="ge-field">
+          <span>Schlüssel</span>
+          <input type="password" id="ge-key-input" autocomplete="off" spellcheck="false" placeholder="github_pat_…" />
+        </label>
+        <p class="ge-muted" id="ge-key-state"></p>
+        <div class="ge-dialog-buttons">
+          <button type="button" class="ge-btn ge-btn--quiet" id="ge-key-remove">Schlüssel entfernen</button>
+          <span class="ge-top-spacer"></span>
+          <button type="button" class="ge-btn" id="ge-key-cancel">Schließen</button>
+          <button type="submit" class="ge-btn ge-btn--main" id="ge-key-ok">Schlüssel merken</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="ge-dialog ge-dialog--small" id="ge-ask">
+      <form method="dialog">
+        <p id="ge-ask-text"></p>
+        <div class="ge-dialog-buttons">
+          <span class="ge-top-spacer"></span>
+          <button type="button" class="ge-btn" id="ge-ask-no">Abbrechen</button>
+          <button type="button" class="ge-btn ge-btn--main" id="ge-ask-yes">OK</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="application/json" id="ge-data" set:html={json} />
+    <script>
+      import '../scripts/gestalten/editor';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  html:has(.ge-body) {
+    scroll-padding-top: 0;
+  }
+  .ge-body {
+    display: block;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--wall);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .ge-body * {
+    box-sizing: border-box;
+  }
+  .ge-small {
+    display: none;
+    padding: 2rem;
+    font-size: 1.1rem;
+  }
+  @media (max-width: 899px) {
+    .ge-small {
+      display: block;
+    }
+    .ge-app,
+    .ge-body dialog {
+      display: none !important;
+    }
+  }
+
+  .ge-app {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 264px;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100vh;
+  }
+  .ge-top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--blue);
+  }
+  .ge-top h1 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+  .ge-top-note,
+  .ge-muted {
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    margin: 0;
+  }
+  .ge-top-spacer {
+    flex: 1;
+  }
+  .ge-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Knöpfe */
+  .ge-btn {
+    font: inherit;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 0.4rem 0.7rem;
+    color: var(--ink);
+    background: var(--wall-3);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ge-btn:hover:not(:disabled) {
+    border-color: var(--ink-soft);
+  }
+  .ge-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .ge-btn.is-on,
+  .ge-btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--wall);
+    border-color: var(--ink);
+  }
+  .ge-btn--main {
+    background: var(--orange);
+    color: var(--on-orange);
+    border-color: var(--orange);
+    font-weight: 600;
+  }
+  .ge-btn--quiet {
+    background: transparent;
+  }
+  .ge-btn:focus-visible,
+  .ge-link:focus-visible,
+  .ge-album-item:focus-visible,
+  .ge-thumb:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: 2px;
+  }
+  .ge-link {
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--orange);
+    background: none;
+    border: 0;
+    padding: 0 0.25rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .ge-seg {
+    display: inline-flex;
+  }
+  .ge-seg .ge-btn:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+  .ge-seg .ge-btn:last-child {
+    border-radius: 0 6px 6px 0;
+    border-left: 0;
+  }
+  .ge-sep {
+    width: 1px;
+    align-self: stretch;
+    background: var(--line);
+    margin: 0 0.15rem;
+  }
+
+  /* Albenliste */
+  .ge-albums {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--line);
+    background: var(--wall-2);
+  }
+  .ge-search {
+    padding: 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ge-search input,
+  .ge-field input {
+    width: 100%;
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.6rem;
+    color: var(--ink);
+    background: var(--wall);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .ge-album-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 0.3rem 0 1rem;
+  }
+  .ge-album-group {
+    padding: 0.7rem 0.8rem 0.25rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .ge-album-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: var(--ink);
+    background: none;
+    border: 0;
+    border-left: 3px solid transparent;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+  }
+  .ge-album-item:hover {
+    background: var(--wall-3);
+  }
+  .ge-album-item.is-current {
+    background: var(--wall-3);
+    border-left-color: var(--orange);
+  }
+  .ge-album-item small {
+    display: block;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+  }
+  .ge-album-item .ge-badge {
+    color: var(--orange);
+  }
+
+  /* Mitte */
+  .ge-center {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .ge-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ge-album-title {
+    display: flex;
+    flex-direction: column;
+    min-width: 12rem;
+  }
+  .ge-album-title strong {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .ge-album-title a {
+    color: var(--orange);
+  }
+  .ge-tools,
+  .ge-save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .ge-save {
+    margin-left: auto;
+  }
+  .ge-status {
+    margin: 0;
+    padding: 0.3rem 1rem;
+    min-height: 1.9rem;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .ge-status.is-ok {
+    color: #8fd19e;
+  }
+  .ge-status.is-err {
+    color: #ff8a6b;
+  }
+  .ge-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.5rem 1rem 3rem;
+  }
+  .ge-empty {
+    max-width: 30rem;
+    margin: 4rem auto;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+  .ge-empty h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+  .ge-hint {
+    margin: 0 0 0.6rem;
+    padding: 0.5rem 0.8rem;
+    border: 1px dashed var(--ink-soft);
+    border-radius: 6px;
+    color: var(--ink-soft);
+  }
+
+  /* Arbeitsfläche */
+  .ge-stage {
+    position: relative;
+    width: 100%;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+  .ge-tile {
+    position: absolute;
+    overflow: hidden;
+    background: var(--wall-3);
+    border-radius: 3px;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    cursor: grab;
+  }
+  .ge-tile.is-selected {
+    outline-color: var(--orange);
+    z-index: 3;
+  }
+  .ge-tile.is-bad {
+    outline-color: #ff3b30;
+    box-shadow: inset 0 0 0 9999px rgb(255 59 48 / 0.25);
+  }
+  .ge-tile.is-drag {
+    z-index: 10;
+    opacity: 0.85;
+    cursor: grabbing;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+  .ge-tile.is-drop {
+    outline-color: #8fd19e;
+  }
+  .ge-focusing .ge-tile:not(.is-kreisel) {
+    cursor: move;
+  }
+  .ge-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .ge-tile .ge-strip {
+    display: flex;
+    gap: 0.4rem;
+    height: 100%;
+    overflow: hidden;
+  }
+  .ge-tile .ge-strip img {
+    width: auto;
+    height: 100%;
+    flex: none;
+    object-fit: contain;
+  }
+  .ge-tile .ge-kreisel-tag {
+    position: absolute;
+    left: 0.4rem;
+    bottom: 0.4rem;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.7rem;
+    background: rgb(13 13 12 / 0.8);
+    border-radius: 3px;
+  }
+  .ge-tile .ge-kreisel-empty {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--ink-soft);
+    text-align: center;
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  }
+  .ge-del {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.3rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: none;
+    place-items: center;
+    padding: 0;
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    color: #fff;
+    background: rgb(13 13 12 / 0.85);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .ge-tile:hover .ge-del,
+  .ge-tile.is-selected .ge-del {
+    display: grid;
+  }
+  .ge-del:hover {
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+  .ge-grip {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 1.1rem;
+    height: 1.1rem;
+    display: none;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 50%, var(--orange) 50%);
+  }
+  .ge-tile:hover .ge-grip,
+  .ge-tile.is-selected .ge-grip {
+    display: block;
+  }
+  .ge-ghost {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    border: 2px dashed #8fd19e;
+    background: rgb(143 209 158 / 0.18);
+    border-radius: 3px;
+  }
+  .ge-ghost.is-bad {
+    border-color: #ff3b30;
+    background: rgb(255 59 48 / 0.22);
+  }
+  .ge-flying {
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+    width: 90px;
+    border-radius: 4px;
+    opacity: 0.85;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+    transform: translate(-50%, -50%);
+  }
+
+  /* Handy-Vorschau */
+  .ge-phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .ge-phone {
+    width: 360px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--wall);
+    border: 6px solid var(--wall-3);
+    border-radius: 28px;
+  }
+  .ge-phone-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .ge-phone-row > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .ge-phone-tile {
+    overflow: hidden;
+    background: var(--wall-3);
+  }
+  .ge-phone-tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ge-phone-strip {
+    display: flex;
+    gap: 8px;
+    height: 58vw;
+    max-height: 190px;
+    overflow: hidden;
+  }
+  .ge-phone-strip img {
+    height: 100%;
+    width: auto;
+    flex: none;
+  }
+
+  /* Fotoleiste */
+  .ge-tray {
+    border-top: 1px solid var(--line);
+    background: var(--wall-2);
+    padding: 0.4rem 1rem 0.6rem;
+  }
+  .ge-tray-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    padding-bottom: 0.35rem;
+  }
+  .ge-tray-row {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+  }
+  .ge-thumb {
+    position: relative;
+    flex: none;
+    height: 84px;
+    border-radius: 4px;
+    background: var(--wall-3);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ge-thumb img {
+    display: block;
+    height: 100%;
+    width: auto;
+    border-radius: 4px;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .ge-thumb.is-used img {
+    opacity: 0.45;
+  }
+  .ge-thumb.is-used::after {
+    content: 'im Layout';
+    position: absolute;
+    left: 4px;
+    bottom: 4px;
+    padding: 0 0.35rem;
+    font-size: 0.68rem;
+    background: var(--orange);
+    color: var(--on-orange);
+    border-radius: 3px;
+  }
+  .ge-thumb input {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+  .ge-thumb.is-off img {
+    filter: grayscale(1);
+  }
+
+  /* Seitenfeld */
+  .ge-side {
+    overflow-y: auto;
+    padding: 0.9rem;
+    border-left: 1px solid var(--line);
+    background: var(--wall-2);
+    font-size: 0.85rem;
+  }
+  .ge-side h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1rem;
+    margin: 0 0 0.6rem;
+  }
+  .ge-side p,
+  .ge-side li {
+    color: var(--ink-soft);
+    margin: 0 0 0.5rem;
+  }
+  .ge-side ul {
+    padding-left: 1.1rem;
+    margin: 0 0 0.8rem;
+  }
+  .ge-side dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2rem 0.8rem;
+    margin: 0.6rem 0 0.8rem;
+  }
+  .ge-side dt {
+    color: var(--ink-soft);
+  }
+  .ge-side dd {
+    margin: 0;
+  }
+  .ge-side .ge-btn {
+    margin: 0 0.3rem 0.4rem 0;
+  }
+  .ge-side-img {
+    display: block;
+    width: 100%;
+    max-height: 9rem;
+    object-fit: contain;
+    background: var(--wall);
+    border-radius: 4px;
+  }
+  .ge-krlist {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+  .ge-krlist li {
+    margin: 0;
+    padding: 0.3rem;
+    background: var(--wall);
+    border-radius: 4px;
+  }
+  .ge-krlist img {
+    display: block;
+    width: 100%;
+    height: 4rem;
+    object-fit: contain;
+  }
+  .ge-krlist div {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.25rem;
+  }
+  .ge-krlist button {
+    font: inherit;
+    padding: 0 0.4rem;
+    color: var(--ink);
+    background: var(--wall-3);
+    border: 0;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .ge-krlist button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* Fenster */
+  .ge-dialog {
+    margin: auto;
+    max-width: 38rem;
+    width: calc(100% - 2rem);
+    padding: 1.2rem 1.4rem;
+    color: var(--ink);
+    background: var(--wall-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  .ge-dialog--small {
+    max-width: 26rem;
+  }
+  .ge-dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+  .ge-dialog h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    margin: 0 0 0.6rem;
+  }
+  .ge-dialog ol {
+    padding-left: 1.2rem;
+    margin: 0.6rem 0 1rem;
+  }
+  .ge-dialog li {
+    margin-bottom: 0.3rem;
+  }
+  .ge-dialog a {
+    color: var(--orange);
+  }
+  .ge-field {
+    display: block;
+  }
+  .ge-field span {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  .ge-dialog-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+</style>

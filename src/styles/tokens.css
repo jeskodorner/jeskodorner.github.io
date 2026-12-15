@@ -111,6 +111,12 @@
 
   /* Abstände */
   --gutter: clamp(1rem, 0.4rem + 3vw, 3.5rem);
+  /* Zusatzrand für den Inhalt (seit 15.12.2026, Jesko): auf allen Seiten steht der Inhalt (Titel, Fotos, Texte) um
+     diesen Betrag weiter vom Rand weg als Logo und Menü in der Kopfzeile. Laptop 1440 px: 62 px (Inhalt beginnt bei
+     112 px statt 49 px), Handy bis ca. 400 px: 0. Vorher gab es ihn nur auf dem Portfolio (portfolio.astro). Gilt über
+     „main .container“ (global.css) und die Blätter der Mappe; die Startseite/das Menü (.bm), Kopf- und Fußzeile
+     bleiben bei --gutter. */
+  --inset: clamp(0rem, 6vw - 1.5rem, 6rem);
   --gap: clamp(0.5rem, 0.3rem + 0.8vw, 1.25rem);
   --section: clamp(4.5rem, 2rem + 9vw, 11rem);
   --max: 1760px;

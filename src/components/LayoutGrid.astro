@@ -1,0 +1,196 @@
+---
+/**
+ * Eine Mappe nach eigenem Layout (seit 15.12.2026, Jesko; Daten und Prüfung: src/lib/layout.ts, Editor: /gestalten/).
+ * Computer und Tablet: ein 12er-Raster mit quadratischen Zellen, jede Kachel auf ihrem Platz (x, y, b, h); Fotos füllen die
+ * Kachel ganz (Zuschnitt gewollt, Ausschnitt über `fokus`). Handy (unter 700 px): die Kacheln in Lesereihenfolge
+ * untereinander – breite (b ≥ 6) über die volle Breite, schmale paarweise nebeneinander – jede im Seitenverhältnis b : h.
+ * Ein Fotokreisel ist ein Streifen zum Blättern wie im Portfolio (styles/strip.css, scripts/strip.ts): alle Fotos so hoch
+ * wie die Kachel, jedes im eigenen Format; am Handy volle Breite, 58 vw hoch.
+ * Fotos, Lightbox-Links und Bildgrößen wie die automatische Anordnung im Portfolio: Link auf das große webp, data-open-album
+ * und data-photo für scripts/open-album.ts. Die Seite muss die Liste [data-album-src="<albumKey>"] mit den Lightbox-Daten
+ * von `layout.images` (in dieser Reihenfolge) selbst ausgeben, und für den Kreisel scripts/strip.ts (initStrips) vor
+ * initAlbumLinks aufrufen.
+ */
+import Picture from './Picture.astro';
+import { kreiselSizes, tileSizes, type MappeLayout } from '../lib/layout';
+import type { PhotoData } from '../lib/lightbox-data';
+
+export interface Props {
+  layout: MappeLayout;
+  /** Lightbox-Daten, parallel zu layout.images (für den Link auf das große Bild) */
+  items: PhotoData[];
+  /** Wert für data-open-album (wie data-album-src der Liste auf der Seite) */
+  albumKey: string;
+  /** Name der Mappe (für Screenreader beim Kreisel) */
+  title: string;
+  /** Das erste Foto in Lesereihenfolge sofort laden (oberstes Bild der Seite) */
+  eagerFirst?: boolean;
+  /** Größte Bildbreite, die angeboten wird (wie im Portfolio 1600) */
+  maxWidth?: number;
+}
+
+const { layout, items, albumKey, title, eagerFirst = false, maxWidth = 1600 } = Astro.props;
+const first = layout.images[0];
+const pos = (img: (typeof layout.images)[number]) => layout.images.indexOf(img);
+let carouselNo = 0;
+---
+
+<div class="lg">
+  <div class="lg-grid">
+    {
+      layout.tiles.map((tile) => {
+        const place = `--gc:${tile.x} / span ${tile.b};--gr:${tile.y} / span ${tile.h};--ps:${tile.phone};--ar:${tile.b} / ${tile.h}`;
+        if (tile.image) {
+          const img = tile.image;
+          const k = pos(img);
+          const eager = eagerFirst && img === first;
+          return (
+            <a
+              class="lg-tile"
+              style={place}
+              href={items[k]!.set.largest.url}
+              data-open-album={albumKey}
+              data-photo={k + 1}
+            >
+              <Picture
+                src={img.src}
+                alt={img.alt}
+                sizes={tileSizes(tile)}
+                color={img.color}
+                lqip={img.lqip}
+                loading={eager ? 'eager' : 'lazy'}
+                fetchpriority={eager ? 'high' : undefined}
+                maxWidth={maxWidth}
+                pictureClass="lg-pic"
+                style={`object-position:${tile.fokus[0]}% ${tile.fokus[1]}%;`}
+              />
+            </a>
+          );
+        }
+        const imgs = tile.kreisel!;
+        const id = `strip-${albumKey}-${++carouselNo}`;
+        // Pfeil-Laschen außen im Seitenrand nur, wenn der Kreisel an beiden Rändern anliegt (sonst stünden sie auf dem Nachbarn)
+        const inner = !(tile.x === 1 && tile.b === 12);
+        return (
+          <div class="lg-tile lg-tile--kreisel" style={place}>
+            <div class:list={['carousel', { 'carousel--inner': inner }]} data-carousel>
+              <div class="cv">
+                <div class="strip" id={id} data-strip tabindex="0" role="region" aria-roledescription="Karussell" aria-label={title}>
+                  {imgs.map((img) => {
+                    const k = pos(img);
+                    const r = img.src.width / img.src.height;
+                    const eager = eagerFirst && img === first;
+                    return (
+                      <a
+                        class="shot shot--film"
+                        style={`--r:${r.toFixed(4)}`}
+                        href={items[k]!.set.largest.url}
+                        data-open-album={albumKey}
+                        data-photo={k + 1}
+                      >
+                        <Picture
+                          src={img.src}
+                          alt={img.alt}
+                          sizes={kreiselSizes(tile, r)}
+                          color={img.color}
+                          lqip={img.lqip}
+                          loading={eager ? 'eager' : 'lazy'}
+                          fetchpriority={eager ? 'high' : undefined}
+                          maxWidth={maxWidth}
+                          pictureClass="shot-pic"
+                        />
+                      </a>
+                    );
+                  })}
+                </div>
+                <button class="tab tab--prev" type="button" data-dir="-1" aria-controls={id} aria-label="Vorherige Fotos" data-off>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
+                </button>
+                <button class="tab tab--next" type="button" data-dir="1" aria-controls={id} aria-label="Nächste Fotos" data-off>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+</div>
+
+<style>
+  /* Abstand zwischen den Kacheln: dasselbe Maß wie im Portfolio (.mappe), damit es auch auf der Mappen-Seite gilt */
+  .lg {
+    --gap: clamp(0.75rem, 0.5rem + 0.6vw, 1rem);
+    /* Container: die Zeilenhöhe rechnet mit seiner Breite (cqi) – so sind die Zellen genau quadratisch */
+    container-type: inline-size;
+    width: 100%;
+  }
+  .lg-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: calc((100cqi - 11 * var(--gap)) / 12);
+    gap: var(--gap);
+  }
+  .lg-tile {
+    position: relative;
+    display: block;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    grid-column: var(--gc);
+    grid-row: var(--gr);
+    background: var(--wall-3);
+    cursor: zoom-in;
+    outline-offset: 4px;
+  }
+  .lg-tile :global(.lg-pic) {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .lg-tile :global(.lg-pic img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Kreisel: so hoch wie die Kachel; Streifen und Laschen wie im Portfolio (strip.css). Die Fotos darin werden nie
+     beschnitten (jedes im eigenen Format). Die Kachel selbst hat keinen Hintergrund und nicht den Zoom-Zeiger. */
+  .lg-tile--kreisel {
+    overflow: visible;
+    background: none;
+    cursor: auto;
+  }
+  .lg-tile--kreisel .carousel,
+  .lg-tile--kreisel .cv {
+    height: 100%;
+  }
+  .lg-tile--kreisel .carousel {
+    --strip-h: 100%;
+  }
+  /* Handy: Kacheln untereinander in Lesereihenfolge, zwei Spalten (breite Kacheln und der Kreisel über beide), jede im
+     Seitenverhältnis b : h; Zeilen so hoch wie ihr Inhalt, kurze Kacheln stehen oben in der Reihe */
+  @media (max-width: 699.98px) {
+    .lg-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: auto;
+      align-items: start;
+    }
+    .lg-tile {
+      grid-column: span var(--ps);
+      grid-row: auto;
+      aspect-ratio: var(--ar);
+    }
+    .lg-tile--kreisel {
+      aspect-ratio: auto;
+    }
+    .lg-tile--kreisel .carousel,
+    .lg-tile--kreisel .cv {
+      height: auto;
+    }
+    .lg-tile--kreisel .carousel {
+      --strip-h: 58vw;
+    }
+  }
+</style>

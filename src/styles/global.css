@@ -144,6 +144,12 @@ a.email-link:not(.btn, .channel, .big-link):hover {
 .container--wide {
   max-width: 2400px;
 }
+/* Inhalt (alles in <main>) mit dem größeren Seitenrand (seit 15.12.2026, Jesko; vorher nur Portfolio): --gutter plus
+   --inset. Kopfzeile und Fußzeile stehen außerhalb von <main> und behalten den schmaleren Rand; die Startseite/das
+   Menü (.bm, Klasse container) bleibt unverändert. */
+main .container:not(.bm) {
+  padding-inline: calc(var(--gutter) + var(--inset));
+}
 .section {
   padding-block: var(--section);
 }

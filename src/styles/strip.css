@@ -1,0 +1,119 @@
+/* ---------- Streifen zum Blättern („Karussell“, Portfolio) und Fotokreisel (eigene Layouts) ----------
+   Gemeinsam für pages/portfolio.astro und components/LayoutGrid.astro (seit 15.12.2026; vorher stand das alles in
+   portfolio.astro). Skript: scripts/strip.ts. Alle Regeln hängen an .carousel, damit sie nichts anderes treffen.
+   Seit 12.12.2026 ein Filmstreifen: alle Fotos gleich hoch (--strip-h) im eigenen Format, nebeneinander zum Blättern.
+   Beim Blättern ändert sich nichts an Größe, Höhe oder Ausschnitt; Pfeil/Taste springt ein Foto weiter und zeigt
+   es mittig, eingerastet wird auf die Mitte eines Fotos. (Vorher Seiten zu 3–5 Fotos mit wechselnder Höhe.) */
+.carousel {
+  --strip-h: clamp(12rem, 24vw, 22rem);
+}
+@media (max-width: 699.98px) {
+  .carousel {
+    /* so hoch, dass ein Querformat (3 : 2) ganz auf den Bildschirm passt */
+    --strip-h: 58vw;
+  }
+}
+.carousel .cv {
+  --tab-w: 40px;
+  position: relative;
+}
+.carousel .strip {
+  position: relative;
+  display: flex;
+  gap: var(--gap);
+  height: var(--strip-h);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  outline-offset: -2px;
+  /* kein Scrollbalken (blättern per Pfeil, Wischen, Tasten) */
+  scrollbar-width: none;
+}
+.carousel .strip::-webkit-scrollbar {
+  display: none;
+}
+.carousel .shot.shot--film {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  flex: 0 0 auto;
+  height: 100%;
+  aspect-ratio: var(--r);
+  background: var(--wall-3);
+  cursor: zoom-in;
+  outline-offset: 4px;
+  scroll-snap-align: center;
+}
+.carousel .shot--film .shot-pic {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.carousel .shot--film img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Pfeil-Laschen: schmale, halbtransparente Tafeln, senkrecht mittig zum Streifen.
+   Breit genug (Seitenrand ≥ Lasche + 6px, ab ca. 1320px): außen im Rand neben den Fotos. Sonst auf den Foto-Kanten. */
+.carousel .tab {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: var(--tab-w);
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--wall) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  cursor: pointer;
+}
+.carousel .tab[data-off] {
+  visibility: hidden;
+}
+.carousel .tab--prev {
+  left: 0;
+}
+.carousel .tab--next {
+  right: 0;
+}
+@media (min-width: 1320px) {
+  .carousel:not(.carousel--inner) .tab {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .carousel:not(.carousel--inner) .tab--prev {
+    left: calc(-1 * (var(--tab-w) + 6px));
+  }
+  .carousel:not(.carousel--inner) .tab--next {
+    right: calc(-1 * (var(--tab-w) + 6px));
+  }
+}
+.carousel .tab svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.carousel .tab:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+@media (max-width: 699.98px) {
+  .carousel .tab {
+    width: 44px;
+    height: 56px;
+  }
+}
