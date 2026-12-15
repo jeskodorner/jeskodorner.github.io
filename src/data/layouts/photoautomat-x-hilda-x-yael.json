@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "kacheln": [
+    { "bild": "dscf6708.jpg", "x": 1, "y": 1, "b": 8, "h": 6 },
+    { "bild": "dscf6703.jpg", "x": 9, "y": 1, "b": 4, "h": 6 },
+    { "kreisel": ["dscf6699.jpg", "dscf6701.jpg", "dscf6705.jpg", "dscf6712.jpg", "dscf6726.jpg", "dscf6733.jpg", "dscf6736.jpg", "dscf6738.jpg", "dscf6750.jpg", "dscf6769.jpg"], "x": 1, "y": 7, "b": 12, "h": 4 }
+  ]
+}
