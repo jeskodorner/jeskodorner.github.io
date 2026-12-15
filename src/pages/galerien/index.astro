@@ -230,8 +230,12 @@ const hero = c0 ? await preloadImage(c0, cardSizes(c0.width / c0.height), 1200) 
   .head {
     padding-bottom: clamp(2.5rem, 6vw, 5.5rem);
   }
-  .lead {
-    max-width: 52ch;
+  /* Unterzeile: am Handy/Tablet schmal; am Computer (ab 1024 px) volle Breite – bricht nur um, wenn sie nicht in eine
+     Zeile passt (Jesko 15.12.2026) */
+  @media (max-width: 1023.98px) {
+    .lead {
+      max-width: 52ch;
+    }
   }
 
   /* ---------- Filter nach Thema: ruhige Textknöpfe in der Angaben-Schrift (.label), links; der gewählte unterstrichen

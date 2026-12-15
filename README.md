@@ -969,7 +969,7 @@ Playfair, Fraunces …):
   Git-Tag `alte-version-migha-titel`), Bodoni Moda (16.–20.11.2026, Git-Tag `alte-version-bodoni`), davor Instrument
   Serif und Anybody. Verglichen und nicht gewählt: Sporting Grotesque (zu breit neben dem schmalen Namen), New Title,
   Zodiak, Boska u. a. Kurz angeschaut und verworfen: Kugile (Demo nur privat nutzbar, ohne Umlaute), Murmure.
-- **Alegreya** (seit 15.12.2026, SIL OFL, `src/assets/fonts/OFL-alegreya.txt`): Lesetexte – Unterzeilen, Fließtext, Beschreibungen (Token `--font-text`, Regel in `src/styles/global.css`). Vorher Libre Franklin.
+- **Alegreya Sans** (seit 15.12.2026, SIL OFL, `src/assets/fonts/OFL-alegreya-sans.txt`): Lesetexte – Unterzeilen, Fließtext, Beschreibungen (Token `--font-text`, Regel in `src/styles/global.css`). Vorher Libre Franklin.
 - **Libre Franklin** (seit November 2026): Knöpfe, Beschriftungen, Datum, Menü. Vorher: Archivo.
 - Alle Schriften liegen als Dateien in `src/assets/fonts/` (Libre Franklin aus dem Fontsource-Paket, nur
   Zeichensatz „latin“ mit Ä, Ö, Ü, ß; Migha Black als OTF, Melodrama als WOFF2 und OTF unverändert aus dem

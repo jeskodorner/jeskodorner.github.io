@@ -76,8 +76,12 @@ const first = films.map(filmPreview).find(Boolean);
   .head {
     padding-bottom: clamp(2rem, 5vw, 4rem);
   }
-  .lead {
-    max-width: 52ch;
+  /* Unterzeile: am Handy/Tablet schmal; am Computer (ab 1024 px) volle Breite – bricht nur um, wenn sie nicht in eine
+     Zeile passt (Jesko 15.12.2026) */
+  @media (max-width: 1023.98px) {
+    .lead {
+      max-width: 52ch;
+    }
   }
   /* Gleich hohe Reihen, randvoll (scripts/justify-layout.js); ohne JavaScript verteilt CSS (flex-grow) */
   .films {

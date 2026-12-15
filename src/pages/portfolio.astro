@@ -432,8 +432,12 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.dSizes.g
   .more > :global(:first-child) {
     margin-inline-start: var(--inset);
   }
-  .lead {
-    max-width: 52ch;
+  /* Unterzeile: am Handy/Tablet schmal; am Computer (ab 1024 px) volle Breite – bricht nur um, wenn sie nicht in eine
+     Zeile passt (Jesko 15.12.2026) */
+  @media (max-width: 1023.98px) {
+    .lead {
+      max-width: 52ch;
+    }
   }
   .mappen {
     display: grid;

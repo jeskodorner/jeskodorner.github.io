@@ -41,8 +41,12 @@ const t = useTranslations();
   .head {
     padding-bottom: clamp(2rem, 4vw, 3.5rem);
   }
-  .lead {
-    max-width: 40ch;
+  /* Unterzeile: am Handy/Tablet schmal; am Computer (ab 1024 px) volle Breite – bricht nur um, wenn sie nicht in eine
+     Zeile passt (Jesko 15.12.2026) */
+  @media (max-width: 1023.98px) {
+    .lead {
+      max-width: 40ch;
+    }
   }
   .grid {
     display: grid;

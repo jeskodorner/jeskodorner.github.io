@@ -243,7 +243,7 @@ html:not(.js) .js-only {
   font-size: var(--fs-mega);
   line-height: 0.8;
 }
-/* Lesetexte in Alegreya (--font-text): Unterzeilen, Fließtext, Beschreibungen von Alben, Mappen und Filmen, Stationen
+/* Lesetexte in Alegreya Sans (--font-text): Unterzeilen, Fließtext, Beschreibungen von Alben, Mappen und Filmen, Stationen
    auf „Über mich“. Knöpfe, Etiketten, Datum und Menü bleiben in Libre Franklin. */
 :where(.lead, .prose, .band-lead, .mappe-text, .mappe-line, .teaser, .album-text, .stations li > span:not(.yr)) {
   font-family: var(--font-text);
