@@ -50,15 +50,6 @@ export const de = {
     toGallery: 'Archiv ansehen',
     write: 'Schreib mir',
   },
-  mappe: {
-    /** Knopf unten auf der Mappe */
-    toAlbum: 'Ganzes Album ansehen',
-    prev: 'Vorherige Mappe',
-    next: 'Nächste Mappe',
-    more: 'Weitere Mappen',
-    /** leiser Textlink am Ende der Mappe */
-    share: 'Link teilen',
-  },
   galleries: {
     title: 'Archiv',
     intro: 'Mein offenes Fotoarchiv: Fotoserien, Reisen, Aufträge und alles dazwischen.',

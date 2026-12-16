@@ -1,6 +1,6 @@
 /**
  * „Mappe“: eine ruhige Übersicht zu einem Album aus dem Portfolio – wenige Fotos, groß, fast ohne Text, unten der
- * Weg ins ganze Album. Erreichbar über „Mappe ansehen →“ auf der Startseite (pages/mappe/[slug].astro).
+ * Weg ins ganze Album. Die Seite /mappe/<slug>/ gibt es seit 16.12.2026 nicht mehr; das Portfolio verlinkt direkt aufs Album.
  *
  * Welche Fotos: Steht im Album (index.md) eine Liste `mappe:` mit Dateinamen, genau diese in dieser Reihenfolge.
  * Sonst das Foto aus dem Portfolio und dazu bis zu 7 weitere, gleichmäßig über das Album verteilt (kleine Alben: alle
@@ -15,7 +15,9 @@ import { getSelectedWorks } from './showroom';
 /** So viele Fotos zeigt eine Mappe höchstens (ohne eigene Liste) */
 export const MAPPE_SIZE = 8;
 
-export const mappeUrl = (g: Gallery) => `/mappe/${g.slug}/`;
+/** Adresse einer Arbeit aus dem Portfolio: direkt das Album der Serie (seit 16.12.2026; die eigene Mappen-Seite /mappe/…
+ *  gibt es nicht mehr, alte Adressen leiten weiter) */
+export const mappeUrl = (g: Gallery) => g.url;
 
 /** Das Foto aus dem Portfolio nach hinten, falls es vorne stünde */
 const leadLast = (imgs: GalleryImage[], lead: GalleryImage) =>

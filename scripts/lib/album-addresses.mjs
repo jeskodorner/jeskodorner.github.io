@@ -26,14 +26,16 @@ export async function readAlbumAddresses(root) {
   return out;
 }
 
-/** Weiterleitungen { '/galerien/alt/': '/galerien/neu/', '/mappe/alt/': '/mappe/neu/' } für Astro */
+/** Weiterleitungen { '/galerien/alt/': '/galerien/neu/', '/mappe/alt/': '/galerien/neu/' } für Astro. Die Seiten /mappe/…
+ *  gibt es seit 16.12.2026 nicht mehr (das Portfolio verlinkt direkt aufs Album); die schon geteilten Adressen leiten aufs Album. */
 export async function albumRedirects(root) {
   const history = JSON.parse(await fs.readFile(path.join(root, HISTORY_FILE), 'utf8').catch(() => '{}'));
   const current = await readAlbumAddresses(root);
   // Adressen, die gerade ein Album benutzt, nie umleiten
   const taken = new Set(Object.values(current).map((c) => `${base(c.visibility)}${c.slug}/`));
-  const takenMappe = new Set(Object.values(current).map((c) => `/mappe/${c.slug}/`));
   const redirects = {};
+  // jede Mappe von heute (öffentliches Album im Portfolio) → ihr Album
+  for (const c of Object.values(current)) if (c.mappe && c.visibility === 'public') redirects[`/mappe/${c.slug}/`] = `/galerien/${c.slug}/`;
   for (const [folder, entry] of Object.entries(history)) {
     const now = current[folder];
     if (!now) continue; // Album gelöscht
@@ -43,9 +45,9 @@ export async function albumRedirects(root) {
       const from = `${base(old.visibility)}${old.slug}/`;
       const to = `${base(now.visibility)}${now.slug}/`;
       if (from !== to && !taken.has(from)) redirects[from] = to;
-      // alte Mappe → neue Mappe (oder ins Album, wenn es nicht mehr im Portfolio steht)
-      if (old.visibility === 'public' && old.slug !== now.slug && !takenMappe.has(`/mappe/${old.slug}/`)) {
-        redirects[`/mappe/${old.slug}/`] = now.mappe ? `/mappe/${now.slug}/` : to;
+      // alte Mappe → Album (nicht, wenn die Adresse heute eine andere Mappe ist oder das Album privat wurde)
+      if (old.visibility === 'public' && now.visibility === 'public' && old.slug !== now.slug && !redirects[`/mappe/${old.slug}/`]) {
+        redirects[`/mappe/${old.slug}/`] = to;
       }
     }
   }

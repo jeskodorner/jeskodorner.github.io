@@ -5,7 +5,8 @@ import { getFilms, filmPreview } from './films';
 import { getMappen } from './mappe';
 import { MELT, widestWordEm } from './titlefit';
 
-/** Titel der Mappen: eigener Name aus dem Portfolio, sonst der Name des Albums (wie in pages/mappe/[slug].astro) */
+/** Titel der Mappen (Portfolio): eigener Name, sonst der Name des Albums. Zählen weiter für die Größe der Seitentitel mit,
+ *  damit sich nach dem Wegfall der Mappen-Seiten (16.12.2026) nichts an den Schriftgrößen ändert. */
 const mappeTitles = async () => (await getMappen()).map((m) => m.name ?? m.gallery.title);
 
 /** Archiv-Karten (Stufe klein): breitestes Wort aller öffentlichen Galerietitel */
@@ -13,9 +14,6 @@ export const galleryCardLw = async () => widestWordEm((await getPublicGalleries(
 
 /** Nächstes/Vorheriges auf Albumseiten (Stufe klein) */
 export const galleryNeighbourLw = galleryCardLw;
-
-/** Nächstes/Vorheriges auf Mappenseiten (Stufe klein) */
-export const mappeNeighbourLw = async () => widestWordEm(await mappeTitles(), MELT.small);
 
 /** Nächster/Vorheriger Film (Stufe klein) */
 export const filmNeighbourLw = async () => widestWordEm((await getFilms()).map((f) => f.data.title), MELT.small);
@@ -34,5 +32,4 @@ const maxRatio = (rs: number[]) => Math.ceil(Math.max(1, ...rs) * 100) / 100;
 const ratioOf = (src?: { width: number; height: number }) => (src ? [src.width / src.height] : []);
 
 export const galleryNeighbourRatio = async () => maxRatio((await getPublicGalleries()).flatMap((g) => ratioOf(g.cover.src)));
-export const mappeNeighbourRatio = async () => maxRatio((await getMappen()).flatMap((m) => ratioOf(m.lead.src)));
 export const filmNeighbourRatio = async () => maxRatio((await getFilms()).flatMap((f) => ratioOf(filmPreview(f)?.src)));

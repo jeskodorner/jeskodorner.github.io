@@ -91,7 +91,7 @@ const galleries = defineCollection({
       description: z.string().min(1, { error: 'Beschreibung fehlt.' }).max(300),
       /** Dateiname des Titelbilds; leer = erstes Bild */
       cover: opt(z.string()),
-      /** Fotos der „Mappe“ (Seite /mappe/<slug>/, nur Alben aus dem Portfolio), Dateinamen in Reihenfolge.
+      /** Fotos der „Mappe“ (Vorschau im Portfolio, nur Alben aus dem Portfolio), Dateinamen in Reihenfolge.
        *  Leer = das Portfolio-Foto und bis zu 7 weitere, gleichmäßig über das Album verteilt. */
       mappe: opt(z.array(z.string())),
       /** Video für die Mappe (Dateiname einer MP4 in public/videos/): läuft dort oben über die volle Breite ohne Ton

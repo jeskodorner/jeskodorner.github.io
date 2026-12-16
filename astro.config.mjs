@@ -13,7 +13,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // Unlisted-Galerien (/g/…), das HQ-Album (/album/), der Layout-Editor (/gestalten/) und die 404-Seite gehören nicht in die Sitemap.
-      filter: (page) => !page.includes('/vorschau-') && !page.includes('/gestalten/') && !page.includes('/g/') && !page.endsWith('/404/') && !page.endsWith('/album/'),
+      filter: (page) => !page.includes('/vorschau-') && !page.includes('/gestalten/') && !page.includes('/mappe/') && !page.includes('/g/') && !page.endsWith('/404/') && !page.endsWith('/album/'),
     }),
   ],
   devToolbar: { enabled: false },
@@ -23,7 +23,7 @@ export default defineConfig({
   // alte (src/content/alte-adressen.json) und sie leitet hierüber weiter.
   redirects: {
     '/galerien/einzelbilder/': '/galerien/museum-mit-freundinnen/',
-    '/mappe/einzelbilder/': '/mappe/museum-mit-freundinnen/',
+    '/mappe/einzelbilder/': '/galerien/museum-mit-freundinnen/',
     ...(await albumRedirects(process.cwd())),
   },
 });

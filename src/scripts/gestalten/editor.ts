@@ -407,7 +407,7 @@ function renderToolbar() {
       link.href = album.mappe;
       link.target = '_blank';
       link.rel = 'noopener';
-      link.textContent = album.page ? 'Seite auf der Website ansehen ↗' : 'Mappe auf der Website ansehen ↗';
+      link.textContent = album.page ? 'Seite auf der Website ansehen ↗' : 'Album auf der Website ansehen ↗';
       metaEl.append(link);
     } else {
       metaEl.textContent = 'Nicht im Portfolio – das Layout wirkt erst, wenn das Album dort steht.';
