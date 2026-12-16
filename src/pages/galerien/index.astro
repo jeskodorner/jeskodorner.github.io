@@ -254,7 +254,7 @@ const hero = c0
         if (!buttons.length) return;
         var valid = {};
         for (var b = 0; b < buttons.length; b++) valid[buttons[b].getAttribute('data-thema')] = true;
-        /** Name des gewählten Themas neben dem Filter-Symbol (bei „Alle“ leer) */
+        /** Name des gewählten Themas neben dem Filter-Symbol (bei „Alle“ das Wort „Filter“) */
         var current = document.querySelector('[data-filter-current]');
         function sync(slug) {
           if (!current) return;
@@ -262,7 +262,9 @@ const hero = c0
           for (var b = 0; b < buttons.length; b++) {
             if (slug && buttons[b].getAttribute('data-thema') === slug) name = buttons[b].textContent.trim();
           }
-          current.textContent = name;
+          // Ohne gewähltes Thema steht „Filter“ daneben, nicht unterstrichen (Jesko 16.12.2026)
+          current.textContent = name || 'Filter';
+          current.toggleAttribute('data-alle', !name);
         }
         /** Karten ein-/ausblenden; nur die Reihen neu verteilen, wenn gewünscht (Klick, nicht beim Laden) */
         function apply(slug, relayout) {
@@ -428,6 +430,9 @@ const hero = c0
   }
   .filter-current:empty {
     display: none;
+  }
+  .filter-current[data-alle] {
+    text-decoration: none;
   }
   .filter-toggle:focus-visible {
     outline: 2px solid currentColor;
