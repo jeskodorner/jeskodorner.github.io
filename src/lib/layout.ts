@@ -164,3 +164,93 @@ export function firstSizes(layout: MappeLayout): string {
   const tile = layout.tiles.find((t) => (t.kreisel ?? [t.image!]).includes(img))!;
   return tile.kreisel ? kreiselSizes(tile, img.src.width / img.src.height) : tileSizes(tile);
 }
+
+// ---------- Übersichtsseiten Archiv und Film (seit 16.12.2026) ----------
+// Dateien src/data/layouts/_archiv.json und _film.json (Unterstrich = Seite, kein Album; ein Album-Ordner heißt nie so).
+// Eine Kachel ist eine ganze Karte (Bild + Beschriftung). Archiv: { "album": <Ordner>, x, y, b, h, "bild"?, "fokus"? },
+// Film: { "film": <id>, x, y, b, h, "fokus"? }. Robustheit wie bei den Mappen: nie ein Abbruch des Baus.
+
+export type PageName = 'archiv' | 'film';
+
+export interface PageTile {
+  /** Ordner des Albums (Archiv) bzw. id des Films */
+  id: string;
+  x: number;
+  y: number;
+  b: number;
+  h: number;
+  /** Archiv: anderes Titelbild des Albums (Dateiname) */
+  bild?: string;
+  /** Ausschnitt in Prozent; undefined = Standard der Karte */
+  fokus?: [number, number];
+  /** Handy: 2 = volle Breite, 1 = halbe Breite */
+  phone: 1 | 2;
+}
+
+/** Layout einer Seite oder undefined (keine Datei, ungültig, nichts übrig) → die Seite bleibt automatisch angeordnet */
+export function getPageLayout(page: PageName, known: (id: string) => boolean): PageTile[] | undefined {
+  const name = `_${page}`;
+  const raw = files[`/src/data/layouts/${name}.json`];
+  if (raw === undefined) return undefined;
+  const warn = (msg: string) => console.warn(`[layout] ${name}.json: ${msg}`);
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch (e) {
+    warn(`kein gültiges JSON (${(e as Error).message}) – die Seite bleibt automatisch angeordnet.`);
+    return undefined;
+  }
+  const list = (data as { kacheln?: unknown } | null)?.kacheln;
+  if (!Array.isArray(list)) {
+    warn('keine Liste „kacheln“ – die Seite bleibt automatisch angeordnet.');
+    return undefined;
+  }
+  const key = page === 'archiv' ? 'album' : 'film';
+  const tiles: PageTile[] = [];
+  const seen = new Set<string>();
+  list.forEach((raw, n) => {
+    const k = raw as Record<string, unknown> | null;
+    if (!k || typeof k !== 'object') return warn(`Kachel ${n + 1} ist keine Kachel – weggelassen.`);
+    const id = k[key];
+    if (typeof id !== 'string' || !known(id)) return warn(`Kachel ${n + 1}: ${key} „${String(id)}“ gibt es nicht – weggelassen.`);
+    if (seen.has(id)) return warn(`Kachel ${n + 1}: „${id}“ steht schon im Layout – weggelassen.`);
+    const [x0, y0, b0, h0] = [num(k.x), num(k.y), num(k.b), num(k.h)];
+    if (x0 === undefined || y0 === undefined || b0 === undefined || h0 === undefined) {
+      return warn(`Kachel ${n + 1}: x, y, b und h müssen Zahlen sein – weggelassen.`);
+    }
+    const x = clamp(Math.round(x0), 1, GRID_COLS);
+    const y = clamp(Math.round(y0), 1, 10000);
+    const b = clamp(Math.round(b0), 1, GRID_COLS - x + 1);
+    const h = clamp(Math.round(h0), 1, MAX_ROWS);
+    const fk = Array.isArray(k.fokus) ? k.fokus : undefined;
+    const fx = num(fk?.[0]);
+    const fy = num(fk?.[1]);
+    const fokus: [number, number] | undefined = fx === undefined || fy === undefined ? undefined : [clamp(fx, 0, 100), clamp(fy, 0, 100)];
+    seen.add(id);
+    tiles.push({ id, x, y, b, h, bild: page === 'archiv' && typeof k.bild === 'string' ? k.bild : undefined, fokus, phone: 2 });
+  });
+  if (!tiles.length) {
+    warn('keine gültige Kachel übrig – die Seite bleibt automatisch angeordnet.');
+    return undefined;
+  }
+  tiles.sort((a, b) => a.y - b.y || a.x - b.x);
+  // Handy wie bei den Mappen: b ≥ 6 volle Breite, schmalere paarweise (eine übrig bleibende volle Breite)
+  let run: PageTile[] = [];
+  const flush = () => {
+    run.forEach((t, i) => {
+      t.phone = i % 2 === 0 && i === run.length - 1 ? 2 : 1;
+    });
+    run = [];
+  };
+  for (const t of tiles) {
+    if (t.b >= 6) {
+      flush();
+      t.phone = 2;
+    } else run.push(t);
+  }
+  flush();
+  return tiles;
+}
+
+/** Bildbreite (vw) für `sizes` einer Seiten-Kachel: Computer b/12 der Inhaltsbreite, Handy volle oder halbe Breite */
+export const pageTileSizes = (t: PageTile) => `(max-width: 699.98px) ${t.phone === 2 ? 92 : 45}vw, ${round((t.b / GRID_COLS) * CONTENT_VW)}vw`;

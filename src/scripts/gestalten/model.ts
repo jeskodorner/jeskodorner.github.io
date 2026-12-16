@@ -12,7 +12,20 @@ export interface Foto {
   thumb: string;
   gross: string;
   ratio: number;
+  /** Nur bei den Karten von Archiv und Film (dort ist `bild` die Kennung: Ordner des Albums bzw. id des Films) */
+  titel?: string;
+  /** Zeile unter dem Titel (Archiv: Monat und Jahr, Film: Hinweise) */
+  sub?: string;
+  /** Film: Kurztext */
+  text?: string;
+  /** Archiv: Dateiname des normalen Titelbilds */
+  cover?: string;
+  /** Standard-Ausschnitt der Karte in Prozent */
+  focus?: [number, number];
 }
+
+/** Seite mit Karten statt Fotos */
+export type PageKind = 'archiv' | 'film';
 
 interface Pos {
   x: number;
@@ -24,6 +37,8 @@ export interface BildKachel extends Pos {
   id: number;
   bild: string;
   fokus?: [number, number];
+  /** Archiv: anderes Titelbild des Albums (Dateiname) statt des normalen */
+  titelbild?: string;
 }
 export interface KreiselKachel extends Pos {
   id: number;
@@ -214,4 +229,54 @@ export function suggest(items: { bild: string; ratio: number }[]): Omit<BildKach
     y += h;
   }
   return out;
+}
+
+/** Layout einer Übersichtsseite (Archiv: "album", Film: "film") prüfen und bereinigen; unbekannte und doppelte Karten fallen weg */
+export function sanitizePage(raw: unknown, page: PageKind, valid: Set<string>, nextId: () => number): { kacheln: Kachel[]; warnings: string[] } {
+  const warnings: string[] = [];
+  const list = (raw as { kacheln?: unknown } | null)?.kacheln;
+  if (!Array.isArray(list)) return { kacheln: [], warnings };
+  const key = page === 'archiv' ? 'album' : 'film';
+  const out: BildKachel[] = [];
+  for (const r of list as Record<string, unknown>[]) {
+    if (!r || typeof r !== 'object') continue;
+    const id = r[key];
+    if (typeof id !== 'string' || !valid.has(id) || out.some((k) => k.bild === id)) {
+      warnings.push(`Die Karte „${String(id)}“ gibt es nicht (mehr) oder steht doppelt – weggelassen.`);
+      continue;
+    }
+    const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : undefined);
+    const [x0, y0, b0, h0] = [num(r.x), num(r.y), num(r.b), num(r.h)];
+    if (x0 === undefined || y0 === undefined || b0 === undefined || h0 === undefined) continue;
+    const b = clamp(b0, 1, COLS);
+    const f = r.fokus;
+    const fokus: [number, number] | undefined =
+      Array.isArray(f) && f.length === 2 && f.every((n) => typeof n === 'number' && Number.isFinite(n))
+        ? [clamp(Math.round(f[0] as number), 0, 100), clamp(Math.round(f[1] as number), 0, 100)]
+        : undefined;
+    out.push({
+      id: nextId(),
+      bild: id,
+      x: clamp(x0, 1, COLS - b + 1),
+      y: Math.max(1, y0),
+      b,
+      h: Math.max(1, h0),
+      fokus,
+      titelbild: page === 'archiv' && typeof r.bild === 'string' ? r.bild : undefined,
+    });
+  }
+  return { kacheln: out, warnings };
+}
+
+/** Speicherformat einer Übersichtsseite (siehe layout-spec, Erweiterung 16.12.2026) */
+export function formatPage(tiles: Kachel[], page: PageKind): string {
+  const key = page === 'archiv' ? 'album' : 'film';
+  const rows = sortTiles(tiles)
+    .filter((t): t is BildKachel => !isKreisel(t))
+    .map((t) => {
+      const bild = page === 'archiv' && t.titelbild ? `, "bild": ${JSON.stringify(t.titelbild)}` : '';
+      const fokus = t.fokus ? `, "fokus": [${Math.round(t.fokus[0])}, ${Math.round(t.fokus[1])}]` : '';
+      return `    { "${key}": ${JSON.stringify(t.bild)}, "x": ${t.x}, "y": ${t.y}, "b": ${t.b}, "h": ${t.h}${bild}${fokus} }`;
+    });
+  return `{\n  "version": 1,\n  "kacheln": [${rows.length ? '\n' + rows.join(',\n') + '\n  ' : ''}]\n}\n`;
 }
