@@ -4,5 +4,5 @@ export const THEMEN = [
   { slug: 'portraet-mode', label: 'Portraits/Mode' },
   { slug: 'events-buehne', label: 'Events' },
   { slug: 'reisen-natur', label: 'Reisen' },
-  { slug: 'alltag-stadt', label: 'Alltag' },
+  { slug: 'alltag-stadt', label: 'Street' },
 ] as const;

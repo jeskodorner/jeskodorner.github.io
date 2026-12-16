@@ -140,7 +140,7 @@ content:
             - { name: portraet-mode, label: Portraits/Mode }
             - { name: events-buehne, label: Events }
             - { name: reisen-natur, label: Reisen }
-            - { name: alltag-stadt, label: Alltag }
+            - { name: alltag-stadt, label: Street }
       - name: neueFotos
         label: Neue Fotos hinzufügen
         type: image
