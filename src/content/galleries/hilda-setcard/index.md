@@ -8,6 +8,7 @@ description: >-
 visibility: public
 themen:
   - portraet-mode
+  - events-buehne
 portfolio:
   zeigen: true
   startseite: true
