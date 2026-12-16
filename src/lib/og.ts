@@ -2,12 +2,12 @@
  * Vorschaukarten fürs Teilen (WhatsApp, iMessage, Instagram, …): 1200 × 630 px, beim Bauen erzeugt
  * (Route src/pages/og/[...card].jpg.ts, Datei z. B. /og/album/hilda-setcard.jpg).
  *
- * Stand 16.12.2026 (Jeskos Wunsch): kein Feld mehr, das Foto füllt die ganze Karte (zugeschnitten auf `focus`), „JESKO / DORNER“
- * oben links (warmes Off-White) und der Seitentitel unten links (Zinnober) stehen darüber, beides in Climate Crisis wie auf der
- * Website. Für die Lesbarkeit liegt ein weicher dunkler Verlauf (#141312) von links und von unten über dem Foto, dazu ein
- * dezenter weicher Schatten hinter der Schrift. Seiten ohne Foto (Kontakt, Impressum, Datenschutz, HQ-Album): das ganze Feld
- * dunkel, Name groß. Vorheriger Stand mit schwarzem Feld links (456 px) und Foto rechts: Git-Stand 5ef7728; davor Dark Blue /
- * White Chocolate mit Migha Black und Melodrama (Git-Stand 2d96b69).
+ * Stand 16.12.2026 (Jeskos Wunsch „Rahmen, aber mit weißem Rahmen“): das Foto liegt wie ein Abzug in einem schmalen weißen Rahmen
+ * (oben und seitlich 24 px, unten 72 px; Fotofläche 1152 × 534, zugeschnitten auf `focus`). Im unteren Rand steht klein
+ * „JESKO DORNER“ links und der Seitentitel rechtsbündig (gedämpft), beides in Climate Crisis wie auf der Website, bündig mit den
+ * Fotokanten. Kein Verlauf, kein Schatten. Seiten ohne Foto (Kontakt, Impressum, Datenschutz, HQ-Album): das ganze Feld dunkel,
+ * Name groß, Titel in Zinnober (unverändert). Vorheriger Stand (Foto über die ganze Karte mit Verlauf): Git-Stand f3ecd58;
+ * davor schwarzes Feld links mit Foto rechts (5ef7728) und Dark Blue / White Chocolate mit Migha Black und Melodrama (2d96b69).
  *
  * Die Schrift wird als Form (Pfad) eingesetzt – so braucht der Bildbau keine installierten Schriften. Climate Crisis liegt nur
  * als variable .woff2 vor; gelesen wird sie mit fontkitten (kommt mit Astro mit, fontace → fontkitten). Die variable Achse
@@ -23,11 +23,18 @@ import { site } from '../config/site';
 export const OG_W = 1200;
 export const OG_H = 630;
 const BG = '#141312'; // Seitenfarbe „Nacht“ (tokens.css --wall)
-const INK = '#f1ebe1'; // Schrift (--ink)
+const INK = '#f1ebe1'; // Schrift (--ink) auf dunklem Feld
 const ACCENT = '#ef5a2c'; // Zinnober
-/** Breite der Textspalte links über dem Foto (bestimmt Namens- und Titelgröße, wie früher das Feld) */
-const PANEL_W = 456;
-const PAD = 52;
+// Abzug mit weißem Rahmen (Karten mit Foto)
+const FRAME = '#faf8f4';
+const FRAME_INK = '#141312';
+const FRAME_TITLE_OPACITY = 0.58;
+const FRAME_TOP = 24;
+const FRAME_SIDE = 24;
+const FRAME_BOTTOM = 72;
+const FRAME_CAP = 18; // Versalhöhe der Schrift im unteren Rand (px)
+const FRAME_TRACK = 0.03; // bei dieser kleinen Größe etwas mehr Laufweite, damit sich nichts berührt
+const FRAME_GAP = 40; // Mindestabstand zwischen Name und Titel
 
 export interface CardPhoto {
   src: ImageMetadata;
@@ -37,7 +44,7 @@ export interface CardPhoto {
 export interface Card {
   /** Pfad unter /og/ ohne Endung, z. B. "album/hilda-setcard" */
   key: string;
-  /** Text unten im blauen Feld */
+  /** Seitentitel (im Rand unter dem Foto, ohne Foto unten im dunklen Feld) */
   title: string;
   photo?: CardPhoto;
 }
@@ -56,7 +63,7 @@ const capHeight = () => getFont().capHeight / getFont().unitsPerEm;
 type Cmd = { command: string; args: number[] };
 const OPS: Record<string, string> = { moveTo: 'M', lineTo: 'L', quadraticCurveTo: 'Q', bezierCurveTo: 'C', closePath: 'Z' };
 /** Eine Zeile als SVG-Pfad; Grundlinie bei y */
-function line(text: string, x: number, y: number, size: number) {
+function line(text: string, x: number, y: number, size: number, track = TRACK) {
   const f = getFont();
   const s = size / f.unitsPerEm;
   const n = (v: number) => v.toFixed(1);
@@ -68,14 +75,14 @@ function line(text: string, x: number, y: number, size: number) {
       for (let i = 0; i < c.args.length; i += 2) pts.push(`${n(pen + c.args[i]! * s)} ${n(y - c.args[i + 1]! * s)}`);
       d += (OPS[c.command] ?? '') + pts.join(' ');
     }
-    pen += g.advanceWidth * s + TRACK * size;
+    pen += g.advanceWidth * s + track * size;
   }
   return d;
 }
-function width(text: string, size: number) {
+function width(text: string, size: number, track = TRACK) {
   const f = getFont();
   const gs = f.glyphsForString(text);
-  return gs.reduce((a, g) => a + (g.advanceWidth * size) / f.unitsPerEm, 0) + TRACK * size * Math.max(0, gs.length - 1);
+  return gs.reduce((a, g) => a + (g.advanceWidth * size) / f.unitsPerEm, 0) + track * size * Math.max(0, gs.length - 1);
 }
 
 /** Titel in Zeilen umbrechen; ein Gedankenstrich bleibt beim Wort davor (wie tidyTitle) */
@@ -134,48 +141,61 @@ async function photoPart(photo: CardPhoto, w: number, h: number) {
 }
 
 // ---------- Karte ----------
+/** Karte mit Foto: weißer Rahmen, Name links und Titel rechts im unteren Rand */
+async function renderFramed(card: Card & { photo: CardPhoto }): Promise<Buffer> {
+  const iw = OG_W - 2 * FRAME_SIDE;
+  const ih = OG_H - FRAME_TOP - FRAME_BOTTOM;
+  const size = FRAME_CAP / capHeight();
+  const base = OG_H - FRAME_BOTTOM / 2 + FRAME_CAP / 2; // Versalien mittig im unteren Rand
+  const name = site.name.toUpperCase();
+  const nameW = width(name, size, FRAME_TRACK);
+  const title = card.title.replace(/\s+/g, ' ').trim();
+  // Titel schrumpft notfalls, damit zwischen Name und Titel mindestens FRAME_GAP bleibt
+  const maxT = iw - nameW - FRAME_GAP;
+  let ts = size;
+  let tw = width(title, ts, FRAME_TRACK);
+  if (tw > maxT) {
+    ts = size * (maxT / tw);
+    tw = maxT;
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}">
+<path d="${line(name, FRAME_SIDE, base, size, FRAME_TRACK)}" fill="${FRAME_INK}"/>
+<path d="${line(title, OG_W - FRAME_SIDE - tw, base, ts, FRAME_TRACK)}" fill="${FRAME_INK}" fill-opacity="${FRAME_TITLE_OPACITY}"/>
+</svg>`;
+  const overlay = await sharp(Buffer.from(svg)).png().toBuffer();
+  return sharp({ create: { width: OG_W, height: OG_H, channels: 3, background: FRAME } })
+    .composite([
+      { input: await photoPart(card.photo, iw, ih), left: FRAME_SIDE, top: FRAME_TOP },
+      { input: overlay, left: 0, top: 0 },
+    ])
+    .jpeg({ quality: 86, mozjpeg: true })
+    .toBuffer();
+}
+
 export async function renderCard(card: Card): Promise<Buffer> {
+  if (card.photo) return renderFramed({ ...card, photo: card.photo });
   const [first = site.name, ...rest] = site.name.toUpperCase().split(' ');
   const second = rest.join(' ');
-  const withPhoto = Boolean(card.photo);
-  const panelW = withPhoto ? PANEL_W : OG_W; // Breite der Textspalte
-  const pad = withPhoto ? PAD : 64;
-  const inner = panelW - 2 * pad;
+  const pad = 64;
+  const inner = OG_W - 2 * pad;
 
-  // Name oben, zweizeilig, so groß, dass die längere Zeile genau die Feldbreite füllt (ohne Foto höchstens 190 px)
-  const nameSize = Math.min(withPhoto ? 200 : 190, inner / Math.max(width(first, 1), width(second, 1)));
+  // Name oben, zweizeilig, so groß, dass die längere Zeile genau die Breite füllt (höchstens 190 px)
+  const nameSize = Math.min(190, inner / Math.max(width(first, 1), width(second, 1)));
   const nameCap = capHeight() * nameSize;
   const nameLead = nameSize * 0.9;
   const nameTop = pad + nameCap;
   const nameD = line(first, pad, nameTop, nameSize) + line(second, pad, nameTop + nameLead, nameSize);
 
   // Titel unten (Zinnober), Grundlinie der letzten Zeile über dem unteren Rand; darunter Platz für Unterlängen
-  const { size: ts, lines } = fitTitle(card.title.replace(/\s+/g, ' ').trim(), inner, withPhoto ? 60 : 84, 26);
+  const { size: ts, lines } = fitTitle(card.title.replace(/\s+/g, ' ').trim(), inner, 84, 26);
   const tLead = ts * 0.92;
   const lastBase = OG_H - pad - ts * 0.24;
   const titleD = lines.map((l, i) => line(l, pad, lastBase - (lines.length - 1 - i) * tLead, ts)).join('');
 
-  const photo = card.photo;
-  const defs = photo
-    ? `<defs>
-<linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${BG}" stop-opacity="0.55"/><stop offset="1" stop-color="${BG}" stop-opacity="0"/></linearGradient>
-<linearGradient id="b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${BG}" stop-opacity="0.6"/><stop offset="1" stop-color="${BG}" stop-opacity="0"/></linearGradient>
-<filter id="s" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="7" flood-color="#000" flood-opacity="0.4"/></filter>
-</defs>
-<rect width="640" height="${OG_H}" fill="url(#l)"/>
-<rect y="${OG_H - 330}" width="${OG_W}" height="330" fill="url(#b)"/>`
-    : `<rect width="100%" height="100%" fill="${BG}"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}">
-${defs}
-<g${photo ? ' filter="url(#s)"' : ''}>
+<rect width="100%" height="100%" fill="${BG}"/>
 <path d="${nameD}" fill="${INK}"/>
 <path d="${titleD}" fill="${ACCENT}"/>
-</g>
 </svg>`;
-  const overlay = await sharp(Buffer.from(svg)).png().toBuffer();
-
-  const base = photo
-    ? sharp(await photoPart(photo, OG_W, OG_H))
-    : sharp({ create: { width: OG_W, height: OG_H, channels: 3, background: BG } });
-  return base.composite([{ input: overlay, left: 0, top: 0 }]).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+  return sharp(Buffer.from(svg)).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
 }
