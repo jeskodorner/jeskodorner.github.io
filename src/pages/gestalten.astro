@@ -12,11 +12,28 @@ import BaseHead from '../components/BaseHead.astro';
 import { getPublicGalleries } from '../lib/galleries';
 import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl } from '../lib/mappe';
+import { autoArrange, autoLayoutJson } from '../lib/auto-layout';
 
 const works = await getSelectedWorks();
 const galleries = await getPublicGalleries();
 const inPortfolio = [...new Set(works.map((w) => w.gallery.slug))];
 const mappeSlugs = new Set(inPortfolio);
+// Bau-Zeitstempel: der Editor vergleicht damit gemerkte Stände (localStorage) mit dem, was in dieser Seite eingebettet ist
+const built = Date.now();
+// Je Album im Portfolio der erste Eintrag (Fotoauswahl und Anordnung hängen am Portfolio-Eintrag)
+const workOf = new Map<string, (typeof works)[number]>();
+for (const w of works) if (!workOf.has(w.gallery.slug)) workOf.set(w.gallery.slug, w);
+// Automatische Anordnung (wie sie das Portfolio ohne eigenes Layout zeigt), umgerechnet aufs 12er-Raster
+function autoOf(slug: string) {
+  const w = workOf.get(slug);
+  if (!w) return null;
+  try {
+    return autoLayoutJson(autoArrange(w.gallery, w));
+  } catch (e) {
+    console.warn(`[gestalten] automatische Anordnung von ${slug} nicht berechenbar:`, (e as Error).message);
+    return null;
+  }
+}
 
 // Gespeicherte Layouts (src/data/layouts/<ordner>.json); fehlt der Ordner oder die Datei: automatisch wie bisher
 const layouts = import.meta.glob<unknown>('/src/data/layouts/*.json', { eager: true, import: 'default' });
@@ -45,9 +62,10 @@ const alben = await Promise.all(
       }),
     ),
     layout: layoutOf(g.folder),
+    auto: autoOf(g.slug),
   })),
 );
-const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
+const json = JSON.stringify({ built, alben }).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -55,8 +73,18 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
   <head>
     <BaseHead title="Layout gestalten" description="Layout der Mappen gestalten" noindex noReferrer />
   </head>
-  <body class="ge-body">
+  <body class="ge-body ge-locked">
     <p class="ge-small">Bitte am Computer öffnen – der Layout-Editor braucht einen großen Bildschirm und eine Maus.</p>
+
+    <!-- PIN-Sperre (nur Sichtschutz, siehe scripts/gestalten/gate.ts) -->
+    <div class="ge-gate" id="ge-gate">
+      <form id="ge-gate-form" autocomplete="off">
+        <label for="ge-gate-input">PIN</label>
+        <input type="password" id="ge-gate-input" autocomplete="off" spellcheck="false" autocapitalize="off" />
+        <button type="submit" class="ge-btn ge-btn--main">Öffnen</button>
+        <p class="ge-gate-msg" id="ge-gate-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
 
     <div class="ge-app" id="ge-app">
       <header class="ge-top">
@@ -64,6 +92,7 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
         <p class="ge-top-note">Versteckte Seite – nur für dich, nicht im Menü.</p>
         <div class="ge-top-spacer"></div>
         <button type="button" class="ge-btn ge-btn--quiet" id="ge-key-open">GitHub-Schlüssel</button>
+        <button type="button" class="ge-btn ge-btn--quiet" id="ge-lock" title="Sperrt den Editor wieder (die PIN wird in diesem Browser vergessen)">Sperren</button>
       </header>
 
       <aside class="ge-albums" aria-label="Alben">
@@ -99,6 +128,7 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
           </div>
         </div>
         <p class="ge-status" id="ge-status" role="status" aria-live="polite"></p>
+        <div class="ge-note" id="ge-note"></div>
 
         <div class="ge-scroll" id="ge-scroll">
           <div class="ge-empty" id="ge-none">
@@ -177,6 +207,7 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
 
     <script type="application/json" id="ge-data" set:html={json} />
     <script>
+      import '../scripts/gestalten/gate';
       import '../scripts/gestalten/editor';
     </script>
   </body>
@@ -209,9 +240,49 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
       display: block;
     }
     .ge-app,
+    .ge-gate,
     .ge-body dialog {
       display: none !important;
     }
+  }
+
+  /* PIN-Sperre: bis das Skript entschieden hat, ist nichts zu sehen (kein Aufblitzen des Editors) */
+  .ge-gate {
+    display: none;
+  }
+  .ge-locked .ge-app {
+    display: none;
+  }
+  .ge-ask-pin .ge-gate {
+    display: grid;
+    place-items: center;
+    height: 100vh;
+  }
+  .ge-gate form {
+    display: grid;
+    grid-template-columns: auto 11rem auto;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .ge-gate label {
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+  .ge-gate input {
+    font: inherit;
+    padding: 0.4rem 0.6rem;
+    color: var(--ink);
+    background: var(--wall-3);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .ge-gate-msg {
+    grid-column: 1 / -1;
+    min-height: 1.2em;
+    margin: 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #ff8a6b;
   }
 
   .ge-app {
@@ -423,6 +494,20 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
   .ge-save {
     margin-left: auto;
   }
+  .ge-note {
+    padding: 0 1rem 0.3rem;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  .ge-note:empty {
+    display: none;
+  }
+  .ge-note p {
+    margin: 0 0 0.15rem;
+  }
+  .ge-note .is-auto {
+    color: var(--ink);
+  }
   .ge-status {
     margin: 0;
     padding: 0.3rem 1rem;
@@ -493,8 +578,15 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
     cursor: grabbing;
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
   }
-  .ge-tile.is-drop {
+  .ge-tile.is-drop,
+  .ge-tile.is-swap {
     outline-color: #8fd19e;
+    z-index: 4;
+  }
+  .ge-tile.is-swap {
+    outline-width: 4px;
+    outline-offset: -4px;
+    box-shadow: 0 0 0 3px rgb(143 209 158 / 0.45);
   }
   .ge-focusing .ge-tile:not(.is-kreisel) {
     cursor: move;
@@ -584,6 +676,19 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
     border: 2px dashed #8fd19e;
     background: rgb(143 209 158 / 0.18);
     border-radius: 3px;
+  }
+  .ge-ghost.is-photo {
+    overflow: hidden;
+    padding: 0;
+    background: var(--wall-3);
+    border-style: solid;
+  }
+  .ge-ghost.is-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.9;
   }
   .ge-ghost.is-bad {
     border-color: #ff3b30;
@@ -769,12 +874,21 @@ const json = JSON.stringify({ alben }).replace(/</g, '\\u003c');
     gap: 0.5rem;
   }
   .ge-krlist li {
+    cursor: grab;
     margin: 0;
     padding: 0.3rem;
     background: var(--wall);
     border-radius: 4px;
   }
+  .ge-krlist li.is-lifted {
+    opacity: 0.45;
+  }
+  .ge-krlist li.is-over {
+    outline: 2px solid #8fd19e;
+  }
   .ge-krlist img {
+    user-select: none;
+    -webkit-user-drag: none;
     display: block;
     width: 100%;
     height: 4rem;

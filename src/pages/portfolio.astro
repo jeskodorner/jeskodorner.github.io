@@ -23,8 +23,9 @@ import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import LoopVideo from '../components/LoopVideo.astro';
 import { getSelectedWorks } from '../lib/showroom';
-import { mappeUrl, mappeImages } from '../lib/mappe';
-import { best, leafSizes, phoneBlocks, place, rootPQ, splitBig, type Lin, type Page } from '../lib/arrange';
+import { mappeUrl } from '../lib/mappe';
+import { place, rootPQ, type Lin, type Page } from '../lib/arrange';
+import { autoArrange } from '../lib/auto-layout';
 import { photoData } from '../lib/lightbox-data';
 import { firstSizes, getLayout } from '../lib/layout';
 import LayoutGrid from '../components/LayoutGrid.astro';
@@ -39,12 +40,6 @@ const works = await getSelectedWorks();
 const og = cardImage('portfolio', works[0]?.image.alt);
 
 const MAX_WIDTH = 1600;
-/** Ab so vielen Fotos wird aus der Anordnung ein Karussell (bis 5 Fotos alle auf einmal) */
-const CAROUSEL_FROM = 6;
-/** Gewünschtes Seitenverhältnis einer Anordnung am Laptop (Breite füllen, dabei nicht höher als der Bildschirm) */
-const TARGET = 2.1;
-/** Näherung der Inhaltsbreite in vw (Seitenrand abgezogen) für `sizes` */
-const CONTENT_VW = 86;
 
 /** Beschreibung kurz: erster Satz, höchstens ~140 Zeichen (sonst am Wortende gekürzt, mit „…“) */
 function short(text?: string) {
@@ -62,7 +57,6 @@ function yearFor(title: string, shown: boolean, date: Date) {
   return String(date.getUTCFullYear());
 }
 
-const round = (n: number, d = 1) => Number(n.toFixed(d));
 
 const sections = await Promise.all(
   works.map(async (it, i) => {
@@ -91,52 +85,11 @@ const sections = await Promise.all(
         key: `${it.gallery.slug}-${i + 1}`,
       };
     }
-    // Alle Fotos der Mappe (wie auf der Mappen-Seite: eigene Liste oder automatisch), das Portfolio-Foto vorne
-    const all = mappeImages(it.gallery, it.image, it.mappe, it.gross);
-    let images = all.length > 1 && all[all.length - 1] === it.image ? [it.image, ...all.slice(0, -1)] : all;
-    // Große Fotos (CMS „Große Fotos (Vorrang)“, seit 13.12.2026): ab 6 Fotos stehen sie gleich nach dem Portfolio-Foto,
-    // damit sie oben bei den großen Fotos landen (nicht im Streifen); das Portfolio-Foto nie doppelt
-    const gross = new Set(it.gross ?? []);
-    if (gross.size && images.length >= CAROUSEL_FROM) {
-      const rest = images.filter((img) => img !== it.image);
-      images = [it.image, ...rest.filter((img) => gross.has(img.file)), ...rest.filter((img) => !gross.has(img.file))];
-    }
-    // Index der Fotos mit Vorrang (größer zeigen; am Handy allein)
-    const prio = new Set(images.flatMap((img, k) => (gross.has(img.file) ? [k] : [])));
+    // Automatische Anordnung: Fotos und Anordnung rechnet src/lib/auto-layout.ts (gemeinsam mit dem Editor /gestalten/)
+    const { images, ratios, carousel, desk, strip, phone, dSizes, pSizes } = autoArrange(it.gallery, it);
     const items = await Promise.all(images.map((img) => photoData(it.gallery, img)));
     const title = it.name ?? it.album;
     const year = yearFor(title, Boolean(it.meta), it.gallery.date);
-    const ratios = images.map((img) => img.src.width / img.src.height);
-    const ks = images.map((_, k) => k);
-    const carousel = images.length >= CAROUSEL_FROM;
-    // Laptop: bis 5 Fotos eine Anordnung über die ganze Breite.
-    // Handy: abwechselnd ein großes Foto und zwei kleinere nebeneinander darunter.
-    // Große Mappen: oben 3–5 große Fotos, darunter ein Streifen zum Blättern mit den übrigen
-    const split = carousel ? splitBig(ratios, TARGET, prio.size ? prio : undefined) : null;
-    const desk: Page[] = split ? [split.head] : [{ ks, ...best(ks, ratios, TARGET, prio.size ? prio : undefined) }];
-    // Streifen: die übrigen Fotos in einer Reihe, alle gleich hoch und im eigenen Format (ändern beim Blättern nie Größe
-    // oder Ausschnitt)
-    const strip: number[] = split ? split.rest : [];
-    const phone: Page[] = phoneBlocks(split ? split.head.ks : ks, ratios, prio.size ? prio : undefined);
-    // sizes je Foto: Anteil an der Breite seiner Anordnung × Breite der Anordnung (Näherung)
-    const sizesOf = (pages: Page[], vw: number) => {
-      const m = new Map<number, string>();
-      for (const p of pages) {
-        for (const [k, { w }] of leafSizes(p.lay, ratios)) {
-          m.set(k, `${round(w * vw)}vw`);
-        }
-      }
-      return m;
-    };
-    // Alle Anordnungen füllen immer die Breite (ohne Höhengrenze)
-    const dSizes = sizesOf(desk, CONTENT_VW);
-    const pSizes = sizesOf(phone, 92);
-    // Streifen-Fotos: Höhe wie --strip-h (Laptop 24vw, höchstens 22rem; Handy 58vw) × Seitenverhältnis
-    for (const k of strip) {
-      const r = ratios[k]!;
-      dSizes.set(k, `min(${round(24 * r)}vw, ${Math.round(352 * r)}px)`);
-      pSizes.set(k, `${round(58 * r)}vw`);
-    }
     return {
       it,
       i,

@@ -1,7 +1,9 @@
 /**
  * Layout-Editor auf /gestalten/ (siehe pages/gestalten.astro): Alben wählen, Fotos aufs 12er-Raster ziehen, Größe und
  * Ausschnitt ändern, Fotokreisel anlegen, Handy-Vorschau, Rückgängig, Speichern über GitHub.
- * Rechenlogik: model.ts, GitHub: github.ts.
+ * Rechenlogik: model.ts, GitHub: github.ts, PIN-Sperre: gate.ts.
+ * Seit 16.12.2026: Gespeichertes bleibt sichtbar (Stand im Speicher und in localStorage, bis der Bau der Website neuer ist),
+ * Alben ohne eigenes Layout zeigen ihre jetzige Anordnung (aus lib/auto-layout.ts), Fotos tauschen durch Darüberziehen.
  */
 import {
   COLS,
@@ -34,10 +36,12 @@ interface Album {
   mappe: string | null;
   fotos: Foto[];
   layout: unknown;
+  /** Automatische Anordnung wie im Portfolio (nur Alben im Portfolio), im Layout-Format */
+  auto: unknown;
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const data = JSON.parse($('ge-data').textContent ?? '{}') as { alben: Album[] };
+const data = JSON.parse($('ge-data').textContent ?? '{}') as { alben: Album[]; built?: number };
 const alben = data.alben ?? [];
 const MIN_ROWS = 12;
 
@@ -57,8 +61,46 @@ let idCounter = 1;
 const nextId = () => idCounter++;
 /** Alben, für die der Stand von GitHub schon geprüft wurde */
 const checked = new Set<string>();
-/** Alben mit gespeichertem Layout (gebaut oder in dieser Sitzung gespeichert) */
-const hasSaved = new Map<string, boolean>(alben.map((a) => [a.folder, a.layout != null]));
+/** Zeigt das Album gerade die automatische Anordnung (noch nichts verändert/gespeichert)? */
+let isAuto = false;
+
+// ---------- Gemerkter Stand ----------
+// Nach dem Speichern dauert es einige Minuten, bis die Website neu gebaut ist. Solange steckt in dieser Seite noch der alte
+// Stand. Darum merken wir uns gespeicherte (und zurückgesetzte) Layouts im Speicher und in localStorage, mit Zeitstempel.
+// Gilt, wenn der Eintrag neuer ist als der Bau dieser Seite; ältere Einträge sind überholt und werden verworfen.
+const MERK = 'jd-gestalten-merk';
+interface Merk {
+  t: number;
+  /** Layout (Format wie die Datei) oder null = „wieder automatisch“ */
+  layout: unknown;
+  quelle: 'speichern' | 'github' | 'zuruecksetzen';
+}
+const built = data.built ?? 0;
+const merk = new Map<string, Merk>();
+function persistMerk() {
+  try {
+    localStorage.setItem(MERK, JSON.stringify(Object.fromEntries(merk)));
+  } catch {
+    /* ohne Speicher: nur bis zum Neuladen */
+  }
+}
+try {
+  const raw = JSON.parse(localStorage.getItem(MERK) ?? '{}') as Record<string, Merk>;
+  for (const [folder, m] of Object.entries(raw)) {
+    if (m && typeof m.t === 'number' && m.t > built && alben.some((a) => a.folder === folder)) merk.set(folder, m);
+  }
+  persistMerk(); // überholte Einträge sind jetzt weg
+} catch {
+  /* kaputter Eintrag: ignorieren */
+}
+const remember = (a: Album, layout: unknown, quelle: Merk['quelle']) => {
+  merk.set(a.folder, { t: Date.now(), layout, quelle });
+  persistMerk();
+};
+/** Das eigene Layout des Albums: gemerkter Stand, wenn er neuer ist als der Bau, sonst der eingebettete (null = keins) */
+const layoutOf = (a: Album): unknown => (merk.has(a.folder) ? merk.get(a.folder)!.layout : a.layout);
+const hasLayout = (a: Album) => layoutOf(a) != null;
+const clock = (t: number) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
 // ---------- Geometrie ----------
 let cell = 60;
@@ -182,7 +224,7 @@ function renderAlbums() {
       t.textContent = a.titel;
       const s = document.createElement('small');
       s.textContent = `${a.fotos.length} Fotos`;
-      if (hasSaved.get(a.folder)) {
+      if (hasLayout(a)) {
         const m = document.createElement('span');
         m.className = 'ge-badge';
         m.textContent = ' · eigenes Layout';
@@ -205,34 +247,70 @@ async function openAlbum(a: Album) {
   past = [];
   future = [];
   selId = null;
-  const { kacheln, warnings } = sanitize(a.layout, new Set(fotos.keys()), nextId);
-  tiles = kacheln;
+  const r = tilesFor(a);
+  tiles = r.kacheln;
+  isAuto = r.auto;
   baseline = format(tiles);
-  say(warnings[0] ?? '');
+  say(r.warnings[0] ?? '');
   renderAll();
   void refreshFromGithub(a);
 }
 
-/** Ist online schon ein neuerer Stand gespeichert als in der gebauten Seite? Dann den laden (nur mit Schlüssel). */
+/** Kacheln eines Albums: sein Layout; ohne Layout (oder ohne gültige Kachel) die Anordnung, die die Website jetzt zeigt */
+function tilesFor(a: Album): { kacheln: Kachel[]; warnings: string[]; auto: boolean } {
+  const valid = new Set(fotos.keys());
+  const eff = layoutOf(a);
+  let warnings: string[] = [];
+  if (eff != null) {
+    const r = sanitize(eff, valid, nextId);
+    if (r.kacheln.length) return { ...r, auto: false };
+    warnings = r.warnings;
+  }
+  if (a.auto) {
+    const r = sanitize(a.auto, valid, nextId);
+    if (r.kacheln.length) return { kacheln: r.kacheln, warnings, auto: true };
+  }
+  return { kacheln: [], warnings, auto: false };
+}
+
+/**
+ * Mit Schlüssel: den aktuellen Stand von GitHub holen. GitHub gewinnt immer – außer es gibt ungespeicherte Änderungen.
+ * Abgeschlossene Prüfungen merkt `checked` (je Album einmal je Sitzung); wurde währenddessen das Album gewechselt oder
+ * etwas verändert, gilt die Prüfung nicht als erledigt und läuft beim nächsten Öffnen erneut.
+ */
 async function refreshFromGithub(a: Album) {
   const token = getToken();
   if (!token || checked.has(a.folder)) return;
-  checked.add(a.folder);
   const r = await readFile(a.folder, token);
-  if (!r.ok || !r.value || a !== album || dirty() || past.length) return;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(r.value.text);
-  } catch {
-    return;
+  if (!r.ok || a !== album || dirty()) return;
+  checked.add(a.folder);
+  let parsed: unknown = null;
+  let ghTiles: Kachel[] = [];
+  if (r.value) {
+    try {
+      parsed = JSON.parse(r.value.text);
+    } catch {
+      return;
+    }
+    ghTiles = sanitize(parsed, new Set(fotos.keys()), nextId).kacheln;
   }
-  const { kacheln } = sanitize(parsed, new Set(fotos.keys()), nextId);
-  const text = format(kacheln);
-  if (text === baseline) return;
-  tiles = kacheln;
-  baseline = text;
-  hasSaved.set(a.folder, true);
-  say('Neuerer Stand von GitHub geladen (noch nicht auf der Website sichtbar).', 'ok');
+  const ghText = ghTiles.length ? format(ghTiles) : '';
+  if (ghText === (isAuto || !tiles.length ? '' : baseline)) return; // gleicher Stand wie angezeigt
+  if (ghTiles.length) {
+    tiles = ghTiles;
+    isAuto = false;
+    remember(a, parsed, 'github');
+  } else {
+    remember(a, null, 'github');
+    const auto = tilesFor(a);
+    tiles = auto.kacheln;
+    isAuto = auto.auto;
+  }
+  baseline = format(tiles);
+  past = [];
+  future = [];
+  selId = null;
+  say('Neuerer Stand von GitHub geladen (auf der Website erst in wenigen Minuten sichtbar).', 'ok');
   renderAll();
 }
 
@@ -269,6 +347,7 @@ function renderToolbar() {
       metaEl.append(d);
     }
   }
+  renderNote();
   const edit = Boolean(album) && view === 'computer';
   $<HTMLButtonElement>('ge-undo').disabled = !edit || !past.length;
   $<HTMLButtonElement>('ge-redo').disabled = !edit || !future.length;
@@ -289,6 +368,27 @@ function renderToolbar() {
     b.disabled = !album;
   }
   stage.classList.toggle('ge-focusing', focusMode);
+}
+
+/** Hinweise im Kopf der Fläche: automatische Anordnung, gespeicherter Stand noch nicht auf der Website */
+function renderNote() {
+  const note = $('ge-note');
+  note.textContent = '';
+  if (!album) return;
+  const line = (text: string, cls = '') => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    if (cls) p.className = cls;
+    note.append(p);
+  };
+  if (isAuto && !dirty()) {
+    line('Automatische Anordnung – so sieht es gerade auf der Website aus. Sobald du etwas änderst und speicherst, wird es dein eigenes Layout.', 'is-auto');
+  }
+  const m = merk.get(album.folder);
+  if (m) {
+    const was = m.quelle === 'zuruecksetzen' ? 'Zurückgesetzt' : m.quelle === 'github' ? 'Von GitHub geladen' : 'Gespeichert';
+    line(`${was} um ${clock(m.t)} – auf der Website in wenigen Minuten sichtbar.`);
+  }
 }
 
 // ---------- Arbeitsfläche ----------
@@ -496,6 +596,7 @@ function renderSide() {
       'Ein Foto aus der Leiste unten auf die Fläche ziehen (oder anklicken – dann kommt es an den ersten freien Platz).',
       'Kachel anfassen und verschieben. Unten rechts am Griff die Größe ändern. Alles rastet auf dem Raster ein.',
       'Ausschnitt ändern: Alt-Taste gedrückt halten und ziehen, oder oben „Ausschnitt verschieben“ einschalten.',
+      'Tauschen: Kachel auf eine andere Kachel ziehen – beim Darüberschweben siehst du schon, wie es nach dem Tausch aussieht. Ein Foto aus der Leiste auf eine Kachel ziehen ersetzt deren Foto; eine Kachel auf einen Fotokreisel ziehen legt das Foto in den Kreisel.',
       'Entfernen: Kachel anklicken und Entf drücken, oder das × auf der Kachel.',
       'Fotokreisel: oben „+ Fotokreisel hinzufügen“, Kachel anklicken, dann Fotos hineinziehen oder anklicken.',
       '⌘Z nimmt den letzten Schritt zurück. Pfeiltasten verschieben die gewählte Kachel (mit Umschalt: Größe).',
@@ -513,6 +614,11 @@ function renderSide() {
       const img = new Image();
       img.src = fotos.get(file)?.thumb ?? '';
       img.alt = file;
+      li.title = 'Ziehen, um die Reihenfolge zu ändern';
+      li.onpointerdown = (e) => {
+        if (e.button !== 0 || drag || (e.target as HTMLElement).closest('button')) return;
+        startKreiselDrag(e, t, i, li, ul);
+      };
       const row = el('div');
       const left = el('button', '‹');
       left.type = 'button';
@@ -566,6 +672,40 @@ function renderSide() {
   side.append(btn('Entfernen', () => removeTile(t.id)));
 }
 
+/** Fotos im Kreisel (Seitenliste) per Ziehen umsortieren */
+function startKreiselDrag(e: PointerEvent, k: KreiselKachel, from: number, li: HTMLElement, ul: HTMLElement) {
+  const sx = e.clientX;
+  const sy = e.clientY;
+  const items = [...ul.children] as HTMLElement[];
+  let moving = false;
+  let to = from;
+  const clear = () => items.forEach((x) => x.classList.remove('is-over'));
+  listen(
+    (ev) => {
+      if (!moving) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return;
+        moving = true;
+        li.classList.add('is-lifted');
+      }
+      clear();
+      const idx = items.indexOf(document.elementFromPoint(ev.clientX, ev.clientY)?.closest('li') as HTMLElement);
+      to = idx >= 0 ? idx : from;
+      if (to !== from) items[to]!.classList.add('is-over');
+    },
+    (_ev, cancelled) => {
+      li.classList.remove('is-lifted');
+      clear();
+      if (moving && !cancelled && to !== from) {
+        change(() => {
+          const [f] = k.kreisel.splice(from, 1);
+          k.kreisel.splice(to, 0, f!);
+        });
+      }
+    },
+  );
+  e.preventDefault();
+}
+
 function removeTile(id: number) {
   change(() => {
     tiles = tiles.filter((t) => t.id !== id);
@@ -600,6 +740,53 @@ function ghostEl(): HTMLDivElement {
   return g;
 }
 const removeGhost = () => stage.querySelector('.ge-ghost')?.remove();
+
+const tileDom = (id: number) => stage.querySelector<HTMLElement>(`.ge-tile[data-id="${id}"]`);
+/** Kachel (außer `ignore`), über der der Zeiger steht (Stellen im Raster, Lücken zählen zur Zelle links/oben) */
+function tileAt(px: number, py: number, ignore?: number): Kachel | undefined {
+  const col = Math.floor(px / pitch) + 1;
+  const row = Math.floor(py / pitch) + 1;
+  return tiles.find((k) => k.id !== ignore && col >= k.x && col < k.x + k.b && row >= k.y && row < k.y + k.h);
+}
+/** Vorschau: die Kachel zeigt vorübergehend ein anderes Foto (Tausch/Ersetzen); `restorePhoto` stellt es wieder her */
+function showPhoto(el: HTMLElement, file: string, fokus?: [number, number]) {
+  const img = el.querySelector<HTMLImageElement>(':scope > img');
+  if (!img) return;
+  if (img.dataset.orig === undefined) {
+    img.dataset.orig = img.src;
+    img.dataset.origPos = img.style.objectPosition;
+  }
+  img.src = fotos.get(file)?.gross ?? '';
+  const f = fokus ?? [50, 50];
+  img.style.objectPosition = `${f[0]}% ${f[1]}%`;
+}
+function restorePhoto(el: HTMLElement) {
+  const img = el.querySelector<HTMLImageElement>(':scope > img');
+  if (!img || img.dataset.orig === undefined) return;
+  img.src = img.dataset.orig;
+  img.style.objectPosition = img.dataset.origPos ?? '';
+  delete img.dataset.orig;
+  delete img.dataset.origPos;
+}
+/** Marker „hier wird getauscht/abgelegt“ von einer Kachel nehmen und ihr Foto zurücksetzen */
+function clearMark(el: HTMLElement | null | undefined) {
+  if (!el) return;
+  el.classList.remove('is-swap', 'is-drop');
+  restorePhoto(el);
+}
+/** Platzhalter zeigt ein Foto (Vorschau des Tauschs am alten Platz der gezogenen Kachel) */
+function ghostPhoto(g: HTMLElement, file: string | undefined, fokus?: [number, number]) {
+  g.textContent = '';
+  g.classList.toggle('is-photo', Boolean(file));
+  if (!file) return;
+  const img = new Image();
+  img.src = fotos.get(file)?.gross ?? '';
+  img.alt = '';
+  img.draggable = false;
+  const f = fokus ?? [50, 50];
+  img.style.objectPosition = `${f[0]}% ${f[1]}%`;
+  g.append(img);
+}
 
 function listen(onMove: (e: PointerEvent) => void, onUp: (e: PointerEvent, cancelled: boolean) => void) {
   const move = (e: PointerEvent) => onMove(e);
@@ -657,6 +844,21 @@ function startMove(e: PointerEvent, t: Kachel, el: HTMLElement) {
   let moved = false;
   let target = { x: t.x, y: t.y };
   let ok = true;
+  // Foto-Kachel: steht der Zeiger über einer anderen Kachel, wird getauscht (Foto-Kachel) bzw. abgelegt (Kreisel)
+  const tb = isKreisel(t) ? undefined : t;
+  let hover: Kachel | undefined;
+  const setHover = (k: Kachel | undefined) => {
+    if (k?.id === hover?.id) return;
+    if (hover) clearMark(tileDom(hover.id));
+    hover = k;
+    const o = k && tb ? tileDom(k.id) : null;
+    if (!k || !tb || !o) return;
+    if (isKreisel(k)) o.classList.add('is-drop');
+    else {
+      o.classList.add('is-swap');
+      showPhoto(o, tb.bild, tb.fokus);
+    }
+  };
   listen(
     (ev) => {
       if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 4) return;
@@ -668,15 +870,51 @@ function startMove(e: PointerEvent, t: Kachel, el: HTMLElement) {
       el.classList.add('is-drag');
       el.style.left = `${left}px`;
       el.style.top = `${top}px`;
+      setHover(tb ? tileAt(p.px, p.py, t.id) : undefined);
+      if (hover) {
+        // Tausch-Vorschau: am alten Platz der gezogenen Kachel erscheint das Foto der anderen Kachel
+        if (tb && !isKreisel(hover)) {
+          const g = ghostEl();
+          g.classList.remove('is-bad');
+          place(g, t);
+          ghostPhoto(g, hover.bild, hover.fokus);
+        } else removeGhost();
+        return;
+      }
       target = { x: clamp(Math.round(left / pitch) + 1, 1, COLS - t.b + 1), y: Math.max(1, Math.round(top / pitch) + 1) };
       ok = !collides(tiles, { ...target, b: t.b, h: t.h }, t.id);
       const g = ghostEl();
+      ghostPhoto(g, undefined);
       g.classList.toggle('is-bad', !ok);
       place(g, { ...target, b: t.b, h: t.h });
       setStageRows(rowsFor(target.y + t.h - 1));
     },
     (_ev, cancelled) => {
       removeGhost();
+      const h = hover;
+      if (h) clearMark(tileDom(h.id));
+      hover = undefined;
+      if (moved && !cancelled && h && tb) {
+        if (isKreisel(h)) {
+          if (h.kreisel.includes(tb.bild)) {
+            say('Dieses Foto ist schon im Kreisel.');
+            renderStage();
+            return;
+          }
+          change(() => {
+            h.kreisel.push(tb.bild);
+            tiles = tiles.filter((k) => k.id !== tb.id);
+            selId = h.id;
+          });
+          return;
+        }
+        // Tausch: Plätze und Größen bleiben, die Fotos wechseln; der Ausschnitt wandert mit dem Foto
+        change(() => {
+          [tb.bild, h.bild] = [h.bild, tb.bild];
+          [tb.fokus, h.fokus] = [h.fokus, tb.fokus];
+        });
+        return;
+      }
       if (moved && !cancelled && (target.x !== t.x || target.y !== t.y)) {
         if (ok) {
           change(() => {
@@ -810,15 +1048,20 @@ trayEl.addEventListener('pointerdown', (e) => {
       flying.style.left = `${ev.clientX}px`;
       flying.style.top = `${ev.clientY}px`;
       autoScroll(ev);
-      dropTile?.classList.remove('is-drop');
+      clearMark(dropTile);
       dropTile = undefined;
       spot = undefined;
       const over = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
       const tileOver = over?.closest<HTMLElement>('.ge-tile');
       const tk = tileOver ? tiles.find((k) => k.id === Number(tileOver.dataset.id)) : undefined;
-      if (tileOver && tk && isKreisel(tk)) {
+      if (tileOver && tk) {
+        // Kreisel: Foto hineinlegen; Foto-Kachel: deren Foto ersetzen (Vorschau sofort)
         dropTile = tileOver;
-        tileOver.classList.add('is-drop');
+        if (isKreisel(tk)) tileOver.classList.add('is-drop');
+        else {
+          tileOver.classList.add('is-swap');
+          showPhoto(tileOver, file);
+        }
         removeGhost();
         return;
       }
@@ -847,7 +1090,8 @@ trayEl.addEventListener('pointerdown', (e) => {
     },
     (ev, cancelled) => {
       flying?.remove();
-      dropTile?.classList.remove('is-drop');
+      const dropK = dropTile ? tiles.find((q) => q.id === Number(dropTile!.dataset.id)) : undefined;
+      clearMark(dropTile);
       removeGhost();
       if (cancelled) {
         renderStage();
@@ -860,9 +1104,15 @@ trayEl.addEventListener('pointerdown', (e) => {
         else addPhoto(file);
         return;
       }
-      if (dropTile) {
-        const k = tiles.find((q) => q.id === Number(dropTile!.dataset.id));
-        if (k && isKreisel(k)) addToKreisel(k, file);
+      if (dropK) {
+        if (isKreisel(dropK)) addToKreisel(dropK, file);
+        else if (dropK.bild !== file) {
+          change(() => {
+            dropK.bild = file;
+            dropK.fokus = undefined;
+            selId = dropK.id;
+          });
+        }
         return;
       }
       if (spot) {
@@ -1005,6 +1255,7 @@ $('ge-key-form').addEventListener('submit', (e) => {
   keyInput.value = '';
   keyDialog.close();
   say('Schlüssel gemerkt.', 'ok');
+  if (album) void refreshFromGithub(album);
   const f = afterKey;
   afterKey = undefined;
   f?.();
@@ -1047,9 +1298,12 @@ async function save() {
     say(failText(r), 'err', true);
     return;
   }
-  hasSaved.set(a.folder, true);
+  remember(a, JSON.parse(text), 'speichern');
   checked.add(a.folder);
-  if (a === album) baseline = text;
+  if (a === album) {
+    baseline = text;
+    isAuto = false;
+  }
   say('Gespeichert. In etwa 3–5 Minuten ist es auf der Website zu sehen.', 'ok', true);
   renderAll();
 }
@@ -1073,10 +1327,12 @@ $('ge-reset').onclick = async () => {
     say(failText(r), 'err', true);
     return;
   }
-  hasSaved.set(a.folder, false);
-  a.layout = null;
+  remember(a, null, 'zuruecksetzen');
   if (a === album) {
-    tiles = [];
+    // Ohne eigenes Layout zeigt die Website wieder die automatische Anordnung – die zeigen wir auch
+    const auto = tilesFor(a);
+    tiles = auto.kacheln;
+    isAuto = auto.auto;
     past = [];
     future = [];
     selId = null;
