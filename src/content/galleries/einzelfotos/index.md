@@ -6,7 +6,7 @@ datumZeigen: false
 description: "[PLATZHALTER]"
 visibility: public
 themen:
-  - alltag-stadt
+  - street
 showExif: true
 sammlung: true
 images:

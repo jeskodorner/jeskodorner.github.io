@@ -6,7 +6,7 @@ location: Spanien
 description: "Wie eine zweite Heimat für mich."
 visibility: public
 themen:
-  - reisen-natur
+  - reisen
 portfolio:
   zeigen: true
   vorschau: /alben/snapshots-spanien/images/dscf3604.jpg

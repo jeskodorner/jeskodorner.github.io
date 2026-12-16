@@ -5,7 +5,7 @@ date: 2026-07-18
 description: "Modeshoot mit Hilda und Yael. Kostüm: Yael Bulik, Model: Hilda Kuhn. "
 visibility: public
 themen:
-  - portraet-mode
+  - portraits-mode
 portfolio:
   zeigen: true
   startseite: true

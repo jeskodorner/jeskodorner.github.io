@@ -9,7 +9,7 @@ description: >-
   ein paar nette Bilder entstanden.
 visibility: public
 themen:
-  - reisen-natur
+  - reisen
 portfolio:
   zeigen: false
   startseite: true

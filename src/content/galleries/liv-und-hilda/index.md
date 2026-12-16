@@ -7,7 +7,7 @@ description: >-
   Hilda Kuhn, Liv Heyden.
 visibility: public
 themen:
-  - portraet-mode
+  - portraits-mode
 portfolio:
   zeigen: false
   startseite: true

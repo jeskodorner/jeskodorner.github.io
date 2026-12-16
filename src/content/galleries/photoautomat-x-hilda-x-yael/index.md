@@ -9,7 +9,7 @@ description: >-
   [Yael Bulik](https://www.instagram.com/yalkalu/) und Hilda Kuhn als Model.
   Berlin lebt durch den Photoautomat!
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: true

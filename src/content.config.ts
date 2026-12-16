@@ -124,7 +124,7 @@ const galleries = defineCollection({
        *  (scripts/fix-album-photos.mjs) – danach ist das Feld wieder leer */
       neueFotos: z.preprocess(empty, z.union([z.string(), z.array(z.string())]).optional()),
       /** Themen für den Filter im Archiv (seit 12.12.2026), mehrere möglich; Namen und Reihenfolge in src/lib/themen.ts */
-      themen: z.preprocess(empty, z.array(z.enum(['portraet-mode', 'events-buehne', 'reisen-natur', 'alltag-stadt'])).default([])),
+      themen: z.preprocess(empty, z.array(z.enum(['portraits-mode', 'events-auftraege', 'reisen', 'street'])).default([])),
       /** In der Galerie-Übersicht groß und vorne (CMS: „Groß in der Galerie zeigen“, seit 06.12.2026) */
       gross: opt(z.boolean()),
       /** Sammelalbum für Einzelfotos, die in kein Album passen (seit 10.12.2026, Album „Einzelfotos“): steht immer

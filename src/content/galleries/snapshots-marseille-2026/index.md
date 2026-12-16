@@ -7,8 +7,8 @@ description: >-
   Sommerurlaub in Marsille. 9 Tage, 35°C, Essen, Meer und gute Laune. Viel mit Spiegelungen experimentiert.
 visibility: public
 themen:
-  - reisen-natur
-  - alltag-stadt
+  - reisen
+  - street
 portfolio:
   zeigen: false
   startseite: true

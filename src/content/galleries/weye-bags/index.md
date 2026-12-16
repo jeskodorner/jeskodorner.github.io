@@ -5,8 +5,8 @@ date: 2024-10-03
 description: "[PLATZHALTER]"
 visibility: public
 themen:
-  - portraet-mode
-  - events-buehne
+  - portraits-mode
+  - events-auftraege
 portfolio:
   zeigen: true
   startseite: true

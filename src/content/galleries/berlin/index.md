@@ -7,7 +7,7 @@ location: Berlin
 description: "[PLATZHALTER]"
 visibility: public
 themen:
-  - alltag-stadt
+  - street
 showExif: true
 images:
   - file: /alben/berlin/images/dscf1860.jpg

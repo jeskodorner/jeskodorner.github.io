@@ -7,8 +7,8 @@ description: >-
   spaß mit dir!
 visibility: public
 themen:
-  - portraet-mode
-  - events-buehne
+  - portraits-mode
+  - events-auftraege
 portfolio:
   zeigen: true
   startseite: true
