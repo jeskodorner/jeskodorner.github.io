@@ -2,14 +2,16 @@
 title: Liv auf dem Dach
 slug: liv-auf-dem-dach
 date: 2025-04-03
+datumZeigen: true
 description: "[PLATZHALTER]"
-visibility: public
 themen:
   - portraet-mode
+visibility: public
+portfolio:
+  zeigen: false
+  startseite: true
 showExif: true
-images:
-  - file: /alben/liv-auf-dem-dach/images/dscf5963.jpg
-    alt: "Schwarzweiß: Frau sitzt auf einer Leiter an einem Schornstein auf dem Dach"
-  - file: /alben/liv-auf-dem-dach/images/dscf5970.jpg
-    alt: "Schwarzweißporträt einer jungen Frau mit Sonnenbrille und Leopardenmuster"
+albumRequest: false
+gross: false
+sammlung: false
 ---
