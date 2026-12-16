@@ -3,6 +3,7 @@
   "kacheln": [
     { "bild": "dscf7462.jpg", "x": 1, "y": 1, "b": 12, "h": 8 },
     { "bild": "dscf7535.jpg", "x": 1, "y": 9, "b": 8, "h": 6 },
-    { "bild": "dscf7602.jpg", "x": 9, "y": 9, "b": 4, "h": 6 }
+    { "bild": "dscf7602.jpg", "x": 9, "y": 9, "b": 4, "h": 6 },
+    { "kreisel": ["dscf7526.jpg", "dscf7472.jpg", "dscf7469.jpg", "dscf7602.jpg", "dscf7535.jpg"], "x": 1, "y": 15, "b": 12, "h": 4 }
   ]
 }
