@@ -1,8 +1,8 @@
 {
   "version": 1,
   "kacheln": [
-    { "bild": "hilda-setcard-gesicht.jpg", "x": 1, "y": 1, "b": 6, "h": 10 },
-    { "bild": "hilda-setcard-oberkorper-1.jpg", "x": 7, "y": 1, "b": 6, "h": 6, "fokus": [50, 46] },
-    { "bild": "hilda-setcard-korper-2.jpg", "x": 7, "y": 7, "b": 6, "h": 4, "fokus": [0, 16] }
+    { "kreisel": ["hilda-setcard-gesicht.jpg", "hilda-setcard-profil.jpg", "hilda-setcard-korper-1.jpg", "hilda-setcard-korper-2.jpg", "hilda-setcard-oberkorper-1.jpg"], "x": 1, "y": 1, "b": 12, "h": 5 },
+    { "bild": "hilda-setcard-gesicht.jpg", "x": 1, "y": 6, "b": 6, "h": 10 },
+    { "bild": "hilda-setcard-oberkorper-1.jpg", "x": 7, "y": 6, "b": 6, "h": 10 }
   ]
 }
