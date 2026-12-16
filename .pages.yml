@@ -137,10 +137,10 @@ content:
         options:
           multiple: true
           values:
-            - { name: portraet-mode, label: Porträt & Mode }
-            - { name: events-buehne, label: Events & Bühne }
-            - { name: reisen-natur, label: Reisen & Natur }
-            - { name: alltag-stadt, label: Alltag & Stadt }
+            - { name: portraet-mode, label: Portraits/Mode }
+            - { name: events-buehne, label: Events }
+            - { name: reisen-natur, label: Reisen }
+            - { name: alltag-stadt, label: Alltag }
       - name: neueFotos
         label: Neue Fotos hinzufügen
         type: image
