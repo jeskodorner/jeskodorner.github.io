@@ -91,11 +91,14 @@ html
    Buchstaben (O, A …) und T vor I berühren sich nur knapp; I vor T hat schon Luft. Das Skript in BaseLayout.astro setzt den
    ersten Buchstaben solcher Paare in einen <span>; hier genau so viel Luft, dass 1 Bildpunkt Abstand bleibt. Alles
    andere bleibt so dicht. titlefit.ts rechnet den em-Teil mit. */
+/* Die Luft steckt im Buchstabenabstand des einen Buchstabens, nicht im Rand (seit 16.12.2026): unter einem Rand zeichnet
+   der Browser die Unterstreichung beim Überfahren nicht – „FUSSBALLTRIKOT“ hatte eine Lücke im Strich hinter dem F. Der
+   Abstand ist derselbe wie bei den Titeln (melt-Formel) plus die Extra-Luft; die Lage der Buchstaben bleibt gleich. */
 .kern-open {
-  margin-inline-end: calc(0.02em + 1px);
+  letter-spacing: calc(var(--melt-track-base) + var(--melt, 0) * var(--melt-track) + 0.02em + 1px);
 }
 .kern-px {
-  margin-inline-end: 1px;
+  letter-spacing: calc(var(--melt-track-base) + var(--melt, 0) * var(--melt-track) + 1px);
 }
 
 /* Kleine Titel (Karten, Listen, Nachbar-Links): --font-card – seit 12.12.2026 wie alle Titel Climate Crisis (vorher
