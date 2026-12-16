@@ -138,7 +138,7 @@ content:
           multiple: true
           values:
             - { name: portraet-mode, label: Portraits/Mode }
-            - { name: events-buehne, label: Events }
+            - { name: events-buehne, label: Events/Aufträge }
             - { name: reisen-natur, label: Reisen }
             - { name: alltag-stadt, label: Street }
       - name: neueFotos
