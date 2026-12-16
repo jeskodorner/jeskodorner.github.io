@@ -2,10 +2,12 @@
  * Vorschaukarten fürs Teilen (WhatsApp, iMessage, Instagram, …): 1200 × 630 px, beim Bauen erzeugt
  * (Route src/pages/og/[...card].jpg.ts, Datei z. B. /og/album/hilda-setcard.jpg).
  *
- * Seit 12.12.2026 im dunklen Schema der Website („Nacht“): links ein fast schwarzes Feld mit „JESKO / DORNER“ oben
- * (warmes Off-White) und dem Seitentitel unten (Zinnober), beides in Climate Crisis wie auf der Website; rechts das Foto,
- * zugeschnitten auf seinen Bildschwerpunkt (Feld `focus`). Seiten ohne Foto (Kontakt, Impressum, Datenschutz, HQ-Album):
- * das ganze Feld dunkel, Name groß. Vorher: Dark Blue / White Chocolate mit Migha Black und Melodrama (Git-Stand 2d96b69).
+ * Stand 16.12.2026 (Jeskos Wunsch): kein Feld mehr, das Foto füllt die ganze Karte (zugeschnitten auf `focus`), „JESKO / DORNER“
+ * oben links (warmes Off-White) und der Seitentitel unten links (Zinnober) stehen darüber, beides in Climate Crisis wie auf der
+ * Website. Für die Lesbarkeit liegt ein weicher dunkler Verlauf (#141312) von links und von unten über dem Foto, dazu ein
+ * dezenter weicher Schatten hinter der Schrift. Seiten ohne Foto (Kontakt, Impressum, Datenschutz, HQ-Album): das ganze Feld
+ * dunkel, Name groß. Vorheriger Stand mit schwarzem Feld links (456 px) und Foto rechts: Git-Stand 5ef7728; davor Dark Blue /
+ * White Chocolate mit Migha Black und Melodrama (Git-Stand 2d96b69).
  *
  * Die Schrift wird als Form (Pfad) eingesetzt – so braucht der Bildbau keine installierten Schriften. Climate Crisis liegt nur
  * als variable .woff2 vor; gelesen wird sie mit fontkitten (kommt mit Astro mit, fontace → fontkitten). Die variable Achse
@@ -14,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ImageMetadata } from 'astro';
-import sharp, { type OverlayOptions } from 'sharp';
+import sharp from 'sharp';
 import { create, type Font as KFont } from 'fontkitten';
 import { site } from '../config/site';
 
@@ -23,7 +25,7 @@ export const OG_H = 630;
 const BG = '#141312'; // Seitenfarbe „Nacht“ (tokens.css --wall)
 const INK = '#f1ebe1'; // Schrift (--ink)
 const ACCENT = '#ef5a2c'; // Zinnober
-/** Breite des blauen Felds (Rest: Foto) */
+/** Breite der Textspalte links über dem Foto (bestimmt Namens- und Titelgröße, wie früher das Feld) */
 const PANEL_W = 456;
 const PAD = 52;
 
@@ -136,7 +138,7 @@ export async function renderCard(card: Card): Promise<Buffer> {
   const [first = site.name, ...rest] = site.name.toUpperCase().split(' ');
   const second = rest.join(' ');
   const withPhoto = Boolean(card.photo);
-  const panelW = withPhoto ? PANEL_W : OG_W;
+  const panelW = withPhoto ? PANEL_W : OG_W; // Breite der Textspalte
   const pad = withPhoto ? PAD : 64;
   const inner = panelW - 2 * pad;
 
@@ -153,15 +155,27 @@ export async function renderCard(card: Card): Promise<Buffer> {
   const lastBase = OG_H - pad - ts * 0.24;
   const titleD = lines.map((l, i) => line(l, pad, lastBase - (lines.length - 1 - i) * tLead, ts)).join('');
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${panelW}" height="${OG_H}">
-<rect width="100%" height="100%" fill="${BG}"/>
+  const photo = card.photo;
+  const defs = photo
+    ? `<defs>
+<linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${BG}" stop-opacity="0.55"/><stop offset="1" stop-color="${BG}" stop-opacity="0"/></linearGradient>
+<linearGradient id="b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${BG}" stop-opacity="0.6"/><stop offset="1" stop-color="${BG}" stop-opacity="0"/></linearGradient>
+<filter id="s" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="7" flood-color="#000" flood-opacity="0.4"/></filter>
+</defs>
+<rect width="640" height="${OG_H}" fill="url(#l)"/>
+<rect y="${OG_H - 330}" width="${OG_W}" height="330" fill="url(#b)"/>`
+    : `<rect width="100%" height="100%" fill="${BG}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}">
+${defs}
+<g${photo ? ' filter="url(#s)"' : ''}>
 <path d="${nameD}" fill="${INK}"/>
 <path d="${titleD}" fill="${ACCENT}"/>
+</g>
 </svg>`;
-  const panel = await sharp(Buffer.from(svg)).png().toBuffer();
+  const overlay = await sharp(Buffer.from(svg)).png().toBuffer();
 
-  const base = sharp({ create: { width: OG_W, height: OG_H, channels: 3, background: BG } });
-  const layers: OverlayOptions[] = [{ input: panel, left: 0, top: 0 }];
-  if (card.photo) layers.push({ input: await photoPart(card.photo, OG_W - PANEL_W, OG_H), left: PANEL_W, top: 0 });
-  return base.composite(layers).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
+  const base = photo
+    ? sharp(await photoPart(photo, OG_W, OG_H))
+    : sharp({ create: { width: OG_W, height: OG_H, channels: 3, background: BG } });
+  return base.composite([{ input: overlay, left: 0, top: 0 }]).jpeg({ quality: 84, mozjpeg: true }).toBuffer();
 }
