@@ -2,12 +2,13 @@
  * Vorschaukarten fürs Teilen (WhatsApp, iMessage, Instagram, …): 1200 × 630 px, beim Bauen erzeugt
  * (Route src/pages/og/[...card].jpg.ts, Datei z. B. /og/album/hilda-setcard.jpg).
  *
- * Stand 16.12.2026 (Jeskos Wunsch „Rahmen, aber mit weißem Rahmen“): das Foto liegt wie ein Abzug in einem schmalen weißen Rahmen
- * (oben und seitlich 24 px, unten 72 px; Fotofläche 1152 × 534, zugeschnitten auf `focus`). Im unteren Rand steht klein
- * „JESKO DORNER“ links und der Seitentitel rechtsbündig (gedämpft), beides in Climate Crisis wie auf der Website, bündig mit den
- * Fotokanten. Kein Verlauf, kein Schatten. Seiten ohne Foto (Kontakt, Impressum, Datenschutz, HQ-Album): das ganze Feld dunkel,
- * Name groß, Titel in Zinnober (unverändert). Vorheriger Stand (Foto über die ganze Karte mit Verlauf): Git-Stand f3ecd58;
- * davor schwarzes Feld links mit Foto rechts (5ef7728) und Dark Blue / White Chocolate mit Migha Black und Melodrama (2d96b69).
+ * Stand 16.12.2026 (Jeskos Wahl „nur Bilder ohne Rahmen, Vorschlag A“): das Foto füllt die ganze Karte (zugeschnitten auf `focus`),
+ * unten links klein „JESKO DORNER“, rechtsbündig auf derselben Grundlinie der Seitentitel (leicht gedämpft), beides in Climate Crisis
+ * wie auf der Website, Off-White. Darunter nur ein sehr weicher dunkler Verlauf von unten (kein Verlauf von links, kein Schlagschatten).
+ * Seiten ohne Foto (Kontakt, Impressum, Datenschutz, HQ-Album): das ganze Feld dunkel, Name groß, Titel in Zinnober (unverändert).
+ * Vorherige Stände: weißer Rahmen wie ein Abzug (2db4a21); großes Overlay mit Verlauf links/unten und Schatten (f3ecd58), das „zu
+ * sehr nach PowerPoint“ aussah; davor schwarzes Feld links mit Foto rechts (5ef7728) und Dark Blue / White Chocolate mit Migha Black
+ * und Melodrama (2d96b69).
  *
  * Die Schrift wird als Form (Pfad) eingesetzt – so braucht der Bildbau keine installierten Schriften. Climate Crisis liegt nur
  * als variable .woff2 vor; gelesen wird sie mit fontkitten (kommt mit Astro mit, fontace → fontkitten). Die variable Achse
@@ -25,16 +26,14 @@ export const OG_H = 630;
 const BG = '#141312'; // Seitenfarbe „Nacht“ (tokens.css --wall)
 const INK = '#f1ebe1'; // Schrift (--ink) auf dunklem Feld
 const ACCENT = '#ef5a2c'; // Zinnober
-// Abzug mit weißem Rahmen (Karten mit Foto)
-const FRAME = '#faf8f4';
-const FRAME_INK = '#141312';
-const FRAME_TITLE_OPACITY = 0.58;
-const FRAME_TOP = 24;
-const FRAME_SIDE = 24;
-const FRAME_BOTTOM = 72;
-const FRAME_CAP = 18; // Versalhöhe der Schrift im unteren Rand (px)
-const FRAME_TRACK = 0.03; // bei dieser kleinen Größe etwas mehr Laufweite, damit sich nichts berührt
-const FRAME_GAP = 40; // Mindestabstand zwischen Name und Titel
+// Karten mit Foto: Name links, Titel rechts auf einer Grundlinie
+const SIG_CAP = 20; // Versalhöhe der Schrift (px)
+const SIG_MARGIN = 38; // Rand links, rechts und unten
+const SIG_TRACK = 0.03; // bei dieser kleinen Größe etwas mehr Laufweite, damit sich nichts berührt
+const SIG_GAP = 40; // Mindestabstand zwischen Name und Titel
+const SIG_TITLE_OPACITY = 0.88;
+const SHADE_H = 200; // Höhe des weichen Verlaufs unten
+const SHADE_A = 0.45; // Deckkraft des Verlaufs am unteren Rand
 
 export interface CardPhoto {
   src: ImageMetadata;
@@ -44,7 +43,7 @@ export interface CardPhoto {
 export interface Card {
   /** Pfad unter /og/ ohne Endung, z. B. "album/hilda-setcard" */
   key: string;
-  /** Seitentitel (im Rand unter dem Foto, ohne Foto unten im dunklen Feld) */
+  /** Seitentitel (unten rechts auf dem Foto, ohne Foto unten im dunklen Feld) */
   title: string;
   photo?: CardPhoto;
 }
@@ -141,39 +140,36 @@ async function photoPart(photo: CardPhoto, w: number, h: number) {
 }
 
 // ---------- Karte ----------
-/** Karte mit Foto: weißer Rahmen, Name links und Titel rechts im unteren Rand */
-async function renderFramed(card: Card & { photo: CardPhoto }): Promise<Buffer> {
-  const iw = OG_W - 2 * FRAME_SIDE;
-  const ih = OG_H - FRAME_TOP - FRAME_BOTTOM;
-  const size = FRAME_CAP / capHeight();
-  const base = OG_H - FRAME_BOTTOM / 2 + FRAME_CAP / 2; // Versalien mittig im unteren Rand
+/** Karte mit Foto: ganzes Foto, unten links Name und rechts Titel auf einer Grundlinie, nur ein weicher Verlauf von unten */
+async function renderPhoto(card: Card & { photo: CardPhoto }): Promise<Buffer> {
+  const size = SIG_CAP / capHeight();
+  const base = OG_H - SIG_MARGIN;
   const name = site.name.toUpperCase();
-  const nameW = width(name, size, FRAME_TRACK);
+  const nameW = width(name, size, SIG_TRACK);
   const title = card.title.replace(/\s+/g, ' ').trim();
-  // Titel schrumpft notfalls, damit zwischen Name und Titel mindestens FRAME_GAP bleibt
-  const maxT = iw - nameW - FRAME_GAP;
+  // Titel schrumpft notfalls, damit zwischen Name und Titel mindestens SIG_GAP bleibt
+  const maxT = OG_W - 2 * SIG_MARGIN - nameW - SIG_GAP;
   let ts = size;
-  let tw = width(title, ts, FRAME_TRACK);
+  let tw = width(title, ts, SIG_TRACK);
   if (tw > maxT) {
     ts = size * (maxT / tw);
     tw = maxT;
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_W}" height="${OG_H}">
-<path d="${line(name, FRAME_SIDE, base, size, FRAME_TRACK)}" fill="${FRAME_INK}"/>
-<path d="${line(title, OG_W - FRAME_SIDE - tw, base, ts, FRAME_TRACK)}" fill="${FRAME_INK}" fill-opacity="${FRAME_TITLE_OPACITY}"/>
+<defs><linearGradient id="s" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${BG}" stop-opacity="${SHADE_A}"/><stop offset="1" stop-color="${BG}" stop-opacity="0"/></linearGradient></defs>
+<rect y="${OG_H - SHADE_H}" width="${OG_W}" height="${SHADE_H}" fill="url(#s)"/>
+<path d="${line(name, SIG_MARGIN, base, size, SIG_TRACK)}" fill="${INK}"/>
+<path d="${line(title, OG_W - SIG_MARGIN - tw, base, ts, SIG_TRACK)}" fill="${INK}" fill-opacity="${SIG_TITLE_OPACITY}"/>
 </svg>`;
   const overlay = await sharp(Buffer.from(svg)).png().toBuffer();
-  return sharp({ create: { width: OG_W, height: OG_H, channels: 3, background: FRAME } })
-    .composite([
-      { input: await photoPart(card.photo, iw, ih), left: FRAME_SIDE, top: FRAME_TOP },
-      { input: overlay, left: 0, top: 0 },
-    ])
+  return sharp(await photoPart(card.photo, OG_W, OG_H))
+    .composite([{ input: overlay, left: 0, top: 0 }])
     .jpeg({ quality: 86, mozjpeg: true })
     .toBuffer();
 }
 
 export async function renderCard(card: Card): Promise<Buffer> {
-  if (card.photo) return renderFramed({ ...card, photo: card.photo });
+  if (card.photo) return renderPhoto({ ...card, photo: card.photo });
   const [first = site.name, ...rest] = site.name.toUpperCase().split(' ');
   const second = rest.join(' ');
   const pad = 64;
