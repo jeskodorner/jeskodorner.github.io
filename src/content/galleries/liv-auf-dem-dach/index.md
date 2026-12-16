@@ -6,6 +6,9 @@ datumZeigen: true
 description: "[PLATZHALTER]"
 themen:
   - portraet-mode
+neueFotos:
+  - /photos-uploads/dscf5970-border.jpg
+  - /photos-uploads/dscf5963-border.jpg
 visibility: public
 portfolio:
   zeigen: false
