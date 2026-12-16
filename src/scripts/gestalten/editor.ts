@@ -121,7 +121,11 @@ interface Merk {
   /** Layout (Format wie die Datei) oder null = „wieder automatisch“ */
   layout: unknown;
   quelle: 'speichern' | 'github' | 'zuruecksetzen';
+  /** sha der Datei auf GitHub nach diesem Schritt; null = Datei gelöscht; fehlt = unbekannt (ältere Einträge) */
+  sha?: string | null;
 }
+/** So lange gilt ein gemerkter Stand mit bekannter sha gegenüber einem abweichenden GitHub-Stand (Cache der API) */
+const FRISCH = 10 * 60 * 1000;
 const built = data.built ?? 0;
 const merk = new Map<string, Merk>();
 function persistMerk() {
@@ -140,8 +144,8 @@ try {
 } catch {
   /* kaputter Eintrag: ignorieren */
 }
-const remember = (a: Album, layout: unknown, quelle: Merk['quelle']) => {
-  merk.set(a.folder, { t: Date.now(), layout, quelle });
+const remember = (a: Album, layout: unknown, quelle: Merk['quelle'], sha?: string | null) => {
+  merk.set(a.folder, { t: Date.now(), layout, quelle, ...(sha !== undefined ? { sha } : {}) });
   persistMerk();
 };
 /** Das eigene Layout des Albums: gemerkter Stand, wenn er neuer ist als der Bau, sonst der eingebettete (null = keins) */
@@ -326,11 +330,31 @@ function tilesFor(a: Album): { kacheln: Kachel[]; warnings: string[]; auto: bool
  * Abgeschlossene Prüfungen merkt `checked` (je Album einmal je Sitzung); wurde währenddessen das Album gewechselt oder
  * etwas verändert, gilt die Prüfung nicht als erledigt und läuft beim nächsten Öffnen erneut.
  */
+const retry = new Set<string>();
 async function refreshFromGithub(a: Album) {
   const token = getToken();
   if (!token || checked.has(a.folder)) return;
   const r = await readFile(a.folder, token);
   if (!r.ok || a !== album || dirty()) return;
+  const m = merk.get(a.folder);
+  const ghSha = r.value?.sha ?? null;
+  if (m && m.sha !== undefined) {
+    if (m.sha === ghSha) {
+      checked.add(a.folder); // GitHub hat denselben Stand wie wir
+      return;
+    }
+    if (Date.now() - m.t < FRISCH) {
+      // GitHubs Antwort kann nach dem Speichern noch den alten Stand zeigen: der gemerkte Stand gewinnt, später leise erneut prüfen
+      if (!retry.has(a.folder)) {
+        retry.add(a.folder);
+        setTimeout(() => {
+          retry.delete(a.folder);
+          if (a === album) void refreshFromGithub(a);
+        }, 60_000);
+      }
+      return;
+    }
+  }
   checked.add(a.folder);
   let parsed: unknown = null;
   let ghTiles: Kachel[] = [];
@@ -347,9 +371,9 @@ async function refreshFromGithub(a: Album) {
   if (ghTiles.length) {
     tiles = ghTiles;
     isAuto = false;
-    remember(a, parsed, 'github');
+    remember(a, parsed, 'github', ghSha);
   } else {
-    remember(a, null, 'github');
+    remember(a, null, 'github', ghSha);
     const auto = tilesFor(a);
     tiles = auto.kacheln;
     isAuto = auto.auto;
@@ -1457,13 +1481,14 @@ async function save() {
   const text = fmt(tiles);
   setBusy(true);
   say('Speichere …');
-  const r = await writeFile(a.folder, a.titel, text, token);
+  const m0 = merk.get(a.folder);
+  const r = await writeFile(a.folder, a.titel, text, token, m0 && m0.sha !== undefined && Date.now() - m0.t < FRISCH ? m0.sha : undefined);
   setBusy(false);
   if (!r.ok) {
     say(failText(r), 'err', true);
     return;
   }
-  remember(a, JSON.parse(text), 'speichern');
+  remember(a, JSON.parse(text), 'speichern', r.value.sha ?? undefined);
   checked.add(a.folder);
   if (a === album) {
     baseline = text;
@@ -1486,13 +1511,14 @@ $('ge-reset').onclick = async () => {
   if (!(await ask(`Das gespeicherte Layout von „${a.titel}“ wird gelöscht. Danach ordnet die Website die Fotos wieder automatisch an.`, 'Wieder automatisch'))) return;
   setBusy(true);
   say('Setze zurück …');
-  const r = await removeFile(a.folder, a.titel, token);
+  const m0 = merk.get(a.folder);
+  const r = await removeFile(a.folder, a.titel, token, m0 && m0.sha !== undefined && Date.now() - m0.t < FRISCH ? m0.sha : undefined);
   setBusy(false);
   if (!r.ok) {
     say(failText(r), 'err', true);
     return;
   }
-  remember(a, null, 'zuruecksetzen');
+  remember(a, null, 'zuruecksetzen', null);
   if (a === album) {
     // Ohne eigenes Layout zeigt die Website wieder die automatische Anordnung – die zeigen wir auch
     const auto = tilesFor(a);

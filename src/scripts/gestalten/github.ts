@@ -68,7 +68,7 @@ const isFail = (r: Response | Fail): r is Fail => !(r instanceof Response) && 'k
 
 /** Datei lesen: null = gibt es (noch) nicht */
 export async function readFile(folder: string, token: string): Promise<Result<{ sha: string; text: string } | null>> {
-  const r = await call(`${fileUrl(folder)}?ref=main`, { method: 'GET', headers: headers(token), cache: 'no-store' });
+  const r = await call(`${fileUrl(folder)}?ref=main&_=${Date.now()}`, { method: 'GET', headers: headers(token), cache: 'no-store' });
   if (isFail(r)) return r;
   if (r.status === 404) return { ok: true, value: null };
   if (!r.ok) return fail(r.status);
@@ -81,27 +81,50 @@ export async function readFile(folder: string, token: string): Promise<Result<{ 
 }
 
 /** Layout speichern (neu anlegen oder ersetzen) */
-export async function writeFile(folder: string, albumTitle: string, text: string, token: string): Promise<Result<void>> {
+export async function writeFile(
+  folder: string,
+  albumTitle: string,
+  text: string,
+  token: string,
+  /** Bekannte aktuelle sha (gemerkt nach dem letzten Speichern): GitHub liefert nach einem PUT eine Weile den alten Stand */
+  knownSha?: string | null,
+): Promise<Result<{ sha: string | null }>> {
   const cur = await readFile(folder, token);
   if (!cur.ok) return cur;
+  const sha = knownSha !== undefined ? knownSha : (cur.value?.sha ?? null);
   const body: Record<string, string> = {
     message: `Layout im Editor: ${albumTitle}`,
     content: toBase64(text),
     branch: 'main',
   };
-  if (cur.value) body.sha = cur.value.sha;
+  if (sha) body.sha = sha;
   const r = await call(fileUrl(folder), { method: 'PUT', headers: headers(token, true), body: JSON.stringify(body) });
   if (isFail(r)) return r;
-  if (r.status === 200 || r.status === 201) return { ok: true, value: undefined };
+  if (r.status === 200 || r.status === 201) {
+    let newSha: string | null = null;
+    try {
+      newSha = ((await r.json()) as { content?: { sha?: string } }).content?.sha ?? null;
+    } catch {
+      /* Antwort ohne Inhalt: sha unbekannt */
+    }
+    return { ok: true, value: { sha: newSha } };
+  }
   return fail(r.status);
 }
 
 /** Layout löschen („wieder automatisch“); 'nichts' = es gab keine Datei */
-export async function removeFile(folder: string, albumTitle: string, token: string): Promise<Result<'geloescht' | 'nichts'>> {
+export async function removeFile(
+  folder: string,
+  albumTitle: string,
+  token: string,
+  /** Bekannte aktuelle sha (siehe writeFile); null = bekanntermaßen gelöscht */
+  knownSha?: string | null,
+): Promise<Result<'geloescht' | 'nichts'>> {
   const cur = await readFile(folder, token);
   if (!cur.ok) return cur;
-  if (!cur.value) return { ok: true, value: 'nichts' };
-  const body = { message: `Layout im Editor zurückgesetzt: ${albumTitle}`, sha: cur.value.sha, branch: 'main' };
+  const sha = knownSha !== undefined ? knownSha : (cur.value?.sha ?? null);
+  if (!sha) return { ok: true, value: 'nichts' };
+  const body = { message: `Layout im Editor zurückgesetzt: ${albumTitle}`, sha, branch: 'main' };
   const r = await call(fileUrl(folder), { method: 'DELETE', headers: headers(token, true), body: JSON.stringify(body) });
   if (isFail(r)) return r;
   if (r.ok) return { ok: true, value: 'geloescht' };
