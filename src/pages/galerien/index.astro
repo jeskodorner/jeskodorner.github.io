@@ -87,17 +87,34 @@ const hero = c0
   {
     themen.length > 0 && (
       <div class="container container--wide filter-wrap">
-        <div class="filter" role="group" aria-label="Nach Thema filtern">
-          <button type="button" class="label filter-btn" data-thema="" aria-pressed="true">Alle</button>
-          {themen.map((th) => (
-            <button type="button" class="label filter-btn" data-thema={th.slug} aria-pressed="false">
-              {th.label}
-            </button>
-          ))}
+        <button
+          type="button"
+          class="label filter-toggle"
+          hidden
+          aria-label="Nach Thema filtern"
+          aria-expanded="false"
+          aria-controls="filter-panel"
+        >
+          <svg class="filter-icon" width="1.5em" height="1.5em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3 6.5h18M6.5 12h11M10 17.5h4" />
+          </svg>
+          <span class="filter-current" data-filter-current></span>
+        </button>
+        <div class="filter-panel" id="filter-panel">
+          <div class="filter-panel-in">
+            <div class="filter" role="group" aria-label="Nach Thema filtern">
+              <button type="button" class="label filter-btn" data-thema="" aria-pressed="true">Alle</button>
+              {themen.map((th) => (
+                <button type="button" class="label filter-btn" data-thema={th.slug} aria-pressed="false">
+                  {th.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
         <noscript>
           <style>
-            .filter {
+            .filter-panel {
               display: none;
             }
           </style>
@@ -237,9 +254,20 @@ const hero = c0
         if (!buttons.length) return;
         var valid = {};
         for (var b = 0; b < buttons.length; b++) valid[buttons[b].getAttribute('data-thema')] = true;
+        /** Name des gewählten Themas neben dem Filter-Symbol (bei „Alle“ leer) */
+        var current = document.querySelector('[data-filter-current]');
+        function sync(slug) {
+          if (!current) return;
+          var name = '';
+          for (var b = 0; b < buttons.length; b++) {
+            if (slug && buttons[b].getAttribute('data-thema') === slug) name = buttons[b].textContent.trim();
+          }
+          current.textContent = name;
+        }
         /** Karten ein-/ausblenden; nur die Reihen neu verteilen, wenn gewünscht (Klick, nicht beim Laden) */
         function apply(slug, relayout) {
           if (!valid[slug]) slug = '';
+          sync(slug);
           for (var b = 0; b < buttons.length; b++) {
             buttons[b].setAttribute('aria-pressed', String(buttons[b].getAttribute('data-thema') === slug));
           }
@@ -287,8 +315,28 @@ const hero = c0
 <script>
   import { initJustify } from '../../scripts/justify';
   initJustify();
+  const toggle = document.querySelector<HTMLButtonElement>('.filter-toggle');
+  const wrap = document.querySelector<HTMLElement>('.filter-wrap');
+  const setOpen = (open: boolean, focus = false) => {
+    if (!toggle || !wrap) return;
+    wrap.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (!open && focus) toggle.focus();
+  };
+  if (toggle && wrap) {
+    // mit JavaScript: Themen zugeklappt, nur das Symbol (ohne JavaScript bleiben die Knöpfe sichtbar, s. noscript)
+    wrap.classList.add('is-js');
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') setOpen(false, true);
+    });
+  }
   for (const btn of document.querySelectorAll<HTMLButtonElement>('.filter [data-thema]')) {
-    btn.addEventListener('click', () => (window as unknown as { jdFilter?: (s: string) => void }).jdFilter?.(btn.dataset.thema ?? ''));
+    btn.addEventListener('click', () => {
+      (window as unknown as { jdFilter?: (s: string) => void }).jdFilter?.(btn.dataset.thema ?? '');
+      setOpen(false, true);
+    });
   }
   // Aus einem Album zurück: nach dem Verteilen der Reihen das Album mittig zeigen. Die Stelle, die sich der Browser
   // gemerkt hat, passt nicht mehr, sobald die Reihen neu verteilt sind (gemessen 21.11.2026: Album 300 px zu tief,
@@ -351,6 +399,77 @@ const hero = c0
      wie der aktive Menüpunkt */
   .filter-wrap {
     padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  /* Zugeklappt nur das Filter-Symbol (mit gewähltem Thema samt Name, unterstrichen); die Knopfzeile klappt in ca. 200 ms
+     auf (Höhe über grid-template-rows, dazu Deckkraft). Ohne JavaScript bleibt die Zeile einfach sichtbar. */
+  .filter-toggle {
+    appearance: none;
+    background: none;
+    border: 0;
+    margin: 0;
+    padding: 0.25rem 0;
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter-toggle[hidden] {
+    display: none;
+  }
+  .filter-icon {
+    flex: none;
+  }
+  .filter-current {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.3em;
+  }
+  .filter-current:empty {
+    display: none;
+  }
+  .filter-toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  @media (pointer: coarse) {
+    .filter-toggle {
+      padding: 0.6rem 0;
+      min-height: 44px;
+    }
+  }
+  .filter-panel-in {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .filter-wrap.is-js .filter-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 200ms ease,
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
+  }
+  .filter-wrap.is-js.is-open .filter-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 200ms ease,
+      opacity 200ms ease,
+      visibility 0s;
+  }
+  .filter-wrap.is-js.is-open .filter {
+    padding-top: 0.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .filter-wrap.is-js .filter-panel,
+    .filter-wrap.is-js.is-open .filter-panel {
+      transition: none;
+    }
   }
   .filter {
     display: flex;
