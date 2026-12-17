@@ -1,0 +1,28 @@
+{
+  "images": {
+    "playboy-1-web.jpg": {
+      "source": "playboy-1-web.jpg",
+      "width": 2400,
+      "height": 2010,
+      "color": "#8e9ca6",
+      "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBACdASoYABQAPt1gpk4opaMiKA1REBuJQBYdgiHD7FAU3DA/EHgso0TWAP7g1qSPTKEdi9tG4pJtq5hNaRNnSp24/vhVVRpFv+Gz9Yjw6kA8Ywx1oBRM8evMODPcLD/h4MY58U/pzxHvIDYWzFWGOmI0s7J20MU+q6Q2xEekmf/6XgbGXlbMudrI7Onl4AAAAA==",
+      "exif": {}
+    },
+    "playboy-2-web.jpg": {
+      "source": "playboy-2-web.jpg",
+      "width": 1392,
+      "height": 1662,
+      "color": "#8b959a",
+      "lqip": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAwBQCdASoUABgAPt1iqE4opaOiMBgIARAbiUAWI+q4NUET5NCbBGg/pfDt+I9x77jfPAD+ypxMyUHVls+7kpZbsWmK2v1FtlD7uRI/kQm/tsEWo2Rx7lmfHp/PlOC8JSI4/kJPAUO52Q/mUtzoyaCkmTRXklHx5QhcCmMXR3Cix8/vuUgmLRTw4eFNEnx4o2g9W0bL0DXBkQiAAAA=",
+      "exif": {}
+    },
+    "playboy-4-web.jpg": {
+      "source": "playboy-4-web.jpg",
+      "width": 1273,
+      "height": 1697,
+      "color": "#5b5f63",
+      "lqip": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAABQBQCdASoSABgAPt1WqEyopCQiMBgMARAbiWQAsR6EgPWtwCUpQk2wzupqTjREsN6/fYAA7r0YR1um3y4K5zzloviAgohai+suCO8SzULRXRLagNKBC5/UTG9p+sJNle+YVG8z+3xwN9eQgPtVsANJMRJpT0JOa5nFjqV6AVvcPsqtA2lpzs1W7rc1wprXktoAhnnsMeEtsM/+V7aI/+PgAAA=",
+      "exif": {}
+    }
+  }
+}

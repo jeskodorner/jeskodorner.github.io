@@ -69,6 +69,11 @@
       }
     ]
   },
+  "fillin-playboy-shirt": {
+    "slug": "fillin-playboy-shirt",
+    "visibility": "public",
+    "frueher": []
+  },
   "fusion-2025-keramik-julia-bulik": {
     "slug": "fusion-2025-keramik-julia-bulik",
     "visibility": "public",
