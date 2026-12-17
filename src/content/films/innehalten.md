@@ -5,7 +5,7 @@ format: Kurzfilm
 youtube: https://youtu.be/61yE6MHDz-o
 youtubeArt: film
 anfrage: false
-poster: ./images/screenshot-2026-12-17-at-17-01-33-web.jpg
+poster: ./images/screenshot-2026-12-17-at-17-14-05-web.jpg
 posterAlt: Mensch in der Mitte eines Raumes. Schwarz Weiß
 stillAlt: Titelbild mit gelbem Schriftzug „Innehalten“ auf grauem Hintergrund
 order: 2
