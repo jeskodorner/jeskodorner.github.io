@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "kacheln": [
+    { "bild": "cc-jeskodorner-2.jpg", "x": 1, "y": 1, "b": 5, "h": 2 },
+    { "bild": "cc-jeskodorner-25.jpg", "x": 6, "y": 1, "b": 7, "h": 6, "fokus": [100, 50] },
+    { "bild": "cc-jeskodorner-26.jpg", "x": 1, "y": 3, "b": 5, "h": 4, "fokus": [50, 73] },
+    { "kreisel": ["cc-jeskodorner-29.jpg", "cc-jeskodorner-27.jpg", "cc-jeskodorner-24.jpg", "cc-jeskodorner-22.jpg", "cc-jeskodorner-23.jpg", "cc-jeskodorner-21.jpg", "cc-jeskodorner-15.jpg", "cc-jeskodorner-14.jpg", "cc-jeskodorner-12.jpg", "cc-jeskodorner-10.jpg", "cc-jeskodorner-8.jpg", "cc-jeskodorner-5.jpg", "cc-jeskodorner-3.jpg", "cc-jeskodorner-1.jpg", "cc-jeskodorner-0.jpg"], "x": 1, "y": 7, "b": 12, "h": 4 }
+  ]
+}
