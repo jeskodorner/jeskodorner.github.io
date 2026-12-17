@@ -26,7 +26,7 @@
     { "album": "fusion-2025-keramik-julia-bulik", "x": 7, "y": 48, "b": 6, "h": 4 },
     { "album": "haarschnitt-georg", "x": 1, "y": 52, "b": 4, "h": 5 },
     { "album": "ostsee-2025", "x": 5, "y": 52, "b": 8, "h": 5 },
-    { "album": "liv-auf-dem-dach", "x": 1, "y": 57, "b": 5, "h": 5 },
+    { "album": "liv-auf-dem-dach", "x": 1, "y": 57, "b": 5, "h": 5, "bild": "dscf5970-border.jpg" },
     { "album": "berlin", "x": 6, "y": 57, "b": 7, "h": 5 },
     { "album": "einzelbilder", "x": 1, "y": 62, "b": 6, "h": 4 },
     { "album": "snapshots-spanien", "x": 7, "y": 62, "b": 6, "h": 4 },
