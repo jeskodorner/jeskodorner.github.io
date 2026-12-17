@@ -4,12 +4,13 @@ slug: fillin-playboy-shirt
 date: 2026-06-17
 datumZeigen: true
 description: >-
-  Fotos mit [Fillin](https://www.instagram.com/fillinchen23/) zur DS-Kurs Aufführung. Styling und Hemd: Yael Bulik, Model: Fillin Meyer.
+  Fotos mit [Fillin](https://www.instagram.com/fillinchen23/) zur DS-Kurs
+  Aufführung. Styling und Hemd: Yael Bulik, Model: Fillin Meyer.
 themen:
   - portraet-mode
 visibility: public
 portfolio:
-  zeigen: false
+  zeigen: true
   startseite: true
 showExif: true
 images:
@@ -23,7 +24,8 @@ images:
     alt: Fillin Playboy-Shirt, Foto 3 – Hochformat, Juli 2026
     hero: false
   - file: /alben/fillin-playboy-shirt/images/playboy-3-web.jpg
-    alt: "Fillin Playboy-Shirt, Foto 4 – Hochformat, Juni 2026"
+    alt: Fillin Playboy-Shirt, Foto 4 – Hochformat, Juni 2026
+    hero: false
 albumRequest: false
 gross: false
 sammlung: false
