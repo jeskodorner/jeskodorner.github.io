@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "kacheln": [
+    { "bild": "dscf6504.jpg", "x": 1, "y": 1, "b": 4, "h": 3 },
+    { "bild": "dscf6515.jpg", "x": 5, "y": 1, "b": 8, "h": 6, "fokus": [50, 0] },
+    { "bild": "dscf6523.jpg", "x": 1, "y": 4, "b": 4, "h": 3 }
+  ]
+}
