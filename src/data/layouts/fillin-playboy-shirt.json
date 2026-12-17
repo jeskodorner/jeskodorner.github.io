@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "kacheln": [
+    { "bild": "playboy-1-web.jpg", "x": 1, "y": 1, "b": 7, "h": 6 },
+    { "bild": "playboy-2-web.jpg", "x": 8, "y": 1, "b": 5, "h": 6 },
+    { "bild": "playboy-3-web.jpg", "x": 1, "y": 7, "b": 4, "h": 6 },
+    { "bild": "playboy-4-web.jpg", "x": 5, "y": 7, "b": 4, "h": 5 }
+  ]
+}
