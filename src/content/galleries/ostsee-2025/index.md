@@ -1,38 +1,24 @@
 ---
-# Titel der Galerie
-title: "Ostsee 2025"
-# URL-Teil: /galerien/ostsee-2025/
+title: Ostsee 2025
 slug: ostsee-2025
 date: 2025-04-20
-# location: "Ort"
-# Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "[PLATZHALTER]"
-# Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
-# color: green
-# public = in der Übersicht · unlisted = nur per Direktlink, noindex
-visibility: public
+datumZeigen: true
+location: Ostsee
+description: An der Ostsee mit Liv, Yael, Hilda und Artur, April 2025.
 themen:
   - reisen-natur
-# Aufnahmedaten (Kamera, Blende …) anzeigen
+visibility: public
+portfolio:
+  zeigen: true
+  startseite: true
+  vorschau: /alben/ostsee-2025/images/dscf6969.jpg
 showExif: true
-# Titelbild (Dateiname aus der Liste unten). Ohne Angabe: das erste Bild
-# cover: bild-01.jpg
-
-# --- Download (optional, siehe README) ---
-# downloadUrl: https://…
-# downloadSize: 1,2 GB
-# downloadFormat: ZIP · JPG
-# downloadNote: Link gültig bis 31.12.2026 – Passwort bekommst du separat.
-
-# Bilder: werden von "npm run optimize" automatisch ergänzt.
-# Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
+cover: /alben/ostsee-2025/images/dscf6969.jpg
 images:
   - file: /alben/ostsee-2025/images/dscf6969.jpg
-    alt: "Vier Personen am Ostseestrand, zwei umarmen sich lachend"
-location: Ostsee
-cover: /alben/ostsee-2025/images/dscf6969.jpg
-portfolio:
-  # Portfolio: im Portfolio zeigen, Vorschaufoto (zugleich Titelbild), Fotos der Mappe, Name, Beschreibung
-  zeigen: true
-  vorschau: /alben/ostsee-2025/images/dscf6969.jpg
+    alt: Vier Personen am Ostseestrand, zwei umarmen sich lachend
+    hero: false
+albumRequest: false
+gross: false
+sammlung: false
 ---
