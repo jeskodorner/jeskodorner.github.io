@@ -5,7 +5,7 @@ date: 2026-01-15
 datumZeigen: true
 description: >-
   Hier meine Fotos am Set von „Love Exercise“ mit Regie von [Matvey
-  Krivolapov](https://www.instagram.com/mavensen/). Januar 2026.
+  Krivolapov](https://www.instagram.com/mavensen/), Januar 2026.
 
   Die Stimmung am Filmset ist immer besonders: Wie alle zusammen an einer Sache
   arbeiten und sich die Zeit von alleine verliert.
