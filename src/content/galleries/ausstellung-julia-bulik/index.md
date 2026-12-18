@@ -12,10 +12,10 @@ themen:
   - events-buehne
 visibility: public
 portfolio:
-  zeigen: false
-  startseite: true
+  zeigen: true
+  startseite: false
 showExif: true
-cover: /alben/ausstellung-julia-bulik/images/dscf8323.jpg
+cover: /alben/ausstellung-julia-bulik/images/dscf8336.jpg
 images:
   - file: /alben/ausstellung-julia-bulik/images/dscf8312.jpg
     alt: Musiker in Kellergewölbe
