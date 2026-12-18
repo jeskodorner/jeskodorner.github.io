@@ -7,7 +7,8 @@ description: >-
   Einzelfotos von meinem Abiball im ZK/U, Juni 2026. Die kleine Kamera dabei, um
   ein paar ruhige Momente einzufangen.
 themen:
-  - events-buehne
+  - alltag-stadt
+  - portraet-mode
 visibility: public
 portfolio:
   zeigen: false
