@@ -4,7 +4,9 @@ slug: pyrenaeen-2024
 date: 2024-08-07
 datumZeigen: true
 location: Pyrenäen
-description: Mit der Familie in den Pyrenäen. Das Licht in den Bergen ist immer besonders.
+description: >-
+  Mit der Familie in den Pyrenäen, August 2024. Das Licht in den Bergen ist
+  immer besonders.
 themen:
   - reisen-natur
 visibility: public
