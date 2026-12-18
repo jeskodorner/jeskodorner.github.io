@@ -1,5 +1,5 @@
 ---
-title: Bornholm, Oktober 2024
+title: Bornholm – Oktober 2024
 slug: bornholm-oktober-2024
 date: 2024-10-22
 datumZeigen: true
