@@ -192,9 +192,14 @@
     "frueher": []
   },
   "love-exercise": {
-    "slug": "love-exercise",
+    "slug": "love-exercise-set",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "love-exercise",
+        "visibility": "public"
+      }
+    ]
   },
   "ostsee-2025": {
     "slug": "ostsee-2025",
