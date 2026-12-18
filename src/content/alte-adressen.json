@@ -113,9 +113,14 @@
     "frueher": []
   },
   "herbstblumen": {
-    "slug": "herbstblumen",
+    "slug": "herbstblumen-luebars",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "herbstblumen",
+        "visibility": "public"
+      }
+    ]
   },
   "hiddensee-mit-yael": {
     "slug": "hiddensee",
