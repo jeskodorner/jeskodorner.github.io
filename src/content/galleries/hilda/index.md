@@ -1,13 +1,15 @@
 ---
-title: Hilda
-slug: hilda
+title: Rundes Top
+slug: rundes-top
 date: 2026-09-09
+datumZeigen: true
 description: >-
-  Modeshoot mit Hilda und Yael auf der Museumsinsel. Kostüm: Yael Bulik, Model:
-  Hilda Kuhn.
-visibility: public
+  Modeshoot mit Hilda Kuhn, Styling von [Yael
+  Bulik](https://www.instagram.com/yalkalu/) auf der Museumsinsel. September
+  2026.
 themen:
   - portraet-mode
+visibility: public
 portfolio:
   zeigen: true
   startseite: true
@@ -25,4 +27,5 @@ images:
     hero: false
 albumRequest: false
 gross: false
+sammlung: false
 ---
