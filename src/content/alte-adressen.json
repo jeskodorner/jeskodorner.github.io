@@ -25,11 +25,15 @@
     "frueher": []
   },
   "cc-ds-kurs-26": {
-    "slug": "chemistry-check-ds-kurs-esbz-26",
+    "slug": "chemistry-check",
     "visibility": "public",
     "frueher": [
       {
         "slug": "cc-ds-kurs-26",
+        "visibility": "public"
+      },
+      {
+        "slug": "chemistry-check-ds-kurs-esbz-26",
         "visibility": "public"
       }
     ]
