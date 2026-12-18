@@ -4,14 +4,9 @@ slug: fillin-playboy-shirt
 date: 2026-06-17
 datumZeigen: true
 description: >-
-  Fotos mit Fillin in seinem Kostüm zur DS-Kurs Aufführung. Styling und Hemd:
-  [Yael Bulik](https://www.instagram.com/yalkalu/), Model: [Fillin
-  Meyer](https://www.instagram.com/fillinchen23/).
+  Fotos mit Fillin in seinem Kostüm zur DS-Kurs Aufführung. Styling und Hemd: [Yael Bulik](https://www.instagram.com/yalkalu/), Model: [Fillin Meyer](https://www.instagram.com/fillinchen23/).
 themen:
   - portraet-mode
-neueFotos:
-  - /photos-uploads/playboy-1.jpg
-  - /photos-uploads/playboy-2.jpg
 visibility: public
 portfolio:
   zeigen: true
@@ -24,6 +19,10 @@ images:
   - file: /alben/fillin-playboy-shirt/images/playboy-3-web.jpg
     alt: Fillin Playboy-Shirt, Foto 4 – Hochformat, Juni 2026
     hero: false
+  - file: /alben/fillin-playboy-shirt/images/playboy-1.jpg
+    alt: "Playboy-Shirt – Fillin, Foto 3 – Querformat, Juni 2026"
+  - file: /alben/fillin-playboy-shirt/images/playboy-2.jpg
+    alt: "Playboy-Shirt – Fillin, Foto 4 – Hochformat, Juni 2026"
 albumRequest: false
 gross: false
 sammlung: false
