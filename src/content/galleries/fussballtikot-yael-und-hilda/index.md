@@ -1,14 +1,15 @@
 ---
-title: "Fußballtrikot"
+title: Fußballtrikot
 slug: fussballtrikot
 date: 2026-09-17
+datumZeigen: true
 location: Berlin
 description: >
-  Kindertrikot von Yael Bulik zerschnitten und neu zusammengenäht. Mit Hilda
-  Kuhn als Model.
-visibility: public
+  Fußballtrikot von [Yael Bulik](https://www.instagram.com/yalkalu/)
+  zerschnitten und neu zusammengenäht. Mit Hilda Kuhn als Model.
 themen:
   - portraet-mode
+visibility: public
 portfolio:
   zeigen: true
   startseite: true
@@ -39,4 +40,5 @@ images:
     hero: false
 albumRequest: false
 gross: false
+sammlung: false
 ---
