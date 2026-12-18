@@ -44,9 +44,14 @@
     "frueher": []
   },
   "daenemark-oktober-2024": {
-    "slug": "daenemark-oktober-2024",
+    "slug": "bornholm-oktober-2024",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "daenemark-oktober-2024",
+        "visibility": "public"
+      }
+    ]
   },
   "dollgow-neujahr-2025": {
     "slug": "dollgow-neujahr-2025",
