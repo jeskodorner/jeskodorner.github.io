@@ -9,6 +9,9 @@ description: >-
   Meyer](https://www.instagram.com/fillinchen23/).
 themen:
   - portraet-mode
+neueFotos:
+  - /photos-uploads/playboy-1.jpg
+  - /photos-uploads/playboy-2.jpg
 visibility: public
 portfolio:
   zeigen: true
