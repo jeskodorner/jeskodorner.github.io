@@ -5,9 +5,9 @@ date: 2026-09-09
 datumZeigen: true
 location: Berlin
 description: >-
-  Shooting für den <a href="https://photoautomat.de/">Photoautomat Berlin</a>
-  mit Yael und Hilda. Kostüm: Yael Bulik, Model: Hilda Kuhn. Berlin lebt durch
-  den Photoautomat.
+  Shooting für den [Photoautomat Berlin](https://photoautomat.de/). Styling von
+  [Yael Bulik](https://www.instagram.com/yalkalu/) und Hilda Kuhn als Model.
+  Berlin lebt durch den Photoautomat!
 themen:
   - portraet-mode
 visibility: public
