@@ -8,12 +8,28 @@
       "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBACdASoYABQAPt1gpk4opaMiKA1REBuJQBYdgiHD7FAU3DA/EHgso0TWAP7g1qSPTKEdi9tG4pJtq5hNaRNnSp24/vhVVRpFv+Gz9Yjw6kA8Ywx1oBRM8evMODPcLD/h4MY58U/pzxHvIDYWzFWGOmI0s7J20MU+q6Q2xEekmf/6XgbGXlbMudrI7Onl4AAAAA==",
       "exif": {}
     },
+    "playboy-1.jpg": {
+      "source": "playboy-1.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#627683",
+      "lqip": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAADwBACdASoYABIAPtlWpUyoJKOiN/VYAQAbCUAXZmX4K/XlsJyAiKEznZTR7uOJCAAA/FyFUJEEH/P16nup3W0ehpTGwWLH++YdIoSkwRsS8dAgoMwOQNwZQSSisnDHSiElBg47NvtITYAz45NABN4B0xhtq/Ow4wNrEsQCIJ+AAA==",
+      "exif": {}
+    },
     "playboy-2-web.jpg": {
       "source": "playboy-2-web.jpg",
       "width": 1392,
       "height": 1662,
       "color": "#8b959a",
       "lqip": "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAAAwBQCdASoUABgAPt1iqE4opaOiMBgIARAbiUAWI+q4NUET5NCbBGg/pfDt+I9x77jfPAD+ypxMyUHVls+7kpZbsWmK2v1FtlD7uRI/kQm/tsEWo2Rx7lmfHp/PlOC8JSI4/kJPAUO52Q/mUtzoyaCkmTRXklHx5QhcCmMXR3Cix8/vuUgmLRTw4eFNEnx4o2g9W0bL0DXBkQiAAAA=",
+      "exif": {}
+    },
+    "playboy-2.jpg": {
+      "source": "playboy-2.jpg",
+      "width": 1160,
+      "height": 1546,
+      "color": "#6c787e",
+      "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAABwBACdASoSABgAPt1ep0yopSOisAgBEBuJQBOmUGbzhX39nYiMCTgHIla6sAD6AFgVg0VD+lnV/kRB0Rl2mdKYJeEyWPLhZ272A8/wmSteTOBmUJ20R8U1WtiDlg0QkikgdMpulhFEz78O0Yq/gFL7f4JH7udHM86TGAAA",
       "exif": {}
     },
     "playboy-3-web.jpg": {
