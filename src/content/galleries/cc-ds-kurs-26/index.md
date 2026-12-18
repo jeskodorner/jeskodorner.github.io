@@ -6,8 +6,9 @@ slug: chemistry-check
 date: 2026-07-05
 datumZeigen: true
 description: >-
-  "Chemistry Check" Theaterstück des 13. Jahrgangs der Evangelischen Schule
-  Berlin Zentrum. Kostüm: [Yael Bulik](https://www.instagram.com/yalkalu/).
+  ["Chemistry Check"](https://www.instagram.com/chemistry_check_official/)
+  Theaterstück des 13. Jahrgangs der Evangelischen Schule Berlin Zentrum.
+  Kostüm: [Yael Bulik](https://www.instagram.com/yalkalu/).
 themen:
   - events-buehne
 visibility: public
