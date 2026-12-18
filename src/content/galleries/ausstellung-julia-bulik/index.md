@@ -2,13 +2,15 @@
 title: Ausstellungseröffnung Julia Bulik
 slug: ausstellung-julia-bulik
 date: 2024-12-05
+datumZeigen: true
 description: >-
-  Ausstellungseröffnung mit Keramik von Julia Bulik in der SevenStarGallery
-  Berlin. Meine ersten Berührungspunkte mit Menschen als Eventfotograf, wirklich
+  Ausstellungseröffnung mit Keramik von [Julia
+  Bulik](https://www.instagram.com/bulikjulia/) in der SevenStarGallery Berlin.
+  Meine ersten Berührungspunkte mit Menschen als Eventfotograf, wirklich
   aufregend und super spaßig.
-visibility: public
 themen:
   - events-buehne
+visibility: public
 portfolio:
   zeigen: false
   startseite: true
@@ -53,4 +55,5 @@ images:
     hero: false
 albumRequest: false
 gross: false
+sammlung: false
 ---
