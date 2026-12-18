@@ -2,14 +2,16 @@
 title: Dramaqueen
 slug: dramaqueen
 date: 2026-09-23
+datumZeigen: true
 location: Berlin
 description: >-
-  Für den Theaterkurs des 13. Jahrgangs der ESBZ mit dem Stück "Chemistry Check"
-  hat Yael Bulik als Kostümbildnerin einige Hemden gestaltet. Fotos in Berlin
-  Mitte. Emilian als Model.
-visibility: public
+  Für den Theaterkurs des 13. Jahrgangs der ESBZ mit dem Stück ["Chemistry
+  Check]"(https://www.instagram.com/chemistry_check_official/) hat [Yael
+  Bulik](https://www.instagram.com/yalkalu/) als Kostümbildnerin einige Hemden
+  gestaltet. Fotos in Berlin Mitte. Emilian als Model.
 themen:
   - portraet-mode
+visibility: public
 portfolio:
   zeigen: true
   startseite: true
@@ -29,4 +31,5 @@ images:
     hero: false
 albumRequest: false
 gross: false
+sammlung: false
 ---
