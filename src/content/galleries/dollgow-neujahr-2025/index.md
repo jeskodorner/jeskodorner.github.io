@@ -1,60 +1,68 @@
 ---
-# Titel der Galerie
-title: "Dollgow – Neujahr 2025"
-# URL-Teil: /galerien/dollgow-neujahr-2025/
+title: Dollgow – Neujahr 2025
 slug: dollgow-neujahr-2025
 date: 2025-01-03
-# location: "Ort"
-# Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "[PLATZHALTER]"
-# Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
-# color: green
-# public = in der Übersicht · unlisted = nur per Direktlink, noindex
-visibility: public
+datumZeigen: true
+location: Dollgow
+description: >-
+  Winterspaziergang mit Hilda, Liv, Amrei und Anouk in Dollgow, Neujahr 2025. 
+
+  Aus dem nichts zieht ein Gewitter auf, die Dunkelheit bricht früher herein als
+  erwartet. Plötzlich ist der Blitz einer anderen Kamera meine einzige
+  Lichtquelle.
 themen:
   - alltag-stadt
-# Aufnahmedaten (Kamera, Blende …) anzeigen
+visibility: public
+portfolio:
+  zeigen: true
+  startseite: true
+  vorschau: /alben/dollgow-neujahr-2025/images/dscf0888.jpg
 showExif: true
-# Titelbild (Dateiname aus der Liste unten). Ohne Angabe: das erste Bild
-# cover: bild-01.jpg
-# Video oben in der Mappe im Portfolio (Datei in public/videos/), läuft ohne Ton in Schleife – nicht im Bereich Film
+cover: /alben/dollgow-neujahr-2025/images/dscf0893.jpg
 mappeVideo: dollgow-neujahr-2025.mp4
-
-# --- Download (optional, siehe README) ---
-# downloadUrl: https://…
-# downloadSize: 1,2 GB
-# downloadFormat: ZIP · JPG
-# downloadNote: Link gültig bis 31.12.2026 – Passwort bekommst du separat.
-
-# Bilder: werden von "npm run optimize" automatisch ergänzt.
-# Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
 images:
   - file: /alben/dollgow-neujahr-2025/images/dscf0584.jpg
-    alt: "Zwei Personen in Kapuzenjacken lachen nachts im roten Licht"
+    alt: Zwei Personen in Kapuzenjacken lachen nachts im roten Licht
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0797.jpg
-    alt: "Vier Personen gehen nachts im Schneefall einen Feldweg entlang"
+    alt: Vier Personen gehen nachts im Schneefall einen Feldweg entlang
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0821.jpg
-    alt: "Junge Frau im hellen Mantel nachts im Schneetreiben, daneben Person mit Kamera"
+    alt: >-
+      Junge Frau im hellen Mantel nachts im Schneetreiben, daneben Person mit
+      Kamera
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0834.jpg
-    alt: "Person mit Kamera und junge Frau im hellen Mantel bei Dämmerung mit Schneeflocken"
+    alt: >-
+      Person mit Kamera und junge Frau im hellen Mantel bei Dämmerung mit
+      Schneeflocken
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0849.jpg
-    alt: "Zwei Personen stehen nachts im Schneetreiben, eine hält ein Licht"
+    alt: Zwei Personen stehen nachts im Schneetreiben, eine hält ein Licht
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0857.jpg
-    alt: "Zwei Personen auf verschneiter Wiese nachts, eine hockt im roten Licht"
+    alt: Zwei Personen auf verschneiter Wiese nachts, eine hockt im roten Licht
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0861.jpg
-    alt: "Person mit Taschenlampe und hockende Person im Schneetreiben auf nachtdunklem Feld"
+    alt: >-
+      Person mit Taschenlampe und hockende Person im Schneetreiben auf
+      nachtdunklem Feld
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0871.jpg
-    alt: "Stehende Person hält Licht auf eine hockende junge Frau im Schnee"
+    alt: Stehende Person hält Licht auf eine hockende junge Frau im Schnee
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0888.jpg
-    alt: "Hockende junge Frau im roten Licht nachts, daneben stehende Person"
+    alt: Hockende junge Frau im roten Licht nachts, daneben stehende Person
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf0893.jpg
-    alt: "Hockende junge Frau im hellen Blitzlicht bei Schneefall, daneben stehende Person"
+    alt: >-
+      Hockende junge Frau im hellen Blitzlicht bei Schneefall, daneben stehende
+      Person
+    hero: false
   - file: /alben/dollgow-neujahr-2025/images/dscf1066.jpg
-    alt: "Vier Personen in Jacken und Schals stehen nachts im Laternenlicht"
-location: Dollgow
-cover: /alben/dollgow-neujahr-2025/images/dscf0893.jpg
-portfolio:
-  # Portfolio: im Portfolio zeigen, Vorschaufoto (zugleich Titelbild), Fotos der Mappe, Name, Beschreibung
-  zeigen: true
-  vorschau: /alben/dollgow-neujahr-2025/images/dscf0888.jpg
+    alt: Vier Personen in Jacken und Schals stehen nachts im Laternenlicht
+    hero: false
+albumRequest: false
+gross: false
+sammlung: false
 ---
