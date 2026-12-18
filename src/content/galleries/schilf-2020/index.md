@@ -6,7 +6,7 @@ datumZeigen: true
 description: Fotos am Liepnitzsee, Dezember 2020. Erste Foto-Experimente.
 themen:
   - reisen-natur
-visibility: public
+visibility: unlisted
 portfolio:
   zeigen: false
   startseite: true
