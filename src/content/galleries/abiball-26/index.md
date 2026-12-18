@@ -2,15 +2,24 @@
 title: Abiball 26
 slug: abiball-26
 date: 2026-06-21
-description: "[PLATZHALTER]"
-visibility: public
+datumZeigen: true
+description: Einzelfotos von meinem Abiball.
 themen:
   - events-buehne
+visibility: public
+portfolio:
+  zeigen: false
+  startseite: true
 showExif: true
+cover: /alben/abiball-26/images/p1080237.jpg
 images:
   - file: /alben/abiball-26/images/p1080229.jpg
-    alt: "Drei junge Menschen in Rot und Weiß vor einem orangefarbenen Abendhimmel"
+    alt: Drei junge Menschen in Rot und Weiß vor einem orangefarbenen Abendhimmel
+    hero: false
   - file: /alben/abiball-26/images/p1080237.jpg
-    alt: "Zwei junge Menschen sitzen müde auf Stufen neben gestapelten Stühlen"
-cover: /alben/abiball-26/images/p1080237.jpg
+    alt: Zwei junge Menschen sitzen müde auf Stufen neben gestapelten Stühlen
+    hero: false
+albumRequest: false
+gross: false
+sammlung: false
 ---
