@@ -1,36 +1,28 @@
 ---
-# Titel der Galerie
-title: "Dänemark, Oktober 2024"
-# URL-Teil: /galerien/daenemark-oktober-2024/
-slug: daenemark-oktober-2024
+title: Bornholm, Oktober 2024
+slug: bornholm-oktober-2024
 date: 2024-10-22
-# location: "Ort"
-# Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: "[PLATZHALTER]"
-# Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
-# color: green
-# public = in der Übersicht · unlisted = nur per Direktlink, noindex
-visibility: public
+datumZeigen: true
+location: Dänemark
+description: >-
+  Bornholmurlaub mit der Familie, Oktober 2024. Die Kamera kaum dabei, dafür
+  viel Sport gemacht.
 themen:
   - reisen-natur
-# Aufnahmedaten (Kamera, Blende …) anzeigen
+visibility: public
+portfolio:
+  zeigen: false
+  startseite: true
 showExif: true
-# Titelbild (Dateiname aus der Liste unten). Ohne Angabe: das erste Bild
-# cover: bild-01.jpg
-
-# --- Download (optional, siehe README) ---
-# downloadUrl: https://…
-# downloadSize: 1,2 GB
-# downloadFormat: ZIP · JPG
-# downloadNote: Link gültig bis 31.12.2026 – Passwort bekommst du separat.
-
-# Bilder: werden von "npm run optimize" automatisch ergänzt.
-# Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
+cover: /alben/daenemark-oktober-2024/images/dscf6734.jpg
 images:
   - file: /alben/daenemark-oktober-2024/images/dscf6734.jpg
-    alt: "Sonnenuntergang über dem Meer mit Gras im Vordergrund"
+    alt: Sonnenuntergang über dem Meer mit Gras im Vordergrund
+    hero: false
   - file: /alben/daenemark-oktober-2024/images/dscf6786.jpg
-    alt: "Steile Felswand am Meer, schwarzweiß"
-location: Dänemark
-cover: /alben/daenemark-oktober-2024/images/dscf6734.jpg
+    alt: Steile Felswand am Meer, schwarzweiß
+    hero: false
+albumRequest: false
+gross: false
+sammlung: false
 ---
