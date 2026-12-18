@@ -1,5 +1,5 @@
 ---
-title: Dänemark, Februar 2026
+title: Dänemark – Februar 2026
 slug: daenemark-februar-2026
 date: 2026-02-01
 datumZeigen: true
