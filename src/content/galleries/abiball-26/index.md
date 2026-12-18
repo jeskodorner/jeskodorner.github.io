@@ -3,7 +3,9 @@ title: Abiball 26
 slug: abiball-26
 date: 2026-06-21
 datumZeigen: true
-description: Einzelfotos von meinem Abiball.
+description: >-
+  Einzelfotos von meinem Abiball im ZK/U, Juni 2026. Die kleine Kamera dabei, um
+  ein paar ruhige Momente einzufangen.
 themen:
   - events-buehne
 visibility: public
