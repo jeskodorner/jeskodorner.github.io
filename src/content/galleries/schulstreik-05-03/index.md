@@ -5,8 +5,8 @@ date: 2026-03-05
 datumZeigen: true
 location: Berlin
 description: >-
-  Schulstreik gegen die Wehrpflicht zum und am Potsdamer Platz. Berlin
-  05.03.2026.
+  Schulstreik gegen die Wehrpflicht zum und am Potsdamer Platz mit einer mini
+  Point-And-Shoot. Berlin 05.03.2026.
 themen:
   - events-buehne
 visibility: public
