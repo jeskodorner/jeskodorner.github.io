@@ -1,6 +1,6 @@
 ---
 title: Schilf
-slug: schilf-2020
+slug: schilf
 date: 2020-12-29
 datumZeigen: true
 description: Fotos am Liepnitzsee, Dezember 2020. Erste Foto-Experimente.
