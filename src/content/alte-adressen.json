@@ -123,11 +123,15 @@
     ]
   },
   "hiddensee-mit-yael": {
-    "slug": "hiddensee",
+    "slug": "hiddensee-maerz-24",
     "visibility": "public",
     "frueher": [
       {
         "slug": "hiddensee-mit-yael",
+        "visibility": "public"
+      },
+      {
+        "slug": "hiddensee",
         "visibility": "public"
       }
     ]
