@@ -1,33 +1,22 @@
 ---
-# Titel der Galerie
-title: "Silvester 2020"
-# URL-Teil: /galerien/silvester-2020/
+title: Silvester 2020
 slug: silvester-2020
 date: 2020-12-31
-# location: "Ort"
-# Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
+datumZeigen: true
 description: "[PLATZHALTER]"
-# Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
-# color: green
-# public = in der Übersicht · unlisted = nur per Direktlink, noindex
-visibility: public
 themen:
-  - events-buehne
-# Aufnahmedaten (Kamera, Blende …) anzeigen
+  - alltag-stadt
+visibility: public
+portfolio:
+  zeigen: false
+  startseite: true
 showExif: true
-# Titelbild (Dateiname aus der Liste unten). Ohne Angabe: das erste Bild
-# cover: bild-01.jpg
-
-# --- Download (optional, siehe README) ---
-# downloadUrl: https://…
-# downloadSize: 1,2 GB
-# downloadFormat: ZIP · JPG
-# downloadNote: Link gültig bis 31.12.2026 – Passwort bekommst du separat.
-
-# Bilder: werden von "npm run optimize" automatisch ergänzt.
-# Pro Bild Pflicht: alt (Bildbeschreibung). Optional: caption, originalUrl, hero, focus, exif
+cover: /alben/silvester-2020/images/dsc00171.jpg
 images:
   - file: /alben/silvester-2020/images/dsc00171.jpg
-    alt: "Mann in Parka zündet nachts auf einem Gehweg eine Wunderkerze an"
-cover: /alben/silvester-2020/images/dsc00171.jpg
+    alt: Mann in Parka zündet nachts auf einem Gehweg eine Wunderkerze an
+    hero: false
+albumRequest: false
+gross: false
+sammlung: false
 ---
