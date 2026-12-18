@@ -222,9 +222,14 @@
     "frueher": []
   },
   "schilf-2020": {
-    "slug": "schilf-2020",
+    "slug": "schilf",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "schilf-2020",
+        "visibility": "public"
+      }
+    ]
   },
   "schulstreik-05-03": {
     "slug": "schulstreik-05-03",
