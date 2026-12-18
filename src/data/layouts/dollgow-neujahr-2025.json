@@ -1,11 +1,10 @@
 {
   "version": 1,
   "kacheln": [
-    { "bild": "dscf0888.jpg", "x": 1, "y": 1, "b": 4, "h": 3 },
-    { "bild": "dscf0584.jpg", "x": 5, "y": 1, "b": 4, "h": 3 },
-    { "bild": "dscf0821.jpg", "x": 9, "y": 1, "b": 4, "h": 3 },
-    { "bild": "dscf0834.jpg", "x": 1, "y": 4, "b": 7, "h": 3 },
-    { "bild": "dscf0857.jpg", "x": 8, "y": 4, "b": 5, "h": 3 },
-    { "kreisel": ["dscf0861.jpg", "dscf0871.jpg", "dscf1066.jpg", "dscf0797.jpg", "dscf0849.jpg", "dscf0893.jpg"], "x": 1, "y": 7, "b": 12, "h": 4 }
+    { "bild": "dscf0834.jpg", "x": 1, "y": 1, "b": 7, "h": 3, "fokus": [50, 100] },
+    { "bild": "dscf0849.jpg", "x": 8, "y": 1, "b": 5, "h": 3 },
+    { "bild": "dscf0888.jpg", "x": 1, "y": 4, "b": 4, "h": 3 },
+    { "bild": "dscf0893.jpg", "x": 5, "y": 4, "b": 4, "h": 3 },
+    { "bild": "dscf0797.jpg", "x": 9, "y": 4, "b": 4, "h": 3, "fokus": [44, 50] }
   ]
 }
