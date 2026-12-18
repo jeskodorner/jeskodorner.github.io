@@ -223,18 +223,27 @@
   },
   "schilf-2020": {
     "slug": "schilf",
-    "visibility": "public",
+    "visibility": "unlisted",
     "frueher": [
       {
         "slug": "schilf-2020",
+        "visibility": "public"
+      },
+      {
+        "slug": "schilf",
         "visibility": "public"
       }
     ]
   },
   "schulstreik-05-03": {
-    "slug": "schulstreik-05-03",
+    "slug": "schulstreik-050326",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "schulstreik-05-03",
+        "visibility": "public"
+      }
+    ]
   },
   "silvester-2020": {
     "slug": "silvester-2020",
