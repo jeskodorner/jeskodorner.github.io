@@ -2,13 +2,17 @@
 title: Dänemark, Februar 2026
 slug: daenemark-februar-2026
 date: 2026-02-01
+datumZeigen: true
 location: Dänemark
-description: "Dänemark im Februar, viel Schwarzweiß. Macht mir immer wieder spaß mich im Urlaub neu zu erfinden."
-visibility: public
+description: >-
+  Dänemark im Februar, viel Schwarzweiß. Den Urlaub gut genutzt um mal wieder
+  etwas freude am mit Fotos experimentieren zu finden.
 themen:
   - reisen-natur
+visibility: public
 portfolio:
   zeigen: false
+  startseite: true
 showExif: true
 cover: /alben/daenemark-februar-2026/images/dscf1361.jpg
 images:
@@ -25,16 +29,18 @@ images:
     alt: "Schwarzweiß: Drei Personen tragen nachts Äste über einen Weg"
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1356.jpg
-    alt: "Schwarzweiß: Beine einer Person im Schnee, überlagert von einer zweiten Gestalt"
+    alt: >-
+      Schwarzweiß: Beine einer Person im Schnee, überlagert von einer zweiten
+      Gestalt
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1361.jpg
-    alt: "Person in schwarzer Kapuzenjacke am verschneiten Strand mit Häusern"
+    alt: Person in schwarzer Kapuzenjacke am verschneiten Strand mit Häusern
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1462.jpg
-    alt: "Verschneiter Parkplatz vor einem Wohnblock mit Fahnenmast"
+    alt: Verschneiter Parkplatz vor einem Wohnblock mit Fahnenmast
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1476.jpg
-    alt: "Verschneite Glastüren mit Schildern an einem Eingang"
+    alt: Verschneite Glastüren mit Schildern an einem Eingang
     hero: false
   - file: /alben/daenemark-februar-2026/images/dscf1485.jpg
     alt: "Schwarzweiß: Passanten mit Einkaufstüten auf einer verschneiten Straße"
@@ -43,4 +49,6 @@ images:
     alt: "Schwarzweiß: Fische schwimmen unter Wasser, drei große im Vordergrund"
     hero: false
 albumRequest: false
+gross: false
+sammlung: false
 ---
