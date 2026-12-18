@@ -2,12 +2,15 @@
 title: |-
   Chemistry Check –
   DS-Kurs ESBZ 2026
-slug: chemistry-check-ds-kurs-esbz-26
+slug: chemistry-check
 date: 2026-07-05
-description: "\"Chemistry Check\" Theaterstück des 13. Jahrgangs der ESBZ. Kostüm: Yael Bulik."
-visibility: public
+datumZeigen: true
+description: >-
+  "Chemistry Check" Theaterstück des 13. Jahrgangs der Evangelischen Schule
+  Berlin Zentrum. Kostüm: [Yael Bulik](https://www.instagram.com/yalkalu/).
 themen:
   - events-buehne
+visibility: public
 portfolio:
   zeigen: true
   startseite: true
@@ -32,31 +35,33 @@ showExif: true
 cover: /alben/cc-ds-kurs-26/images/cc-jeskodorner-29.jpg
 images:
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-0.jpg
-    alt: "[PLATZHALTER]"
+    alt: Junge Menschen auf Büne in einer Reihe, lila Licht
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-1.jpg
-    alt: "[PLATZHALTER]"
+    alt: Zwei Menschen die ihr Kostüm anziehen
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-2.jpg
-    alt: "[PLATZHALTER]"
+    alt: Junge Menschen auf Büne in einer Reihe, lila Licht
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-3.jpg
-    alt: "[PLATZHALTER]"
+    alt: Drei junge Menschen auf Büne in einer Reihe, lila Licht
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-4.jpg
-    alt: "[PLATZHALTER]"
+    alt: Zwei junge Menschen auf Büne mit glitzernden Kleidern
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-5.jpg
-    alt: "[PLATZHALTER]"
+    alt: Zwei junge Menschen auf Büne mit glitzernden Kleidern, halten Hände
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-6.jpg
-    alt: "[PLATZHALTER]"
+    alt: Zwei junge Menschen auf Büne
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-7.jpg
-    alt: "[PLATZHALTER]"
+    alt: Zwei junge Menschen auf Büne, mit einer Eidechse
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-8.jpg
-    alt: "[PLATZHALTER]"
+    alt: >-
+      Zwei junge Menschen auf Büne mit glitzernden Kleidern, halten Hände, im
+      Hintergrund person in Overal
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-9.jpg
     alt: "[PLATZHALTER]"
@@ -123,4 +128,5 @@ images:
     hero: false
 albumRequest: true
 gross: false
+sammlung: false
 ---
