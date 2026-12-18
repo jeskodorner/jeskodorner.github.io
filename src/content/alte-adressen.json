@@ -137,9 +137,14 @@
     ]
   },
   "hilda": {
-    "slug": "hilda",
+    "slug": "rundes-top",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "hilda",
+        "visibility": "public"
+      }
+    ]
   },
   "hilda-bei-nacht": {
     "slug": "hilda-bei-nacht",
