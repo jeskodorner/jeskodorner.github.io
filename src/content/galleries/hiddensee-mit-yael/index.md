@@ -1,6 +1,6 @@
 ---
-title: Hiddensee
-slug: hiddensee
+title: Hiddensee März 2024
+slug: hiddensee-maerz-24
 date: 2026-04-01
 datumZeigen: true
 location: Hiddensee
