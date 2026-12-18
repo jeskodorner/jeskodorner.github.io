@@ -5,9 +5,14 @@
     "frueher": []
   },
   "aia": {
-    "slug": "aia",
+    "slug": "spanien-24",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "aia",
+        "visibility": "public"
+      }
+    ]
   },
   "ausstellung-julia-bulik": {
     "slug": "ausstellung-julia-bulik",
