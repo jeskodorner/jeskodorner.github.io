@@ -1,9 +1,10 @@
 {
-  "version": 1,
+  "version": 2,
+  "spalten": 120,
   "kacheln": [
-    { "bild": "playboy-1-web.jpg", "x": 1, "y": 1, "b": 7, "h": 6 },
-    { "bild": "playboy-2-web.jpg", "x": 8, "y": 1, "b": 5, "h": 6 },
-    { "bild": "playboy-3-web.jpg", "x": 1, "y": 7, "b": 4, "h": 6 },
-    { "bild": "playboy-4-web.jpg", "x": 5, "y": 7, "b": 4, "h": 5 }
+    { "bild": "playboy-1.jpg", "x": 1, "y": 1, "b": 90, "h": 60 },
+    { "bild": "playboy-2.jpg", "x": 91, "y": 1, "b": 30, "h": 60, "fokus": [24, 50] },
+    { "bild": "playboy-3-web.jpg", "x": 1, "y": 61, "b": 40, "h": 60 },
+    { "bild": "playboy-4-web.jpg", "x": 41, "y": 61, "b": 40, "h": 50 }
   ]
 }
