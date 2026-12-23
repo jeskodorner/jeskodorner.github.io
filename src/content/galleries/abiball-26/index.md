@@ -1,6 +1,6 @@
 ---
 title: Mein Abiball 26
-slug: abiball-26
+slug: mein-abiball-26
 date: 2026-06-21
 datumZeigen: true
 description: >-

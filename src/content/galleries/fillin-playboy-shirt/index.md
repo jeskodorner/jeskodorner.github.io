@@ -1,6 +1,6 @@
 ---
 title: Playboy-Shirt – Fillin
-slug: fillin-playboy-shirt
+slug: playboy-shirt-fillin
 date: 2026-06-17
 datumZeigen: true
 description: >-

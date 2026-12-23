@@ -1,6 +1,6 @@
 ---
 title: Schulstreik Wehrpflicht 05.03.2026
-slug: schulstreik-050326
+slug: schulstreik-wehrpflicht-05-03-2026
 date: 2026-03-05
 datumZeigen: true
 location: Berlin

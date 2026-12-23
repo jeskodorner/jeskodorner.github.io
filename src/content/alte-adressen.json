@@ -1,8 +1,13 @@
 {
   "abiball-26": {
-    "slug": "abiball-26",
+    "slug": "mein-abiball-26",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "abiball-26",
+        "visibility": "public"
+      }
+    ]
   },
   "aia": {
     "slug": "spanien-24",
@@ -30,7 +35,7 @@
     "frueher": []
   },
   "cc-ds-kurs-26": {
-    "slug": "chemistry-check",
+    "slug": "chemistry-check-ds-kurs-esbz-2026",
     "visibility": "public",
     "frueher": [
       {
@@ -39,6 +44,10 @@
       },
       {
         "slug": "chemistry-check-ds-kurs-esbz-26",
+        "visibility": "public"
+      },
+      {
+        "slug": "chemistry-check",
         "visibility": "public"
       }
     ]
@@ -89,9 +98,14 @@
     ]
   },
   "fillin-playboy-shirt": {
-    "slug": "fillin-playboy-shirt",
+    "slug": "playboy-shirt-fillin",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "fillin-playboy-shirt",
+        "visibility": "public"
+      }
+    ]
   },
   "fusion-2025-keramik-julia-bulik": {
     "slug": "fusion-2025-keramik-von-julia-bulik",
@@ -133,7 +147,7 @@
     ]
   },
   "hiddensee-mit-yael": {
-    "slug": "hiddensee-maerz-24",
+    "slug": "hiddensee-maerz-2024",
     "visibility": "public",
     "frueher": [
       {
@@ -142,6 +156,10 @@
       },
       {
         "slug": "hiddensee",
+        "visibility": "public"
+      },
+      {
+        "slug": "hiddensee-maerz-24",
         "visibility": "public"
       }
     ]
@@ -172,11 +190,15 @@
     ]
   },
   "hoodie": {
-    "slug": "anouk-hoodie",
+    "slug": "anouk-mit-hoodie",
     "visibility": "public",
     "frueher": [
       {
         "slug": "hoodie",
+        "visibility": "public"
+      },
+      {
+        "slug": "anouk-hoodie",
         "visibility": "public"
       }
     ]
@@ -251,11 +273,15 @@
     ]
   },
   "schulstreik-05-03": {
-    "slug": "schulstreik-050326",
+    "slug": "schulstreik-wehrpflicht-05-03-2026",
     "visibility": "public",
     "frueher": [
       {
         "slug": "schulstreik-05-03",
+        "visibility": "public"
+      },
+      {
+        "slug": "schulstreik-050326",
         "visibility": "public"
       }
     ]

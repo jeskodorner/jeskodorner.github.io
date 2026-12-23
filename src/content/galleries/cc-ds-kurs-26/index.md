@@ -2,7 +2,7 @@
 title: |-
   Chemistry Check –
   DS-Kurs ESBZ 2026
-slug: chemistry-check
+slug: chemistry-check-ds-kurs-esbz-2026
 date: 2026-07-05
 datumZeigen: true
 description: >-

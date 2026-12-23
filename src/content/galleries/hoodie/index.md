@@ -1,6 +1,6 @@
 ---
 title: Anouk mit Hoodie
-slug: anouk-hoodie
+slug: anouk-mit-hoodie
 date: 2026-01-18
 datumZeigen: true
 description: >-
