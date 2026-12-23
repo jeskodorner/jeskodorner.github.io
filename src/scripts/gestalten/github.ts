@@ -88,9 +88,12 @@ export async function writeFile(
   token: string,
   /** Bekannte aktuelle sha (gemerkt nach dem letzten Speichern): GitHub liefert nach einem PUT eine Weile den alten Stand */
   knownSha?: string | null,
+  /** Darf der Stand auf GitHub ersetzt werden? (nur ohne bekannte sha gefragt – mit ihr merkt GitHub Abweichungen selbst) */
+  mayReplace?: (text: string | null) => Promise<boolean>,
 ): Promise<Result<{ sha: string | null }>> {
   const cur = await readFile(folder, token);
   if (!cur.ok) return cur;
+  if (knownSha === undefined && mayReplace && !(await mayReplace(cur.value?.text ?? null))) return { ok: false, kind: 'conflict' };
   const sha = knownSha !== undefined ? knownSha : (cur.value?.sha ?? null);
   const body: Record<string, string> = {
     message: `Layout im Editor: ${albumTitle}`,

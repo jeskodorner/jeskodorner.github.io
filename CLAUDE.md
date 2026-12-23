@@ -21,7 +21,13 @@ Mit Jesko einfach auf Deutsch reden, Ergebnis zuerst.
 - **Familienbereich `/familie/`** (README §14): verschlüsselt in `public/familie-daten/` (per Browser committet, nie von Hand
   ändern), Links in `Familien-Links.local.txt` (ungetrackt, Schlüssel nie ausgeben oder ins Repo). Nirgends verlinken.
 
+- **Editor `/gestalten/`** (README §15) schreibt per Browser direkt auf `main`: Layouts (Raster 120 Schritte, `version: 2`; alte 12er-Dateien
+  bleiben gültig), Handy-Sortierung (`handy`), Album-Einstellungen, Uploads und neue Alben (`src/scripts/gestalten/`).
+- **Videos** werden im Browser verkleinert (`src/scripts/medien/video.ts`, höchstens 40 MB, ohne Ort). Alben: Feld `videos` in `index.md`,
+  Dateien in `public/videos/` und `src/assets/videos/`.
+
 ## Prüfen
+- `node --test tests/*.test.ts` → alles grün. `astro check` und Bau nicht gleichzeitig starten.
 - `npx astro check` → 0 errors
 - Bauen (manchmal flackert es, darum 3 Versuche):
   `for n in 1 2 3; do npx astro build > "$TMPDIR/b.log" 2>&1 && echo ok && break || sleep 20; done`

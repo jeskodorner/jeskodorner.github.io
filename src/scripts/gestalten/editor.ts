@@ -369,6 +369,11 @@ function load(a: Album): string[] {
  * etwas verändert, gilt die Prüfung nicht als erledigt und läuft beim nächsten Öffnen erneut.
  */
 const retry = new Set<string>();
+/** Layout in einheitlicher Schreibweise, zum Vergleichen */
+const textOf = (a: Album, raw: unknown) => {
+  const st = raw == null ? undefined : read(a, raw);
+  return a.page ? formatPage(st?.kacheln ?? [], a.page) : format(st?.kacheln ?? [], st?.handy ?? null);
+};
 async function refreshFromGithub(a: Album) {
   const token = getToken();
   if (!token || checked.has(a.folder)) return;
@@ -402,11 +407,7 @@ async function refreshFromGithub(a: Album) {
       return;
     }
   }
-  const textOf = (raw: unknown) => {
-    const st = raw == null ? undefined : read(a, raw);
-    return a.page ? formatPage(st?.kacheln ?? [], a.page) : format(st?.kacheln ?? [], st?.handy ?? null);
-  };
-  if (textOf(parsed) === textOf(layoutOf(a))) return; // gleicher Stand wie angezeigt
+  if (textOf(a, parsed) === textOf(a, layoutOf(a))) return; // gleicher Stand wie angezeigt
   remember(a, parsed, 'github', ghSha);
   load(a);
   say('Neuerer Stand von GitHub geladen (auf der Website erst in wenigen Minuten sichtbar).', 'ok');
@@ -1920,9 +1921,27 @@ async function save() {
   setBusy(true);
   say('Speichere …');
   const m0 = merk.get(a.folder);
-  const r = await writeFile(a.folder, a.titel, text, token, m0 && m0.sha !== undefined && Date.now() - m0.t < FRISCH ? m0.sha : undefined);
+  // Wurde dieses Layout inzwischen anderswo gespeichert (z. B. am Handy sortiert), nicht ungefragt überschreiben
+  const mayReplace = async (now: string | null) => {
+    let raw: unknown = null;
+    try {
+      raw = now ? JSON.parse(now) : null;
+    } catch {
+      /* unlesbar: nachfragen */
+      raw = {};
+    }
+    if (textOf(a, raw) === textOf(a, layoutOf(a)) || (now && textOf(a, raw) === text)) return true;
+    return ask(`„${a.titel}“ wurde inzwischen anderswo geändert (z. B. am Handy). Mit deinem Stand hier überschreiben?`, 'Überschreiben');
+  };
+  const r = await writeFile(a.folder, a.titel, text, token, m0 && m0.sha !== undefined && Date.now() - m0.t < FRISCH ? m0.sha : undefined, mayReplace);
   setBusy(false);
   if (!r.ok) {
+    if (r.kind === 'conflict') {
+      // Unser gemerkter Stand ist überholt: nach dem Neuladen gilt der von GitHub
+      merk.delete(a.folder);
+      checked.delete(a.folder);
+      persistMerk();
+    }
     say(failText(r), 'err', true);
     return;
   }
