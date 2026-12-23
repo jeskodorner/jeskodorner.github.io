@@ -1136,7 +1136,9 @@ zeigen die Fotos in ein bzw. zwei Spalten statt in Reihen.
 höchstens 1920 px, höchstens 30 Bilder/s, höchstens 40 MB, Ton als AAC, ohne Ort/GPS und andere Metadaten) und dann
 verschlüsselt hochgeladen; dabei die Seite offen lassen. In die 40 MB passen etwa 5 bis 6 Minuten, längere Videos vorher
 kürzen (bei längeren wird die Auflösung kleiner). Die Familie sieht ein Standbild mit Länge; geladen wird das Video erst beim
-Antippen. Gebraucht wird ein aktueller Browser (WebCodecs, iPhone: Safari ab iOS 16.4). Die Umwandlung steckt in
+Antippen. Gebraucht wird ein aktueller Browser (WebCodecs, iPhone: Safari ab iOS 16.4).
+Firefox kann iPhone-Videos (HEVC/HDR) nur Bild für Bild umwandeln (`src/scripts/medien/video-bildweise.ts`, seit
+23.12.2026) – das dauert ein Mehrfaches der Videolänge; Safari ist dafür schneller. Die Umwandlung steckt in
 `src/scripts/medien/video.ts` (Bibliothek mediabunny, MPL-2.0, wird erst beim ersten Video nachgeladen) und ist nicht an den
 Familienbereich gebunden.
 

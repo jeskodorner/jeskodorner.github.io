@@ -246,7 +246,7 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
     }
     if (signal?.aborted) failed.push(f.stopped);
     cancellable();
-    chooseStatus.textContent = failed.join(' ');
+    chooseStatus.textContent = failed.join('\n');
     setBusy(false);
   });
 

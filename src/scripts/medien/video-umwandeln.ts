@@ -13,6 +13,7 @@ import {
   type InputVideoTrack,
   type VideoSample,
 } from 'mediabunny';
+import { openPlayer, stepAndEncode, type Player } from './video-bildweise';
 import { VideoError, type PreparedVideo, type VideoOptions } from './video';
 
 const MAX_FPS = 30;
@@ -71,13 +72,19 @@ export async function convert(file: Blob, options: VideoOptions): Promise<Prepar
   const maxBytes = maxMB * 1_000_000;
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const aborted = () => signal?.throwIfAborted();
+  let player: Player | undefined;
   try {
     aborted();
     let video: InputVideoTrack;
     let duration: number;
     try {
       const track = await input.getPrimaryVideoTrack();
-      if (!track || !(await track.canDecode())) throw new VideoError('unreadable');
+      if (!track) throw new VideoError('unreadable');
+      // Firefox: HEVC/HDR vom iPhone lässt sich abspielen, aber nicht direkt dekodieren
+      if (!(await track.canDecode())) {
+        player = await openPlayer(file);
+        if (!player) throw new VideoError('unreadable');
+      }
       video = track;
       duration = await track.computeDuration();
       if (!(duration > 0)) throw new VideoError('unreadable');
@@ -106,68 +113,100 @@ export async function convert(file: Blob, options: VideoOptions): Promise<Prepar
 
     for (let attempt = 1; ; attempt++) {
       aborted();
-      const target = new BufferTarget();
-      const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target });
-      let stillTime = -Infinity;
-      const conversion = await Conversion.init({
-        input,
-        output,
-        tags: {}, // nichts übernehmen: kein Ort, keine Kamera, kein Aufnahmedatum
-        showWarnings: false,
-        video: async (track) =>
-          track.id !== video.id
-            ? { discard: true }
-            : {
-                codec: 'avc',
-                width: w,
-                height: h,
-                fit: 'fill',
-                bitrate,
-                frameRate: fps > MAX_FPS + 0.5 ? MAX_FPS : undefined,
-                keyFrameInterval: 2,
-                forceTranscode: true, // Bild nie unverändert kopieren
-                allowTransformationMetadata: false, // Drehung ins Bild rechnen
-                processedWidth: w,
-                processedHeight: h,
-                process: (sample: VideoSample) => {
-                  sample.draw(frame.ctx, 0, 0, w, h);
-                  if (stillTime < stillAt) {
-                    stillTime = sample.timestamp;
-                    still.ctx.drawImage(frame.canvas, 0, 0);
-                  }
-                  return frame.canvas;
-                },
-              },
-        audio: async (track) =>
-          track.id !== sound.track?.id
-            ? { discard: true }
-            : sound.copy
-              ? { codec: 'aac' }
+      let data: ArrayBuffer;
+      let hasAudio: boolean;
+      if (player) {
+        const { video: element } = player;
+        let stillTime = -Infinity;
+        try {
+          data = await stepAndEncode({
+            player,
+            track: video,
+            duration,
+            bitrate,
+            fps: Math.min(MAX_FPS, fps),
+            thin: fps > MAX_FPS + 0.5,
+            canvas: frame.canvas,
+            draw: (time) => {
+              frame.ctx.drawImage(element, 0, 0, w, h);
+              if (stillTime < stillAt) {
+                stillTime = time;
+                still.ctx.drawImage(frame.canvas, 0, 0);
+              }
+            },
+            sound: { ...sound, channels: Math.min(2, (await sound.track?.getNumberOfChannels()) ?? 2) },
+            onProgress,
+            signal,
+          });
+        } catch (cause) {
+          aborted();
+          throw new VideoError('unreadable', undefined, { cause });
+        }
+        hasAudio = Boolean(sound.track);
+      } else {
+        const target = new BufferTarget();
+        const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target });
+        let stillTime = -Infinity;
+        const conversion = await Conversion.init({
+          input,
+          output,
+          tags: {}, // nichts übernehmen: kein Ort, keine Kamera, kein Aufnahmedatum
+          showWarnings: false,
+          video: async (track) =>
+            track.id !== video.id
+              ? { discard: true }
               : {
-                  codec: 'aac',
-                  bitrate: AUDIO_RATE,
-                  numberOfChannels: Math.min(2, await track.getNumberOfChannels()),
-                  forceTranscode: true,
+                  codec: 'avc',
+                  width: w,
+                  height: h,
+                  fit: 'fill',
+                  bitrate,
+                  frameRate: fps > MAX_FPS + 0.5 ? MAX_FPS : undefined,
+                  keyFrameInterval: 2,
+                  forceTranscode: true, // Bild nie unverändert kopieren
+                  allowTransformationMetadata: false, // Drehung ins Bild rechnen
+                  processedWidth: w,
+                  processedHeight: h,
+                  process: (sample: VideoSample) => {
+                    sample.draw(frame.ctx, 0, 0, w, h);
+                    if (stillTime < stillAt) {
+                      stillTime = sample.timestamp;
+                      still.ctx.drawImage(frame.canvas, 0, 0);
+                    }
+                    return frame.canvas;
+                  },
                 },
-      });
-      if (!conversion.utilizedTracks.some((t) => t.id === video.id)) throw new VideoError('unreadable');
-      const hasAudio = conversion.utilizedTracks.some((t) => t.id === sound.track?.id);
-      conversion.onProgress = (p) => onProgress?.(p);
+          audio: async (track) =>
+            track.id !== sound.track?.id
+              ? { discard: true }
+              : sound.copy
+                ? { codec: 'aac' }
+                : {
+                    codec: 'aac',
+                    bitrate: AUDIO_RATE,
+                    numberOfChannels: Math.min(2, await track.getNumberOfChannels()),
+                    forceTranscode: true,
+                  },
+        });
+        if (!conversion.utilizedTracks.some((t) => t.id === video.id)) throw new VideoError('unreadable');
+        hasAudio = conversion.utilizedTracks.some((t) => t.id === sound.track?.id);
+        conversion.onProgress = (p) => onProgress?.(p);
 
-      const cancel = () => void conversion.cancel();
-      signal?.addEventListener('abort', cancel);
-      try {
-        aborted();
-        await conversion.execute();
-        aborted();
-      } catch (cause) {
-        aborted();
-        throw new VideoError('unreadable', undefined, { cause });
-      } finally {
-        signal?.removeEventListener('abort', cancel);
+        const cancel = () => void conversion.cancel();
+        signal?.addEventListener('abort', cancel);
+        try {
+          aborted();
+          await conversion.execute();
+          aborted();
+        } catch (cause) {
+          aborted();
+          throw new VideoError('unreadable', undefined, { cause });
+        } finally {
+          signal?.removeEventListener('abort', cancel);
+        }
+
+        data = target.buffer!;
       }
-
-      const data = target.buffer!;
       if (data.byteLength > maxBytes) {
         // Encoder lag darüber: einmal mit passend kleinerer Datenrate
         if (attempt > 1) throw new VideoError('tooLong', Math.floor((duration * maxBytes * SAFETY) / data.byteLength));
@@ -195,6 +234,7 @@ export async function convert(file: Blob, options: VideoOptions): Promise<Prepar
       };
     }
   } finally {
+    player?.close();
     input.dispose();
   }
 }
