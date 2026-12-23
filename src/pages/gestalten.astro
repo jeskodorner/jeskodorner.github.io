@@ -12,7 +12,10 @@ import BaseHead from '../components/BaseHead.astro';
 import { getPublicGalleries } from '../lib/galleries';
 import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl } from '../lib/mappe';
-import { autoArrange, autoLayoutJson } from '../lib/auto-layout';
+import { autoMappen } from '../lib/auto-layout';
+import { videoInfo } from '../lib/video';
+import { COLS } from '../lib/raster';
+import type { ImageMetadata } from 'astro';
 import { getFilms, filmPreview, filmTags, filmTeaser } from '../lib/films';
 import { pageAutoLayout, wideIds } from '../lib/page-auto';
 import { formatMonth } from '../i18n';
@@ -26,15 +29,26 @@ const built = Date.now();
 // Je Album im Portfolio der erste Eintrag (Fotoauswahl und Anordnung hängen am Portfolio-Eintrag)
 const workOf = new Map<string, (typeof works)[number]>();
 for (const w of works) if (!workOf.has(w.gallery.slug)) workOf.set(w.gallery.slug, w);
-// Automatische Anordnung (wie sie das Portfolio ohne eigenes Layout zeigt), umgerechnet aufs 12er-Raster
+// Automatische Anordnung genau wie im Portfolio (Muster je nach Nachbarn, darum alle Einträge auf einmal)
+const autos = autoMappen(works);
 function autoOf(slug: string) {
-  const w = workOf.get(slug);
-  if (!w) return null;
+  const i = works.findIndex((w) => w.gallery.slug === slug);
+  return i < 0 ? null : { version: 2, spalten: COLS, kacheln: autos[i]!.kacheln };
+}
+
+// Video der Mappe mit Standbild (wie LoopVideo: gleicher Name in src/assets/videos/)
+const stills = import.meta.glob<ImageMetadata>('../assets/videos/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
+async function videoOf(file: string | undefined) {
+  if (!file) return [];
   try {
-    return autoLayoutJson(autoArrange(w.gallery, w));
+    const v = videoInfo(file);
+    const base = file.replace(/\.mp4$/i, '');
+    const still = Object.entries(stills).find(([p]) => p.split('/').pop()?.replace(/\.[^.]+$/, '') === base)?.[1];
+    const poster = still ? (await getImage({ src: still, width: Math.min(1200, still.width), format: 'webp', quality: 78 })).src : '';
+    return [{ bild: file, video: v.src, thumb: poster, gross: poster, ratio: Math.round((v.width / v.height) * 1000) / 1000 }];
   } catch (e) {
-    console.warn(`[gestalten] automatische Anordnung von ${slug} nicht berechenbar:`, (e as Error).message);
-    return null;
+    console.warn(`[gestalten] Video ${file}:`, (e as Error).message);
+    return [];
   }
 }
 
@@ -56,14 +70,18 @@ const alben = await Promise.all(
     titel: g.title.replace(/\s*\n\s*/g, ' ').trim(),
     portfolio: mappeSlugs.has(g.slug),
     mappe: mappeSlugs.has(g.slug) ? mappeUrl(g) : null,
-    fotos: await Promise.all(
-      g.images.map(async (img) => {
-        const [thumb, gross] = await Promise.all(
-          [480, 1200].map((w) => getImage({ src: img.src, width: Math.min(w, img.src.width), format: 'webp', quality: 78 })),
-        );
-        return { bild: img.file, thumb: thumb!.src, gross: gross!.src, ratio: Math.round((img.src.width / img.src.height) * 1000) / 1000 };
-      }),
-    ),
+    gross: workOf.get(g.slug)?.gross ?? [],
+    fotos: [
+      ...(await Promise.all(
+        g.images.map(async (img) => {
+          const [thumb, gross] = await Promise.all(
+            [480, 1200].map((w) => getImage({ src: img.src, width: Math.min(w, img.src.width), format: 'webp', quality: 78 })),
+          );
+          return { bild: img.file, thumb: thumb!.src, gross: gross!.src, ratio: Math.round((img.src.width / img.src.height) * 1000) / 1000 };
+        }),
+      )),
+      ...(await videoOf(g.entry.data.mappeVideo)),
+    ],
     layout: layoutOf(g.folder),
     auto: autoOf(g.slug),
   })),
@@ -187,10 +205,12 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
               <button type="button" class="ge-btn" id="ge-view-handy" aria-pressed="false">Handy</button>
             </div>
             <span class="ge-sep"></span>
-            <button type="button" class="ge-btn" id="ge-suggest" title="Legt die angehakten Fotos automatisch aufs Raster">Vorschlag</button>
-            <button type="button" class="ge-btn" id="ge-carousel">+ Fotokreisel hinzufügen</button>
+            <button type="button" class="ge-btn" id="ge-suggest" aria-expanded="false" aria-controls="ge-muster" title="Die angehakten Fotos automatisch anordnen">Muster</button>
+            <button type="button" class="ge-btn" id="ge-carousel">+ Fotokreisel</button>
+            <button type="button" class="ge-btn" id="ge-grid" aria-pressed="true" title="Rasterlinien zeigen">Raster</button>
             <button type="button" class="ge-btn" id="ge-focus-mode" aria-pressed="false" title="Foto in der Kachel verschieben (oder Alt-Taste beim Ziehen)">Ausschnitt verschieben</button>
           </div>
+          <div class="ge-slot" id="ge-slot-tools"></div>
           <div class="ge-save">
             <button type="button" class="ge-btn ge-btn--quiet" id="ge-reset">Wieder automatisch</button>
             <button type="button" class="ge-btn ge-btn--main" id="ge-save">Speichern</button>
@@ -198,6 +218,13 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
         </div>
         <p class="ge-status" id="ge-status" role="status" aria-live="polite"></p>
         <div class="ge-note" id="ge-note"></div>
+        <div class="ge-muster" id="ge-muster" hidden>
+          <div class="ge-muster-list" id="ge-muster-list"></div>
+          <div>
+            <button type="button" class="ge-btn" id="ge-muster-next">Andere Variante</button>
+            <p class="ge-muted">Nimmt die angehakten Fotos; gesperrte Kacheln bleiben. ⌘Z nimmt zurück.</p>
+          </div>
+        </div>
 
         <div class="ge-scroll" id="ge-scroll">
           <div class="ge-empty" id="ge-none">
@@ -205,12 +232,21 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
             <p>Dann siehst du unten alle Fotos des Albums und kannst sie auf die Fläche ziehen.</p>
           </div>
           <div class="ge-hint" id="ge-hint" hidden>
-            Noch kein eigenes Layout – Fotos hierher ziehen oder „Vorschlag“ drücken.
+            Noch kein eigenes Layout – Fotos hierher ziehen oder ein „Muster“ wählen.
           </div>
           <div class="ge-stage" id="ge-stage" hidden></div>
           <div class="ge-phone-wrap" id="ge-phone-wrap" hidden>
-            <p class="ge-muted">So sieht es am Handy aus (nur ansehen). Zum Bearbeiten oben auf „Computer“ wechseln.</p>
-            <div class="ge-phone" id="ge-phone"></div>
+            <div class="ge-phone-col">
+              <p class="ge-muted" id="ge-phone-note"></p>
+              <div class="ge-phone" id="ge-phone"></div>
+            </div>
+            <div class="ge-phone-edit" id="ge-phone-edit">
+              <div>
+                <button type="button" class="ge-btn" id="ge-phone-auto">Automatisch sortieren</button>
+                <button type="button" class="ge-btn ge-btn--quiet" id="ge-phone-reset">Wieder automatisch (Handy)</button>
+              </div>
+              <ol class="ge-phone-list" id="ge-phone-list"></ol>
+            </div>
           </div>
         </div>
 
@@ -218,7 +254,7 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
           <div class="ge-tray-head">
             <strong>Fotos</strong>
             <span class="ge-muted" id="ge-tray-count"></span>
-            <span class="ge-muted">· Ziehen oder anklicken. Der Haken bestimmt, welche Fotos „Vorschlag“ benutzt.</span>
+            <span class="ge-muted">· Ziehen oder anklicken. Der Haken bestimmt, welche Fotos die Muster benutzen.</span>
             <button type="button" class="ge-link" id="ge-pick-all">Alle anhaken</button>
             <button type="button" class="ge-link" id="ge-pick-none">Keine</button>
           </div>
@@ -226,7 +262,10 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
         </section>
       </main>
 
-      <aside class="ge-side" id="ge-side" aria-label="Auswahl"></aside>
+      <div class="ge-right">
+        <div class="ge-slot" id="ge-slot-album"></div>
+        <aside class="ge-side" id="ge-side" aria-label="Auswahl"></aside>
+      </div>
     </div>
 
     <dialog class="ge-dialog" id="ge-key-dialog">
@@ -660,6 +699,7 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
   .ge-focusing .ge-tile:not(.is-kreisel) {
     cursor: move;
   }
+  .ge-tile video,
   .ge-tile img {
     display: block;
     width: 100%;
@@ -724,19 +764,168 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
     background: var(--orange);
     color: var(--on-orange);
   }
+  /* Griffe an allen Kanten und Ecken */
   .ge-grip {
     position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 1.1rem;
-    height: 1.1rem;
     display: none;
-    cursor: nwse-resize;
-    background: linear-gradient(135deg, transparent 50%, var(--orange) 50%);
+    width: 12px;
+    height: 12px;
+    background: var(--orange);
   }
   .ge-tile:hover .ge-grip,
   .ge-tile.is-selected .ge-grip {
     display: block;
+  }
+  .ge-grip--n,
+  .ge-grip--s {
+    left: calc(50% - 12px);
+    width: 24px;
+    height: 7px;
+    cursor: ns-resize;
+  }
+  .ge-grip--e,
+  .ge-grip--w {
+    top: calc(50% - 12px);
+    width: 7px;
+    height: 24px;
+    cursor: ew-resize;
+  }
+  .ge-grip--n,
+  .ge-grip--ne,
+  .ge-grip--nw {
+    top: 0;
+  }
+  .ge-grip--s,
+  .ge-grip--se,
+  .ge-grip--sw {
+    bottom: 0;
+  }
+  .ge-grip--e,
+  .ge-grip--ne,
+  .ge-grip--se {
+    right: 0;
+  }
+  .ge-grip--w,
+  .ge-grip--nw,
+  .ge-grip--sw {
+    left: 0;
+  }
+  .ge-grip--nw,
+  .ge-grip--se {
+    cursor: nwse-resize;
+  }
+  .ge-grip--ne,
+  .ge-grip--sw {
+    cursor: nesw-resize;
+  }
+  /* Das × nicht auf dem Griff oben rechts */
+  .ge-tile .ge-del {
+    top: 0.9rem;
+    right: 0.9rem;
+  }
+  .ge-tile.is-locked {
+    cursor: default;
+    outline-style: dashed;
+    outline-color: var(--ink-soft);
+  }
+  .ge-tile.is-locked.is-selected {
+    outline-color: var(--orange);
+  }
+  .ge-lock-tag {
+    position: absolute;
+    left: 0.4rem;
+    top: 0.4rem;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.7rem;
+    background: rgb(13 13 12 / 0.8);
+    border-radius: 3px;
+  }
+  .ge-guide {
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+    background: var(--orange);
+  }
+  .ge-guide--v {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+  .ge-guide--h {
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+
+  /* Muster-Auswahl */
+  .ge-muster {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 0.4rem 1rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ge-muster[hidden] {
+    display: none;
+  }
+  .ge-muster-list {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+  }
+  .ge-muster-item {
+    flex: none;
+    width: 92px;
+    padding: 6px;
+    font: inherit;
+    font-size: 0.75rem;
+    color: var(--ink);
+    background: var(--wall-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .ge-muster-item.is-current {
+    border-color: var(--orange);
+  }
+  .ge-muster-item:disabled {
+    opacity: 0.4;
+  }
+  .ge-muster-item svg {
+    display: block;
+    width: 100%;
+    height: 100px;
+    margin-bottom: 4px;
+    fill: var(--ink-soft);
+  }
+
+  /* Zahlenfelder */
+  .ge-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+    margin: 0.6rem 0;
+  }
+  .ge-fields label,
+  .ge-ratio {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+  }
+  .ge-ratio {
+    margin-bottom: 0.6rem;
+  }
+  .ge-fields input,
+  .ge-ratio select {
+    display: block;
+    width: 100%;
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.4rem;
+    color: var(--ink);
+    background: var(--wall);
+    border: 1px solid var(--line);
+    border-radius: 4px;
   }
   .ge-ghost {
     position: absolute;
@@ -774,33 +963,42 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
     transform: translate(-50%, -50%);
   }
 
-  /* Handy-Vorschau */
+  /* Handy: Vorschau links, Sortierliste rechts */
   .ge-phone-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  .ge-phone-wrap[hidden],
+  .ge-phone-edit[hidden] {
+    display: none;
+  }
+  .ge-phone-col {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.6rem;
+    width: 300px;
+    flex: none;
   }
   .ge-phone {
-    width: 360px;
+    width: 300px;
     padding: 12px;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    align-items: start;
     gap: 8px;
     background: var(--wall);
     border: 6px solid var(--wall-3);
     border-radius: 28px;
   }
-  .ge-phone-row {
-    display: flex;
-    gap: 8px;
-    align-items: flex-start;
-  }
-  .ge-phone-row > * {
-    flex: 1 1 0;
-    min-width: 0;
+  .ge-phone > p {
+    grid-column: 1 / -1;
   }
   .ge-phone-tile {
+    min-width: 0;
     overflow: hidden;
     background: var(--wall-3);
   }
@@ -810,17 +1008,80 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
     height: 100%;
     object-fit: cover;
   }
+  .ge-phone-tile.is-kreisel {
+    background: none;
+  }
+  .ge-phone-video {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
   .ge-phone-strip {
     display: flex;
     gap: 8px;
-    height: 58vw;
-    max-height: 190px;
+    height: 160px;
     overflow: hidden;
   }
   .ge-phone-strip img {
     height: 100%;
     width: auto;
     flex: none;
+  }
+  .ge-phone-edit {
+    flex: 1;
+    max-width: 30rem;
+    min-width: 0;
+  }
+  .ge-phone-list {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+  }
+  .ge-phone-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ge-phone-list li.is-off img,
+  .ge-phone-list li.is-off .ge-phone-name {
+    opacity: 0.4;
+  }
+  .ge-phone-list li.is-lifted {
+    opacity: 0.5;
+  }
+  .ge-phone-list li.is-over {
+    outline: 2px solid #8fd19e;
+  }
+  .ge-phone-grab {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .ge-phone-grab img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .ge-phone-name {
+    flex: 1;
+    min-width: 4rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+  }
+  .ge-phone-cap {
+    margin: 0;
+    padding: 0.25rem 0;
+    font-size: 0.7rem;
   }
 
   /* Fotoleiste */
@@ -890,10 +1151,21 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
   }
 
   /* Seitenfeld */
+  .ge-right {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-left: 1px solid var(--line);
+    background: var(--wall-2);
+  }
+  .ge-slot:empty {
+    display: none;
+  }
   .ge-side {
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding: 0.9rem;
-    border-left: 1px solid var(--line);
     background: var(--wall-2);
     font-size: 0.85rem;
   }
@@ -962,10 +1234,19 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
     display: block;
     color: var(--ink-soft);
   }
-  .ge-phone-cap {
-    margin: 0;
-    padding: 0.25rem 0;
-    font-size: 0.7rem;
+  .ge-thumb.is-video img {
+    min-width: 84px;
+  }
+  .ge-thumb.is-video::before {
+    content: 'Video';
+    position: absolute;
+    right: 4px;
+    top: 4px;
+    z-index: 1;
+    padding: 0 0.35rem;
+    font-size: 0.68rem;
+    background: rgb(13 13 12 / 0.85);
+    border-radius: 3px;
   }
   .ge-thumb.is-unplaced {
     outline: 2px solid var(--orange);

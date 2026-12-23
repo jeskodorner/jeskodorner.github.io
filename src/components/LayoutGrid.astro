@@ -1,17 +1,20 @@
 ---
 /**
- * Eine Mappe nach eigenem Layout (seit 15.12.2026, Jesko; Daten und Prüfung: src/lib/layout.ts, Editor: /gestalten/).
- * Computer und Tablet: ein 12er-Raster mit quadratischen Zellen, jede Kachel auf ihrem Platz (x, y, b, h); Fotos füllen die
- * Kachel ganz (Zuschnitt gewollt, Ausschnitt über `fokus`). Handy (unter 700 px): die Kacheln in Lesereihenfolge
- * untereinander – breite (b ≥ 6) über die volle Breite, schmale paarweise nebeneinander – jede im Seitenverhältnis b : h.
- * Ein Fotokreisel ist ein Streifen zum Blättern wie im Portfolio (styles/strip.css, scripts/strip.ts): alle Fotos so hoch
- * wie die Kachel, jedes im eigenen Format; am Handy volle Breite, 58 vw hoch.
- * Fotos, Lightbox-Links und Bildgrößen wie die automatische Anordnung im Portfolio: Link auf das große webp, data-open-album
- * und data-photo für scripts/open-album.ts. Die Seite muss die Liste [data-album-src="<albumKey>"] mit den Lightbox-Daten
- * von `layout.images` (in dieser Reihenfolge) selbst ausgeben, und für den Kreisel scripts/strip.ts (initStrips) vor
- * initAlbumLinks aufrufen.
+ * Eine Mappe nach Layout (seit 15.12.2026, Jesko; Daten und Prüfung: src/lib/layout.ts, Editor: /gestalten/).
+ * Computer und Tablet: das 120er-Raster (lib/raster.ts), jede Kachel auf ihrem Platz (x, y, b, h); Fotos füllen die Kachel
+ * ganz (Zuschnitt gewollt, Ausschnitt über `fokus`). Ein Schritt ist (Breite + Abstand)/120 in beide Richtungen, der
+ * Abstand steht als Rand rechts und unten an jeder Kachel (ein Raster-`gap` bei 120 Spalten wäre zu breit).
+ * Handy (unter 700 px): zwei Spalten; Reihenfolge, halbe/volle Breite, Höhe und Ausblenden rechnet raster.ts (eigene
+ * Handy-Sortierung oder die automatische Regel).
+ * Ein Fotokreisel ist ein Streifen zum Blättern (styles/strip.css, scripts/strip.ts): alle Fotos so hoch wie die Kachel,
+ * jedes im eigenen Format; am Handy volle Breite, 58 vw hoch. Ein Video läuft stumm in Schleife (LoopVideo).
+ * Fotos sind Links auf das große webp mit data-open-album und data-photo (scripts/open-album.ts). Die Seite muss die Liste
+ * [data-album-src="<albumKey>"] mit den Lightbox-Daten von `layout.images` (in dieser Reihenfolge) selbst ausgeben, und für
+ * den Kreisel scripts/strip.ts (initStrips) vor initAlbumLinks aufrufen.
  */
 import Picture from './Picture.astro';
+import LoopVideo from './LoopVideo.astro';
+import { COLS } from '../lib/raster';
 import { kreiselSizes, tileSizes, type MappeLayout } from '../lib/layout';
 import type { PhotoData } from '../lib/lightbox-data';
 
@@ -36,17 +39,25 @@ let carouselNo = 0;
 ---
 
 <div class="lg">
-  <div class="lg-grid">
+  <div class="lg-grid" style={`--step:${layout.step}`}>
     {
       layout.tiles.map((tile) => {
-        const place = `--gc:${tile.x} / span ${tile.b};--gr:${tile.y} / span ${tile.h};--ps:${tile.phone};--ar:${tile.b} / ${tile.h}`;
+        const place = `--gc:${tile.x} / span ${tile.b};--gr:${(tile.y - 1) / layout.step + 1} / span ${tile.h / layout.step};--ps:${tile.phone.span};--po:${tile.phone.order};--ar:${tile.phone.ar.toFixed(5)}`;
+        const off = tile.phone.hidden && 'lg-tile--phone-off';
+        if (tile.video) {
+          return (
+            <div class:list={['lg-tile', 'lg-tile--video', off]} style={`${place};--pos:${tile.fokus[0]}% ${tile.fokus[1]}%`}>
+              <LoopVideo file={tile.video} alt={`Video „${title}“, ohne Ton, läuft in Schleife`} class="lg-video" pausable={false} />
+            </div>
+          );
+        }
         if (tile.image) {
           const img = tile.image;
           const k = pos(img);
           const eager = eagerFirst && img === first;
           return (
             <a
-              class="lg-tile"
+              class:list={['lg-tile', off]}
               style={place}
               href={items[k]!.set.largest.url}
               data-open-album={albumKey}
@@ -70,9 +81,9 @@ let carouselNo = 0;
         const imgs = tile.kreisel!;
         const id = `strip-${albumKey}-${++carouselNo}`;
         // Pfeil-Laschen außen im Seitenrand nur, wenn der Kreisel an beiden Rändern anliegt (sonst stünden sie auf dem Nachbarn)
-        const inner = !(tile.x === 1 && tile.b === 12);
+        const inner = !(tile.x === 1 && tile.b === COLS);
         return (
-          <div class="lg-tile lg-tile--kreisel" style={place}>
+          <div class:list={['lg-tile', 'lg-tile--kreisel', off]} style={place}>
             <div class:list={['carousel', { 'carousel--inner': inner }]} data-carousel>
               <div class="cv">
                 <div class="strip" id={id} data-strip tabindex="0" role="region" aria-roledescription="Karussell" aria-label={title}>
@@ -128,9 +139,10 @@ let carouselNo = 0;
   }
   .lg-grid {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-auto-rows: calc((100cqi - 11 * var(--gap)) / 12);
-    gap: var(--gap);
+    grid-template-columns: repeat(120, minmax(0, 1fr));
+    grid-auto-rows: calc((100cqi + var(--gap)) * var(--step) / 120);
+    width: calc(100% + var(--gap));
+    margin-bottom: calc(-1 * var(--gap));
   }
   .lg-tile {
     position: relative;
@@ -140,9 +152,22 @@ let carouselNo = 0;
     overflow: hidden;
     grid-column: var(--gc);
     grid-row: var(--gr);
+    margin: 0 var(--gap) var(--gap) 0;
     background: var(--wall-3);
     cursor: zoom-in;
     outline-offset: 4px;
+  }
+  .lg-tile--video {
+    cursor: auto;
+  }
+  .lg-tile--video :global(.lg-video) {
+    position: absolute;
+    inset: 0;
+  }
+  .lg-tile--video :global(.loop-video) {
+    height: 100%;
+    aspect-ratio: auto;
+    object-position: var(--pos);
   }
   .lg-tile :global(.lg-pic) {
     position: absolute;
@@ -169,18 +194,25 @@ let carouselNo = 0;
   .lg-tile--kreisel .carousel {
     --strip-h: 100%;
   }
-  /* Handy: Kacheln untereinander in Lesereihenfolge, zwei Spalten (breite Kacheln und der Kreisel über beide), jede im
-     Seitenverhältnis b : h; Zeilen so hoch wie ihr Inhalt, kurze Kacheln stehen oben in der Reihe */
+  /* Handy: zwei Spalten (volle Breite = beide), Reihenfolge --po, jede Kachel im Seitenverhältnis --ar */
   @media (max-width: 699.98px) {
     .lg-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-auto-rows: auto;
       align-items: start;
+      gap: var(--gap);
+      width: 100%;
+      margin: 0;
     }
     .lg-tile {
       grid-column: span var(--ps);
       grid-row: auto;
+      order: var(--po);
+      margin: 0;
       aspect-ratio: var(--ar);
+    }
+    .lg-tile--phone-off {
+      display: none;
     }
     .lg-tile--kreisel {
       aspect-ratio: auto;

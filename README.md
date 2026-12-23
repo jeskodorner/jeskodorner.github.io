@@ -27,6 +27,7 @@ Gebaut mit **Astro 7** und TypeScript und gehostet kostenlos auf **GitHub Pages*
 12. [Englisch später ergänzen](#12-englisch-später-ergänzen)
 13. [Häufige Fehler](#13-häufige-fehler)
 14. [Familienbereich](#14-familienbereich)
+15. [Layout-Editor /gestalten/](#15-layout-editor-gestalten)
 
 ---
 
@@ -1129,3 +1130,48 @@ wird an keinen Server geschickt.
   falsche Hände, kann man damit auch diese alten Stände öffnen.
 - Der Platz zählt zu den Grenzen aus Abschnitt 10 (je Foto höchstens etwa 1 MB).
 - Keine Kommentare der Familie.
+
+---
+
+## 15. Layout-Editor /gestalten/
+
+Versteckte Seite (PIN nur als Sichtschutz, Speichern mit GitHub-Schlüssel) für die Mappen im Portfolio und die Seiten
+Archiv und Film. Jedes Speichern ist ein Commit auf `main` (`src/data/layouts/<Album-Ordner>.json`).
+
+### Bedienen
+
+- **Raster:** 120 Schritte über die volle Breite, in beide Richtungen gleich groß. Kacheln ziehen, an allen Ecken und
+  Kanten die Größe ändern. Kanten und Mitten anderer Kacheln und die Ränder rasten ein (orange Linien); mit gehaltener
+  ⌘- oder Strg-Taste nicht. „Raster“ blendet die Linien ein und aus.
+- **Tasten:** Pfeile verschieben 1 Schritt, mit Umschalt 10. Mit Alt ändern sie die Größe (mit Alt und Umschalt um 10).
+  Entf entfernt, Esc hebt die Auswahl auf, ⌘Z / ⇧⌘Z rückgängig und wiederholen.
+- **Rechts:** Platz, Breite, Höhe als Zahlen; Seitenverhältnis (Original, 1:1, 4:5, 5:4, 3:2, 2:3, 16:9, 9:16, Frei),
+  es bleibt beim Vergrößern erhalten. „Sperren“: die Kachel bleibt liegen, auch wenn ein Muster angewendet wird.
+- **Mehrere Kacheln:** Umschalt-Klick; gemeinsam ziehen, ausrichten, gleiche Breite/Höhe.
+- **Muster** (lib/muster.ts): Magazin, Versetzt, Diagonale, Collage, Mosaik, Groß & Reihe; „Andere Variante“. Nimmt die
+  angehakten Fotos, „Große Fotos“ werden groß. Alben ohne eigenes Layout bekommen auf der Website automatisch eines
+  dieser Muster (Nachbarn nie dasselbe).
+- **Handy:** eigene Reihenfolge (ziehen, auch mit dem Finger am Tablet, oder ↑/↓), je Foto ganz oder halb, aus- und
+  einblenden, „Automatisch sortieren“, „Wieder automatisch (Handy)“. Ändert nichts am Computer und geht auch ohne
+  eigenes Computer-Layout. Ohne eigene Sortierung werden nur Fotos gepaart, die in Format und Platz zusammenpassen.
+- **Video:** Hat das Album ein `mappeVideo`, liegt es in der Fotoleiste und kann eine Kachel werden. Liegt es in keinem
+  gespeicherten Layout, steht es wie bisher groß über den Fotos.
+
+### Dateiformat
+
+```json
+{ "version": 2, "spalten": 120,
+  "kacheln": [
+    { "bild": "a.jpg", "x": 1, "y": 1, "b": 60, "h": 80, "fokus": [50, 40], "verhaeltnis": "3:2", "fest": true },
+    { "video": "film.mp4", "x": 61, "y": 1, "b": 60, "h": 34 },
+    { "kreisel": ["b.jpg", "c.jpg"], "x": 1, "y": 81, "b": 120, "h": 40 }
+  ],
+  "handy": [ { "bild": "a.jpg", "breite": "ganz" }, { "video": "film.mp4", "breite": "halb", "aus": true } ] }
+```
+
+Dateien ohne `spalten` sind alte 12er-Layouts und werden beim Lesen mit Faktor 10 umgerechnet (sehen gleich aus).
+`kacheln: []` mit `handy` = nur die Handy-Sortierung ist eigen. Fotos, die es nicht mehr gibt, fallen weg, neue kommen
+am Handy hinten an.
+
+Tests: `node --test tests/*.test.ts`. Weitere Felder im Editor (z. B. Hochladen, Album-Einstellungen) hängen sich an
+`#ge-slot-tools` bzw. `#ge-slot-album` und nutzen `editorApi` aus `src/scripts/gestalten/editor.ts`.
