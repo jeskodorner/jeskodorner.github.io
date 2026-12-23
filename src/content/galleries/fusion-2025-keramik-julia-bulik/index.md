@@ -1,6 +1,6 @@
 ---
 title: Fusion 2025 – Keramik von Julia Bulik
-slug: fusion-2025-keramik-julia-bulik
+slug: fusion-2025-keramik-von-julia-bulik
 date: 2025-06-25
 datumZeigen: true
 description: >-

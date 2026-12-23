@@ -1,6 +1,6 @@
 ---
 title: Spanien
-slug: spanien-strand
+slug: spanien
 date: 2025-02-03
 location: Spanien
 description: "Wie eine zweite Heimat für mich."

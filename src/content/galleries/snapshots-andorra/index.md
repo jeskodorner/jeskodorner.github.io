@@ -1,6 +1,6 @@
 ---
 title: Wanderung Andorra
-slug: snapshots-andorra
+slug: wanderung-andorra
 date: 2026-06-24
 location: Andorra
 description: "10 Tage unterwegs auf dem GRP Andorra. Jeder von uns das Essen für die gesamte Zeit im Rucksack. Mit dem Flixbus hin und zurück, also insgesamt etwa 70 Stunden im Bus. Eine absolute Zerstörungstour: Gerne jederzeit wieder!"

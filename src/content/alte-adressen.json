@@ -15,9 +15,14 @@
     ]
   },
   "ausstellung-julia-bulik": {
-    "slug": "ausstellung-julia-bulik",
+    "slug": "ausstellungseroeffnung-julia-bulik",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "ausstellung-julia-bulik",
+        "visibility": "public"
+      }
+    ]
   },
   "berlin": {
     "slug": "berlin",
@@ -89,9 +94,14 @@
     "frueher": []
   },
   "fusion-2025-keramik-julia-bulik": {
-    "slug": "fusion-2025-keramik-julia-bulik",
+    "slug": "fusion-2025-keramik-von-julia-bulik",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "fusion-2025-keramik-julia-bulik",
+        "visibility": "public"
+      }
+    ]
   },
   "fussballtikot-yael-und-hilda": {
     "slug": "fussballtrikot",
@@ -152,9 +162,14 @@
     "frueher": []
   },
   "hilda-setcard": {
-    "slug": "hilda-setcard",
+    "slug": "hilda-kuhn-setcard",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "hilda-setcard",
+        "visibility": "public"
+      }
+    ]
   },
   "hoodie": {
     "slug": "anouk-hoodie",
@@ -251,9 +266,14 @@
     "frueher": []
   },
   "snapshots-andorra": {
-    "slug": "snapshots-andorra",
+    "slug": "wanderung-andorra",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "snapshots-andorra",
+        "visibility": "public"
+      }
+    ]
   },
   "snapshots-ecuador": {
     "slug": "ecuador-2026",
@@ -276,11 +296,15 @@
     ]
   },
   "snapshots-spanien": {
-    "slug": "spanien-strand",
+    "slug": "spanien",
     "visibility": "public",
     "frueher": [
       {
         "slug": "snapshots-spanien",
+        "visibility": "public"
+      },
+      {
+        "slug": "spanien-strand",
         "visibility": "public"
       }
     ]

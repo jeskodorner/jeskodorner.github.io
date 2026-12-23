@@ -1,6 +1,6 @@
 ---
 title: Ausstellungseröffnung Julia Bulik
-slug: ausstellung-julia-bulik
+slug: ausstellungseroeffnung-julia-bulik
 date: 2024-12-05
 datumZeigen: true
 description: >-
