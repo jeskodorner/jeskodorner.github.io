@@ -1,0 +1,20 @@
+{
+  "images": {
+    "dscf1178.jpg": {
+      "source": "dscf1178.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#212121",
+      "lqip": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQAwCdASoYABAAPt1apkyopSOiMAgBEBuJaQAAW7kEni1vQy4AAP7y97F0nnjvdIuJes54qwRDzpmegZJz/8m2xkCLQGel3wqZZTtF/R0zMhR63pZ7T6+xg5fmAAAA",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF35mmF1.4 R",
+        "aperture": 5.6,
+        "shutter": "1/15",
+        "iso": 1600,
+        "focalLength": 35,
+        "date": "2025-01-05T16:40:08"
+      }
+    }
+  }
+}

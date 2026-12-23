@@ -11,5 +11,3 @@ stillAlt: "Junger Mann pflückt Orangen von einem Baum"
 color: orange
 order: 4
 ---
-
-[PLATZHALTER]

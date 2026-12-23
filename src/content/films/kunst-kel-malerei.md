@@ -11,5 +11,3 @@ stillAlt: "Junge Frau in einem Zimmer mit Kleiderstange, Fahrrad und Pflanzen"
 color: green
 order: 1
 ---
-
-[PLATZHALTER]

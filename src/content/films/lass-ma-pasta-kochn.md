@@ -11,5 +11,3 @@ stillAlt: "Lachender junger Mann auf dem Fahrrad unter blauem Himmel"
 color: orange
 order: 3
 ---
-
-[PLATZHALTER]

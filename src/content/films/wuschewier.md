@@ -11,5 +11,3 @@ stillAlt: "Zwei junge Männer mit Helmen an einem Moped auf einem Feldweg in der
 color: orange
 order: 5
 ---
-
-[PLATZHALTER]

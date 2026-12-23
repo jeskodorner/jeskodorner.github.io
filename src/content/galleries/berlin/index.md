@@ -4,7 +4,7 @@ slug: berlin
 date: 2025-02-25
 datumZeigen: false
 location: Berlin
-description: "[PLATZHALTER]"
+description: ""
 visibility: public
 themen:
   - street

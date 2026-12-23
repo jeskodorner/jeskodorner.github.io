@@ -2,7 +2,7 @@
 title: WEYE Bags
 slug: weye-bags
 date: 2024-10-03
-description: "[PLATZHALTER]"
+description: ""
 visibility: public
 themen:
   - portraits-mode

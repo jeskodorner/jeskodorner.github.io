@@ -1,0 +1,20 @@
+{
+  "images": {
+    "dscf5867.jpg": {
+      "source": "dscf5867.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#6a230a",
+      "lqip": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAACQBACdASoYABAAPt1apkyopSOiMAgBEBuJbACdMoMYAEiYybZMSdj6s4ZwoyAA/tlTB8sdmhdOIKNDgs32MwTg6JpdsolME4MnAgjvuOq2tueIhEFuAGf9h5WT3XdvY7k3zScJWeW7qJ7lFEjicv9LlcsfR/zIZfcVRy92cE0AAA==",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "28.0 mm",
+        "aperture": 1,
+        "shutter": "1/8",
+        "iso": 6400,
+        "focalLength": 28,
+        "date": "2026-07-24T00:01:38"
+      }
+    }
+  }
+}

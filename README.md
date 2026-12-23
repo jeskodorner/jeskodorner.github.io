@@ -226,7 +226,7 @@ Die Formulare stehen in `.pages.yml`. Jede Speicherung ist ein Commit auf `main`
   wieder ein. Ein Album braucht mindestens ein Foto – ganz weg geht es über „Delete“.
 - **Fotos zu einem bestehenden Album** (seit 09.12.2026): unter „Alben“ das Album öffnen, Fotos ins Feld „Neue Fotos
   hinzufügen“ ziehen, speichern. GitHub nimmt sie beim Bauen ins Album auf (`scripts/fix-album-photos.mjs`: verkleinern,
-  GPS weg, Beschreibung aus Lightroom oder `[PLATZHALTER]`) und leert das Feld. Unter „Fotos hochladen“ erkennt das Feld
+  GPS weg, Beschreibung aus Lightroom oder Standard-Beschreibung) und leert das Feld. Unter „Fotos hochladen“ erkennt das Feld
   „Zu einem bestehenden Album“ jetzt auch Links wie `/galerien/pyrenaeen-2024/` (vorher entstand dann ein neues Album).
 - **Album löschen** (seit 23.11.2026): im CMS unter „Alben“ beim Album auf „Delete“. Das CMS löscht nur die
   `index.md`; beim nächsten Bauen räumt GitHub den Rest des Ordners (Fotos, `meta.json`) auf
@@ -1006,12 +1006,12 @@ ausprobiert, wirkten wie Präsentations-Effekte). Vorher die Hängung (`Hanging.
 `alte-version-portfolio-haengung`). Weitere ausprobierte Varianten liegen unter `/vorschau-portfolio/` (wischen,
 stapel, projektion; nicht verlinkt, nicht in Suchmaschinen).
 
-### Album „Einzelfotos“ (seit 10.12.2026)
+### Einzelfotos als eigene Alben (seit 23.12.2026)
 
-Sammelalbum für Fotos, die in kein Album passen (Ordner src/content/galleries/einzelfotos, Feld `sammlung: true`).
-Fotos kommen wie bei jedem Album über „Neue Fotos hinzufügen“ dazu. Es steht immer am Ende der Galerie, die neueste
-Aufnahme zuerst (Aufnahmedatum aus den Bilddaten); in der Großansicht steht unter jedem Foto Monat und Jahr, davor
-die eigene Bildunterschrift (z. B. den Ort dort eintragen). Solange es keine Fotos hat, erscheint es nicht.
+Das Sammelalbum „Einzelfotos“ (seit 10.12.2026) ist aufgeteilt: Jedes seiner zehn Fotos ist ein eigenes öffentliches
+Album, Titel = frühere Bildunterschrift (z. B. „Winter Berlin“), Thema „Street“, Datum = Aufnahmedatum. Zwei Fotos
+(„S-Bahn Gespräche“, „Yael am Küchentisch“) haben keins in den Bilddaten und tragen 10.12.2026. „Berlin“ bleibt ein
+Album. Die Funktion `sammlung: true` gibt es im Code weiter, derzeit nutzt sie kein Album.
 
 ### Bildbeschreibungen (Stand 09.12.2026)
 
@@ -1024,12 +1024,10 @@ Cent-Beträge) ließe sich später ergänzen.
 
 ### Texte zum Selbst-Ausfüllen (seit 09.12.2026)
 
-Alle Texte in den Alben (Kurzbeschreibung, Mappen-Beschreibung), alle Bildbeschreibungen (Album-Fotos, Film-Standbilder
-und -Plakate, Porträt „Über mich“) und die von der KI geschriebenen Film-Texte stehen auf `[PLATZHALTER]` – Jesko
-füllt sie selbst im CMS aus. Auch neu hochgeladene Fotos bekommen `[PLATZHALTER]` als Bildbeschreibung. Selbst
-geschriebene Texte blieben bzw. wurden am selben Tag zurückgeholt (alles, was zuletzt im CMS geändert wurde: 13
-Album-Kurzbeschreibungen, eine Mappen-Beschreibung, die Plakat-Beschreibungen der Filme, Über mich, Seiten-Einleitungen). Stand davor:
-Tag `alte-version-vor-platzhaltern`. Offene Stellen finden: im Repo nach `[PLATZHALTER]` suchen.
+Die `[PLATZHALTER]`-Texte sind seit 23.12.2026 entfernt: Fehlende Kurzbeschreibungen, Film-Texte und die Beschreibung
+des Porträts „Über mich“ sind leer und werden nicht angezeigt, Jesko kann sie im CMS ausfüllen. Die fehlenden
+Bildbeschreibungen (Chemistry Check, Liv und Hilda) hat Claude nach Ansicht der Fotos geschrieben. Stand vor den
+Platzhaltern: Tag `alte-version-vor-platzhaltern`.
 
 ### Design-Durchgang vom 23.11.2026
 

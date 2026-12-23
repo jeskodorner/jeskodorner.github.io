@@ -1,0 +1,20 @@
+{
+  "images": {
+    "dsc00041.jpg": {
+      "source": "dsc00041.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#252a34",
+      "lqip": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACwBQCdASoYABIAPt1eqE4opSOiMBgIARAbiWwAnTKDM0p0aNA/VUBRYBfXemIdq1GrM3Hh5YAA/uUiJOioHkv7XN52yCiNvyZdq+l3Qgl5qHhk3lg6hciJcWBtQus6uXsfhi02Tawbzw93jMHjwLGhsZESjFOSuTKcNjQzO6jZo6AniYRkyxeSta6/wH0PoRMb3TW9KKjqSdJj3tc2V1koGoWGRE6IiIJQAA==",
+      "exif": {
+        "camera": "Sony ILME-FX3",
+        "lens": "FE 24-70mm F2.8 GM",
+        "aperture": 4.5,
+        "shutter": "1/30",
+        "iso": 800,
+        "focalLength": 24,
+        "date": "2024-12-13T20:34:47"
+      }
+    }
+  }
+}

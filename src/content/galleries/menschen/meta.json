@@ -1,0 +1,20 @@
+{
+  "images": {
+    "dscf8468.jpg": {
+      "source": "dscf8468.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#17122b",
+      "lqip": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACwAwCdASoYABAAPt1cpkyopSOiMAgBEBuJYwAAUrb24JDF3hrhQAD+cbXrfAFkAjNXYYkgGl/vYVbUFhsEfiEzEUggYAAA",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF18-55mmF2.8-4 R LM OIS",
+        "aperture": 4,
+        "shutter": "1/30",
+        "iso": 4000,
+        "focalLength": 41,
+        "date": "2025-05-10T14:11:18"
+      }
+    }
+  }
+}

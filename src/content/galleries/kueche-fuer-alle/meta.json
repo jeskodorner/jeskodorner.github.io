@@ -1,0 +1,19 @@
+{
+  "images": {
+    "p1070910.jpg": {
+      "source": "p1070910.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#615755",
+      "lqip": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAAAQBQCdASoYABIAPt1cqU6opKOiMBgIARAbiUATpmmIJqt/a5OzvYIiM4+Qbf6IIzqgAP7ytCucu5LzWLOnlVQApkcJ07AZfFP8gVAqfBikoTYX7+gmRl47x41HMr9NqtPVbcHBSrT4acgFP0+5Hfbst19m96LDWrpDW87fzJfE22FiXSQTfVooxF52oCF1zVdRrPBAnk3Piqi8eSBMf2G/BLTUUAAA",
+      "exif": {
+        "camera": "Panasonic DMC-LX3",
+        "aperture": 5,
+        "shutter": "1/125",
+        "iso": 125,
+        "focalLength": 5,
+        "date": "2026-05-25T17:28:42"
+      }
+    }
+  }
+}

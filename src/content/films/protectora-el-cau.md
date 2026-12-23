@@ -11,5 +11,3 @@ stillAlt: "Fröhlicher Hund mit offenem Maul schaut nach oben in die Kamera"
 color: green
 order: 0
 ---
-
-[PLATZHALTER]
