@@ -1520,7 +1520,7 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
   .ge-drop:focus-within {
     border-color: var(--orange);
   }
-  .ge-items {
+  .ge-body .ge-items {
     display: grid;
     gap: 0.6rem;
     margin: 0;
@@ -1624,6 +1624,13 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
       width: 100%;
       max-width: 420px;
       margin-inline: auto;
+    }
+    /* Reihenfolge: Kopf, Alben, Album-Einstellungen, Rest */
+    .ge-top {
+      order: -3;
+    }
+    .ge-albums {
+      order: -2;
     }
     .ge-right {
       order: -1;
