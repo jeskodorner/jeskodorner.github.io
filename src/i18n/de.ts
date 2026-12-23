@@ -186,6 +186,7 @@ export const de = {
     loading: 'Lädt …',
     loadFailed: 'Das Laden hat nicht geklappt. Bitte Internet prüfen und die Seite neu laden.',
     empty: 'Noch keine Fotos.',
+    open: 'Fotos ansehen →',
     video: (n: number) => `Video ${n}`,
     playVideo: 'Video abspielen',
     videoLoading: (p: number) => `Video wird geladen … ${p} %`,

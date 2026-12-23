@@ -45,30 +45,25 @@ const f = useTranslations().familie;
   .fam-post > * + * {
     margin-top: 0.75rem;
   }
-  .fam-post .tiles {
+  /* Titelbild eines Beitrags: nie höher als der Bildschirm */
+  .fam-post .fam-cover {
     margin-top: 1.5rem;
-    padding: 0;
-  }
-  /* Fotos mit Kommentar: eine Spalte, ab 800 px zwei; unbeschnitten, oben ausgerichtet */
-  .fam-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(1.5rem, 1rem + 2vw, 2.5rem) var(--gap);
     padding: 0;
     list-style: none;
   }
-  @media (min-width: 800px) {
-    .fam-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .fam-grid--one {
-      grid-template-columns: minmax(0, 48rem);
-    }
+  .fam-cover li {
+    max-width: min(60rem, calc((100svh - var(--header-h)) * var(--r)));
   }
-  /* ein einzelnes Foto (auch Hochformat) nie höher als der Bildschirm */
-  .fam-grid--one li {
-    max-width: calc((100svh - var(--header-h)) * var(--r));
+  .fam-open {
+    padding: 0.5rem 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-family: var(--font-text);
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
   }
   .fam-photo {
     display: block;
@@ -79,17 +74,6 @@ const f = useTranslations().familie;
     width: 100%;
     height: auto;
     aspect-ratio: var(--r);
-  }
-  .fam-caption {
-    max-width: var(--max-text);
-    margin-top: 0.6rem;
-    font-family: var(--font-text);
-    color: var(--ink-soft);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .fam-post .fam-grid {
-    margin-top: 1.5rem;
   }
   .fam-text {
     max-width: var(--max-text);

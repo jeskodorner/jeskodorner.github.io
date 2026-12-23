@@ -1,8 +1,10 @@
-/** Familienansicht: Beiträge mit Fotoreihen wie in den Alben, Antippen öffnet die vorhandene Lightbox. */
+/**
+ * Familienansicht: je Beitrag ein Titelbild, Antippen öffnet die vorhandene Lightbox zum Durchklicken
+ * (Fotos mit Kommentaren). Eine Übersicht aller Fotos gibt es bewusst nicht (seit 23.12.2026, Jeskos Wunsch).
+ */
 import { de } from '../../i18n/de';
 import { DATA_DIR, decrypt, type Index, type Post } from '../../lib/familie-krypto';
 import { initLightbox } from '../lightbox';
-import { initJustify } from '../justify';
 import { el, germanDate, lazyThumbs, sortPosts, videoMarks } from './dom';
 import { attachVideos } from './video';
 
@@ -28,20 +30,18 @@ export function showPosts(target: HTMLElement, key: CryptoKey, index: Index) {
     if (post.text) article.append(el('p', 'fam-text', post.text));
     if (!post.photos.length) return { article };
 
-    // Mit Kommentaren: schlichtes Raster, jeder Kommentar direkt unter seinem Foto. Ohne: Reihen wie in den Alben.
-    const commented = post.photos.some((p) => p.caption);
-    const rows = post.photos.length <= 2 ? 'tiles tiles--few' : 'tiles';
-    const list = el('ul', commented ? `fam-grid${post.photos.length === 1 ? ' fam-grid--one' : ''}` : rows);
+    // Nur das erste Foto ist zu sehen; die übrigen stehen versteckt in der Liste, damit die Lightbox sie kennt
+    const list = el('ul', 'fam-cover');
     list.setAttribute('role', 'list');
     list.dataset.gallery = '';
-    if (!commented) list.dataset.justify = '';
     list.dataset.count = String(post.photos.length);
     list.dataset.title = post.title || germanDate(post.date);
     list.append(
       ...post.photos.map((photo, i) => {
-        const li = el('li', commented ? '' : 'tile-cell');
+        const li = el('li');
+        li.hidden = i > 0;
         li.style.setProperty('--r', (photo.w / photo.h).toFixed(4));
-        const a = el('a', commented ? 'ph fam-photo' : 'ph tile'); // „ph“: daran erkennt die Lightbox die Fotos
+        const a = el('a', 'ph fam-photo'); // „ph“: daran erkennt die Lightbox die Fotos
         a.href = location.hash; // bleibt auf der Seite; ein leeres # würde den Schlüssel aus der Adresse werfen
         a.dataset.index = String(i);
         a.dataset.pswpSrc = photo.full;
@@ -61,18 +61,22 @@ export function showPosts(target: HTMLElement, key: CryptoKey, index: Index) {
           a.append(...videoMarks(photo.duration ?? 0));
         }
         li.append(a);
-        if (commented && photo.caption) li.append(el('p', 'fam-caption', photo.caption));
-        thumb(img, photo.thumb);
+        if (i === 0) thumb(img, photo.thumb);
         return li;
       }),
     );
     article.append(list);
+    if (post.photos.length > 1) {
+      const start = el('button', 'fam-open', f.open);
+      start.type = 'button';
+      start.addEventListener('click', () => list.querySelector<HTMLElement>('a.ph')?.click());
+      article.append(start);
+    }
     return { article, list };
   };
 
   const rendered = sortPosts(index.posts).map((post) => ({ post, ...render(post) }));
   target.replaceChildren(...rendered.map((r) => r.article));
-  initJustify();
 
   for (const { post, list } of rendered) {
     if (!list) continue;
@@ -82,6 +86,7 @@ export function showPosts(target: HTMLElement, key: CryptoKey, index: Index) {
       gallery: list,
       share: false,
       captions: true,
+      fade: true, // beim Schließen gibt es zu den versteckten Fotos kein Vorschaubild, in das gezoomt werden könnte
       loadImage: (link) => {
         const name = post.photos[Number(link.dataset.index)]!.full;
         let p = large.get(name);
