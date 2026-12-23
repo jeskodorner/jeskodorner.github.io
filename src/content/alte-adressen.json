@@ -19,6 +19,11 @@
       }
     ]
   },
+  "amrei-rot": {
+    "slug": "amrei-rot",
+    "visibility": "public",
+    "frueher": []
+  },
   "ausstellung-julia-bulik": {
     "slug": "ausstellungseroeffnung-julia-bulik",
     "visibility": "public",
@@ -203,6 +208,11 @@
       }
     ]
   },
+  "horrorfilme": {
+    "slug": "horrorfilme",
+    "visibility": "public",
+    "frueher": []
+  },
   "island-sommer-2026": {
     "slug": "island-2026",
     "visibility": "public",
@@ -215,6 +225,11 @@
   },
   "italien-25": {
     "slug": "italien-25",
+    "visibility": "public",
+    "frueher": []
+  },
+  "kueche-fuer-alle": {
+    "slug": "kueche-fuer-alle",
     "visibility": "public",
     "frueher": []
   },
@@ -238,6 +253,11 @@
       }
     ]
   },
+  "menschen": {
+    "slug": "menschen",
+    "visibility": "public",
+    "frueher": []
+  },
   "ostsee-2025": {
     "slug": "ostsee-2025",
     "visibility": "public",
@@ -258,6 +278,11 @@
     "visibility": "public",
     "frueher": []
   },
+  "s-bahn-gespraeche": {
+    "slug": "s-bahn-gespraeche",
+    "visibility": "public",
+    "frueher": []
+  },
   "schilf-2020": {
     "slug": "schilf-4qvsxw",
     "visibility": "unlisted",
@@ -272,6 +297,11 @@
       }
     ]
   },
+  "schule-ist-zuende": {
+    "slug": "schule-ist-zuende",
+    "visibility": "public",
+    "frueher": []
+  },
   "schulstreik-05-03": {
     "slug": "schulstreik-wehrpflicht-05-03-2026",
     "visibility": "public",
@@ -285,6 +315,11 @@
         "visibility": "public"
       }
     ]
+  },
+  "seifenblasen-anouk": {
+    "slug": "seifenblasen-anouk",
+    "visibility": "public",
+    "frueher": []
   },
   "silvester-2020": {
     "slug": "silvester-2020",
@@ -340,6 +375,11 @@
     "visibility": "public",
     "frueher": []
   },
+  "theaterprobe": {
+    "slug": "theaterprobe",
+    "visibility": "public",
+    "frueher": []
+  },
   "umgeschneidertes-shirt": {
     "slug": "umgeschneidertes-dirndl",
     "visibility": "public",
@@ -352,6 +392,16 @@
   },
   "weye-bags": {
     "slug": "weye-bags",
+    "visibility": "public",
+    "frueher": []
+  },
+  "winter-berlin": {
+    "slug": "winter-berlin",
+    "visibility": "public",
+    "frueher": []
+  },
+  "yael-am-kuechentisch": {
+    "slug": "yael-am-kuechentisch",
     "visibility": "public",
     "frueher": []
   }
