@@ -90,6 +90,17 @@ const metaModules = import.meta.glob<{ default: { images?: Record<string, ImageM
 
 const FALLBACK_COLOR = 'var(--ph)'; // Platzhalterfläche (tokens.css)
 
+const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+/** Standard-Bildbeschreibung für Fotos ohne eigene */
+function fallbackAlt(img: GalleryImage, title: string, location: string | undefined, date: Date) {
+  const { width, height } = img.src;
+  const parts = [width > height ? 'Querformat' : width === height ? 'quadratisch' : 'Hochformat'];
+  if (location) parts.push(location);
+  parts.push(`${MONATE[date.getUTCMonth()]} ${date.getUTCFullYear()}`);
+  return `${title.replace(/\s*\n\s*/g, ' ').trim()}, Foto ${img.index} – ${parts.join(', ')}`;
+}
+
 function folderOf(entry: CollectionEntry<'galleries'>): string {
   // filePath z. B. "src/content/galleries/kueste-im-oktober/index.md"
   const parts = (entry.filePath ?? '').split('/');
@@ -125,7 +136,6 @@ async function load(): Promise<Gallery[]> {
     if (key && bild && !portfolioCover.has(key)) portfolioCover.set(key, bild);
   }
 
-  const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const shotDate = (e: RawExif) => {
     const d = e.date ? new Date(e.date) : undefined;
     return d && !Number.isNaN(d.getTime()) ? d : undefined;
@@ -189,6 +199,9 @@ async function load(): Promise<Gallery[]> {
         });
     }
 
+    // Ohne Bildbeschreibung: grob wie defaultAlt in scripts/lib/util.mjs („Album, Foto 3 – Querformat, Ort, Monat“)
+    images = images.map((img) => (img.alt.length >= 3 ? img : { ...img, alt: fallbackAlt(img, d.title, d.location, shotDate(img.exif) ?? d.date) }));
+
     const fromPortfolio = (d.portfolio?.zeigen ? fileOf(d.portfolio.vorschau) : undefined) ?? portfolioCover.get(d.slug) ?? portfolioCover.get(folder);
     const cover =
       (fromPortfolio && images.find((i) => i.file === fromPortfolio)) ||
@@ -236,10 +249,11 @@ export async function getPublicGalleries() {
   return (await getAllGalleries()).filter((g) => !g.isUnlisted);
 }
 
-/** Vorherige/nächste öffentliche Galerie (Unlisted-Galerien haben keine Nachbarn). */
-export async function getNeighbours(gallery: Gallery) {
+/** Vorherige/nächste öffentliche Galerie (Unlisted-Galerien haben keine Nachbarn); mit `thema` nur innerhalb des Themas
+ *  (ohne Umlauf: am Rand des Themas kein Nachbar). */
+export async function getNeighbours(gallery: Gallery, thema?: string) {
   if (gallery.isUnlisted) return { prev: undefined, next: undefined };
-  const list = await getPublicGalleries();
+  const list = (await getPublicGalleries()).filter((g) => !thema || g.themen.includes(thema));
   const i = list.findIndex((g) => g.slug === gallery.slug);
   return { prev: list[i - 1], next: list[i + 1] };
 }

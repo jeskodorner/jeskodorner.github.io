@@ -2,7 +2,9 @@
 /**
  * Datensparsames YouTube-Video (Zwei-Klick-Lösung):
  * - Beim Seitenaufruf wird NICHTS von YouTube/Google geladen (keine Cookies, keine Verbindung).
- * - Erst beim Klick auf „Abspielen“ wird der Player von youtube-nocookie.com eingebettet.
+ * - Erst beim Klick auf „Abspielen“ wird der Player von www.youtube.com eingebettet (seit 23.12.2026; vorher
+ *   youtube-nocookie.com – dort sah YouTube die Google-Anmeldung nicht und zeigte nur die Bot-Abfrage).
+ * - Darunter immer der Textlink „Auf YouTube ansehen“ (neuer Tab), falls der Player nicht will.
  * - Ohne JavaScript führt der Klick direkt zu YouTube (neuer Tab).
  * - Ladezustand: Nach dem Klick bleibt das Vorschaubild stehen, der Knopf zeigt „Lädt …“ mit drehendem Kreis,
  *   bis der Player geladen ist – kein leeres Feld dazwischen.
@@ -47,17 +49,20 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`;
       <span data-yt-label>Abspielen</span>
     </span>
   </a>
+  <p class="yt-link">
+    <a href={watchUrl} target="_blank" rel="noopener noreferrer">Auf YouTube ansehen<span class="visually-hidden"> (neuer Tab)</span></a>
+  </p>
 </figure>
 
 <script>
-  // Zwei-Klick: Erst nach dem Klick wird der YouTube-Player (youtube-nocookie.com) eingesetzt
+  // Zwei-Klick: Erst nach dem Klick wird der YouTube-Player (www.youtube.com) eingesetzt
   document.querySelectorAll<HTMLElement>('figure.yt[data-yt]').forEach((fig) => {
     const poster = fig.querySelector<HTMLAnchorElement>('.yt-poster');
     poster?.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return; // Neuer Tab gewünscht → normaler Link
       e.preventDefault();
       const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube-nocookie.com/embed/${fig.dataset.yt}?autoplay=1&rel=0&modestbranding=1`;
+      iframe.src = `https://www.youtube.com/embed/${fig.dataset.yt}?autoplay=1&rel=0&modestbranding=1`;
       iframe.title = fig.dataset.ytTitle ?? 'YouTube-Video';
       iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
@@ -77,7 +82,7 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`;
       };
       iframe.addEventListener('load', done, { once: true });
       window.setTimeout(done, 6000); // falls der Browser kein Lade-Ereignis meldet
-      fig.append(iframe);
+      poster.after(iframe);
     });
   });
 </script>
@@ -86,6 +91,11 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`;
   .yt {
     position: relative;
     width: 100%;
+  }
+  .yt-link {
+    margin-top: 0.6rem;
+    font-size: var(--fs-sm);
+    color: var(--ink-soft);
   }
   .yt-poster,
   .yt :global(.yt-frame) {
@@ -158,7 +168,7 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`;
   }
   .yt.is-loading :global(.yt-frame) {
     position: absolute;
-    inset: 0;
+    inset: 0 0 auto;
     opacity: 0;
   }
   .yt.is-loading .yt-poster {

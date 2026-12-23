@@ -13,7 +13,8 @@ import { responsive } from '../lib/images';
 import { cardImage } from '../lib/og';
 import { useTranslations, formatMonth } from '../i18n';
 import { site } from '../config/site';
-import { tidyTitle, titleHtml } from '../lib/text';
+import { hasHighLetters, noPlaceholder, richHtml, tidyTitle, titleHtml } from '../lib/text';
+import { THEMEN } from '../lib/themen';
 import { galleryNeighbourLw, galleryNeighbourRatio, pageTitleLw } from '../lib/titlewidths';
 
 export interface Props {
@@ -23,14 +24,25 @@ export interface Props {
 const { gallery } = Astro.props;
 const t = useTranslations();
 const { prev, next } = await getNeighbours(gallery);
+// Aus dem gefilterten Archiv (?thema=…): je Thema dieses Albums eigene Nachbarn, unsichtbar mitgeliefert; das Skript
+// unten zeigt die passenden (ohne gültiges Thema bleibt die normale Reihenfolge)
+const withThema = (url: string, th: string) => (th ? `${url}?thema=${th}` : url);
+const navs = [{ thema: '', prev, next }];
+if (!gallery.isUnlisted) {
+  for (const { slug } of THEMEN.filter((th) => gallery.themen.includes(th.slug))) {
+    navs.push({ thema: slug, ...(await getNeighbours(gallery, slug)) });
+  }
+}
 // gemeinsame Titelgrößen (13.12.2026): breitestes Wort aller Titel dieser Art
 const nbLw = await galleryNeighbourLw();
 const nbRatio = await galleryNeighbourRatio();
 const h1Lw = await pageTitleLw();
 const og = cardImage(`album/${gallery.slug}`, gallery.cover.alt);
 const absUrl = new URL(gallery.url, Astro.site ?? site.url).href;
-const hasBody = Boolean(gallery.entry.body?.trim());
+const hasBody = Boolean(noPlaceholder(gallery.entry.body).trim());
 const { Content } = hasBody ? await render(gallery.entry) : { Content: null };
+const { rendered } = gallery.entry;
+const bodyHtml = hasBody && rendered && !rendered.html.includes('__ASTRO_IMAGE_') ? richHtml(rendered.html) : undefined;
 
 // Strukturierte Daten nur für öffentliche Galerien
 const jsonLd = gallery.isUnlisted
@@ -39,7 +51,7 @@ const jsonLd = gallery.isUnlisted
       '@context': 'https://schema.org',
       '@type': 'ImageGallery',
       name: gallery.title,
-      description: gallery.description,
+      description: gallery.description || undefined,
       url: absUrl,
       dateCreated: gallery.date.toISOString().slice(0, 10),
       ...(gallery.location ? { locationCreated: { '@type': 'Place', name: gallery.location } } : {}),
@@ -65,8 +77,8 @@ const jsonLd = gallery.isUnlisted
 ---
 
 <BaseLayout
-  title={gallery.title}
-  description={gallery.description}
+  textFonts={gallery.description || hasBody ? [400] : []} title={gallery.title}
+  description={gallery.description || undefined}
   image={og}
   noindex={gallery.isUnlisted}
   noReferrer={gallery.isUnlisted}
@@ -86,7 +98,7 @@ const jsonLd = gallery.isUnlisted
           </a>
         )
       }
-      <h1 class="display display-1 display-compact title fit" style={`view-transition-name: gt-${gallery.slug}`}><span class="fit-t" style={`--lw: ${h1Lw}`} set:html={titleHtml(gallery.title)} /></h1>
+      <h1 class:list={['display display-1 display-compact title fit', { 'is-tall': hasHighLetters(gallery.title) }]} style={`view-transition-name: gt-${gallery.slug}`}><span class="fit-t" style={`--lw: ${h1Lw}`} set:html={titleHtml(gallery.title)} /></h1>
       {gallery.showDate && <p class="label muted">{formatMonth(gallery.date)}</p>}
       {gallery.description && <p class="band-lead" set:html={gallery.descriptionHtml} />}
     </header>
@@ -96,11 +108,14 @@ const jsonLd = gallery.isUnlisted
         <div class="g-head container container--wide">
           <div class="intro rise">
             {
-              Content && (
-                <div class="text prose body">
-                  <Content />
-                </div>
-              )
+              Content &&
+                (bodyHtml !== undefined ? (
+                  <div class="text prose body" set:html={bodyHtml} />
+                ) : (
+                  <div class="text prose body">
+                    <Content />
+                  </div>
+                ))
             }
             {/* Kundengalerie mit Download: bleibt oben, danach suchen Kunden zuerst */}
             {/* Seit 23.11.2026 steht der Hinweis „Private Galerie …“ mit im Download-Kasten statt in einem zweiten Kasten
@@ -139,15 +154,38 @@ const jsonLd = gallery.isUnlisted
     </footer>
   </article>
 
-  <NeighbourNav
-    label="Weitere Alben"
-    prevLabel={t.galleries.prev}
-    nextLabel={t.galleries.next}
-    lw={nbLw}
-    ratio={nbRatio}
-    prev={prev && { url: prev.url, title: prev.title, img: { src: prev.cover.src, color: prev.cover.color, lqip: prev.cover.lqip } }}
-    next={next && { url: next.url, title: next.title, img: { src: next.cover.src, color: next.cover.color, lqip: next.cover.lqip } }}
-  />
+  {
+    navs.map((n) => (
+      <div data-nav-thema={n.thema} hidden={Boolean(n.thema)}>
+        <NeighbourNav
+          label="Weitere Alben"
+          prevLabel={t.galleries.prev}
+          nextLabel={t.galleries.next}
+          lw={nbLw}
+          ratio={nbRatio}
+          prev={n.prev && { url: withThema(n.prev.url, n.thema), title: n.prev.title, img: { src: n.prev.cover.src, color: n.prev.cover.color, lqip: n.prev.cover.lqip } }}
+          next={n.next && { url: withThema(n.next.url, n.thema), title: n.next.title, img: { src: n.next.cover.src, color: n.next.cover.color, lqip: n.next.cover.lqip } }}
+        />
+      </div>
+    ))
+  }
+  {/* Sofort beim Aufbau der Seite, also ohne sichtbares Springen: Nachbarn und „Zurück“ zum Thema aus der Adresse */}
+  <script is:inline>
+    (function () {
+      var thema = new URLSearchParams(location.search).get('thema');
+      if (!thema) return;
+      var navs = document.querySelectorAll('[data-nav-thema]');
+      var match = null;
+      for (var i = 0; i < navs.length; i++) if (navs[i].getAttribute('data-nav-thema') === thema) match = navs[i];
+      if (!match) return;
+      for (var j = 0; j < navs.length; j++) navs[j].hidden = navs[j] !== match;
+      var back = document.querySelector('a[data-back]');
+      if (back) {
+        back.setAttribute('href', back.getAttribute('href').replace('/galerien/', '/galerien/?thema=' + encodeURIComponent(thema)));
+        back.setAttribute('data-thema', thema);
+      }
+    })();
+  </script>
 </BaseLayout>
 
 <script>

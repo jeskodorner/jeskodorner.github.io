@@ -6,6 +6,7 @@
  *  - alle internen Links, Bilder, srcsets, Skripte und Styles existieren
  *  - Unlisted-Galerien (/g/…) stehen nicht in der Sitemap und nicht in der Übersicht, haben noindex
  *  - der Familienbereich (/familie/) hat noindex und no-referrer, steht nicht in der Sitemap und ist nirgends verlinkt
+ *  - nirgends steht die Markierung für unfertige Texte (PLATZ…HALTER) – weder in Seiten noch in Meta-Angaben oder Daten
  *  - jede Seite hat Titel, Beschreibung, lang-Attribut und genau eine h1
  *  - Gesamtgröße < 1 GB, keine Datei > 100 MB (Grenzen von GitHub Pages / Git)
  */
@@ -150,6 +151,10 @@ for (const file of htmlFiles) {
 }
 for (const f of sitemapFiles) {
   if ((await fs.readFile(f, 'utf8')).includes('/familie')) errors.push(`${path.basename(f)} enthält den Familienbereich (/familie/)!`);
+}
+// Unfertige Texte dürfen nirgends ausgeliefert werden
+for (const file of files.filter((f) => /\.(html|js|css|json|xml|txt|svg|webmanifest)$/.test(f))) {
+  if (/PLATZ(?:HALTER)/.test(await fs.readFile(file, 'utf8'))) errors.push(`${path.relative(DIST, file)}: enthält eine Unfertig-Markierung (PLATZ…HALTER)`);
 }
 try {
   await fs.access(path.join(DIST, 'robots.txt'));

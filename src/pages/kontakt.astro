@@ -10,7 +10,7 @@ import { useTranslations } from '../i18n';
 const t = useTranslations();
 ---
 
-<BaseLayout title={t.contact.title} description={`Kontakt zu ${site.name}: E-Mail und Instagram.`} image={cardImage('kontakt')}>
+<BaseLayout title={t.contact.title} textFonts={[500]} description={`Kontakt zu ${site.name}: E-Mail und Instagram.`} image={cardImage('kontakt')}>
   <section class="container container--wide head">
     <h1 class="display display-1">{t.contact.title}</h1>
     <p class="lead muted">{t.contact.intro}</p>

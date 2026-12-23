@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { noPlaceholder } from './lib/text';
 
 /** Optionale manuelle EXIF-Angaben – überschreiben die automatisch ausgelesenen Werte. */
 const exifOverride = z
@@ -18,7 +19,12 @@ const exifOverride = z
 
 /** Leere Felder aus dem CMS (Pages CMS schreibt bei leeren Feldern "" oder null) wie „nicht angegeben“ behandeln –
  *  sonst brächen z. B. ein leerer Link oder ein leerer Ausschnitt den Build ab (seit 22.11.2026). */
-const empty = (v: unknown) => (v === '' || v === null ? undefined : v);
+const empty = (v: unknown) => {
+  if (v === null) return undefined;
+  // Unfertig-Markierungen (noch nicht geschriebene Texte) zählen wie leer (seit 23.12.2026)
+  const t = typeof v === 'string' ? noPlaceholder(v) : v;
+  return t === '' ? undefined : t;
+};
 const opt = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(empty, schema.optional());
 
 const IMAGE_FILE = /^[a-z0-9][a-z0-9._-]*\.(jpe?g|png|webp|avif)$/i;
@@ -34,14 +40,17 @@ const galleryImage = z
         error: 'Ungültiger Dateiname. Erlaubt: Kleinbuchstaben, Ziffern, - _ . und .jpg/.png/.webp/.avif',
       }),
     ),
-    /** Pflicht: Beschreibung des Bildinhalts für Screenreader und Suchmaschinen */
-    alt: z
-      .string({ error: 'Alt-Text fehlt (Feld "alt").' })
-      .trim()
-      .min(3, { error: 'Alt-Text fehlt oder ist zu kurz (Feld "alt").' })
-      .refine((v) => !/^(todo|tbd|xxx)\b/i.test(v), {
-        error: 'Alt-Text ist noch ein Platzhalter (TODO).',
-      }),
+    /** Beschreibung des Bildinhalts für Screenreader und Suchmaschinen. Leer: seit 23.12.2026 entsteht beim Bauen eine
+     *  grobe Standard-Beschreibung (src/lib/galleries.ts) */
+    alt: z.preprocess(
+      (v) => empty(v) ?? '',
+      z
+        .string()
+        .trim()
+        .refine((v) => !/^(todo|tbd|xxx)\b/i.test(v), {
+          error: 'Alt-Text ist noch ein Platzhalter (TODO).',
+        }),
+    ),
     caption: opt(z.string()),
     /** Link zum hochauflösenden Original beim externen Anbieter */
     originalUrl: opt(
@@ -87,8 +96,8 @@ const galleries = defineCollection({
         error: 'Datum fehlt oder ist ungültig (Format: 2026-10-22).',
       }),
       location: opt(z.string()),
-      /** Kurzbeschreibung (Kacheln, Suchmaschinen, Vorschau beim Teilen) */
-      description: z.string().min(1, { error: 'Beschreibung fehlt.' }).max(300),
+      /** Kurzbeschreibung (Kacheln, Suchmaschinen, Vorschau beim Teilen); darf leer sein */
+      description: z.preprocess((v) => empty(v) ?? '', z.string().max(300)),
       /** Dateiname des Titelbilds; leer = erstes Bild */
       cover: opt(z.string()),
       /** Fotos der „Mappe“ (Vorschau im Portfolio, nur Alben aus dem Portfolio), Dateinamen in Reihenfolge.
@@ -268,32 +277,12 @@ const films = defineCollection({
       })
       .strict()
       .superRefine((f, ctx) => {
-        if (f.still && (!f.stillAlt || f.stillAlt.length < 3)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['stillAlt'],
-            message: 'Alt-Text für das Standbild fehlt (stillAlt).',
-          });
-        }
+        // Fehlende Bildbeschreibungen ergänzt filmAlt (src/lib/films.ts)
         if (f.video && !f.still) {
           ctx.addIssue({
             code: 'custom',
             path: ['still'],
             message: 'Zum Video fehlt ein Standbild (still) – es steht in der Übersicht und solange das Video lädt.',
-          });
-        }
-        if (f.poster && (!f.posterAlt || f.posterAlt.length < 3)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['posterAlt'],
-            message: 'Alt-Text für das Filmplakat fehlt (posterAlt).',
-          });
-        }
-        if (f.cover && (!f.coverAlt || f.coverAlt.length < 3)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['coverAlt'],
-            message: 'Alt-Text für das Vorschaubild fehlt (coverAlt).',
           });
         }
       }),
@@ -345,7 +334,7 @@ const pages = defineCollection({
           )
           .default([]),
       ),
-      gear: z.preprocess(empty, z.array(z.string()).default([])),
+      gear: z.preprocess(empty, z.array(z.string()).default([]).transform((a) => a.map(noPlaceholder).filter(Boolean))),
     })
     .strict(),
 });

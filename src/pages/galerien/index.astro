@@ -75,7 +75,7 @@ const hero = c0
   : undefined;
 ---
 
-<BaseLayout title={t.galleries.title} description={t.galleries.intro} image={og} preload={hero}>
+<BaseLayout title={t.galleries.title} textFonts={[500]} description={t.galleries.intro} image={og} preload={hero}>
   <section class="container container--wide head">
     <h1 class="display display-1">{t.galleries.title}</h1>
     <p class="lead muted rise">{t.galleries.intro}</p>
@@ -89,8 +89,7 @@ const hero = c0
       <div class="container container--wide filter-wrap">
         <button
           type="button"
-          class="label filter-toggle"
-          hidden
+          class="label filter-toggle js-only"
           aria-label="Nach Thema filtern"
           aria-expanded="false"
           aria-controls="filter-panel"
@@ -98,7 +97,7 @@ const hero = c0
           <svg class="filter-icon" width="1.5em" height="1.5em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
             <path d="M3 6.5h18M6.5 12h11M10 17.5h4" />
           </svg>
-          <span class="filter-current" data-filter-current></span>
+          <span class="filter-current" data-filter-current data-alle>Filter</span>
         </button>
         <div class="filter-panel" id="filter-panel">
           <div class="filter-panel-in">
@@ -112,12 +111,28 @@ const hero = c0
             </div>
           </div>
         </div>
+        {/* Ohne JavaScript: Die Themen stehen offen da, als Auswahlknöpfe, die allein mit CSS filtern (:has). Ohne
+            Filter gilt wie sonst „Alle“; bei einem Thema die automatische Anordnung. */}
         <noscript>
-          <style>
-            .filter-panel {
-              display: none;
-            }
-          </style>
+          <fieldset class="filter filter-nojs">
+            <legend class="visually-hidden">Nach Thema filtern</legend>
+            {[{ slug: '', label: 'Alle' }, ...themen].map((th) => (
+              <label class="label filter-btn">
+                <input class="visually-hidden" type="radio" name="thema" data-nojs={th.slug} checked={!th.slug} />
+                <span>{th.label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <style
+            is:inline
+            set:html={'.filter-panel{display:none}' +
+              themen
+                .map((th) => {
+                  const on = `body:has([data-nojs="${th.slug}"]:checked)`;
+                  return `${on} .card-item:not([data-themen~="${th.slug}"]),${on} .cards:not(:has([data-themen~="${th.slug}"])),${on} [data-arch-grid],${on} [data-arch-unplaced]{display:none}${on} [data-arch-auto][hidden]{display:block!important}`;
+                })
+                .join('')}
+          />
         </noscript>
       </div>
     )
@@ -281,6 +296,12 @@ const hero = c0
             for (var i = 0; i < items.length; i++) {
               var show = !slug || (' ' + (items[i].getAttribute('data-themen') || '') + ' ').indexOf(' ' + slug + ' ') >= 0;
               items[i].hidden = !show;
+              // Karten im gefilterten Archiv verlinken mit ?thema, damit man im Album innerhalb des Themas blättert
+              var link = items[i].querySelector('a.card');
+              if (link) {
+                var base = link.getAttribute('href').split('?')[0];
+                link.setAttribute('href', slug ? base + '?thema=' + slug : base);
+              }
               if (show) visible.push(items[i]);
             }
             list.hidden = visible.length === 0;
@@ -326,9 +347,7 @@ const hero = c0
     if (!open && focus) toggle.focus();
   };
   if (toggle && wrap) {
-    // mit JavaScript: Themen zugeklappt, nur das Symbol (ohne JavaScript bleiben die Knöpfe sichtbar, s. noscript)
-    wrap.classList.add('is-js');
-    toggle.hidden = false;
+    // mit JavaScript sind die Themen von Anfang an zugeklappt (CSS: html.js), ohne bleiben die Knöpfe sichtbar
     toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') setOpen(false, true);
@@ -417,9 +436,6 @@ const hero = c0
     gap: 0.6em;
     -webkit-tap-highlight-color: transparent;
   }
-  .filter-toggle[hidden] {
-    display: none;
-  }
   .filter-icon {
     flex: none;
   }
@@ -448,7 +464,7 @@ const hero = c0
     overflow: hidden;
     min-height: 0;
   }
-  .filter-wrap.is-js .filter-panel {
+  :global(html.js) .filter-wrap .filter-panel {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
@@ -458,7 +474,7 @@ const hero = c0
       opacity 200ms ease,
       visibility 0s linear 200ms;
   }
-  .filter-wrap.is-js.is-open .filter-panel {
+  :global(html.js) .filter-wrap.is-open .filter-panel {
     grid-template-rows: 1fr;
     opacity: 1;
     visibility: visible;
@@ -467,14 +483,31 @@ const hero = c0
       opacity 200ms ease,
       visibility 0s;
   }
-  .filter-wrap.is-js.is-open .filter {
+  :global(html.js) .filter-wrap.is-open .filter {
     padding-top: 0.5rem;
   }
   @media (prefers-reduced-motion: reduce) {
-    .filter-wrap.is-js .filter-panel,
-    .filter-wrap.is-js.is-open .filter-panel {
+    :global(html.js) .filter-wrap .filter-panel,
+    :global(html.js) .filter-wrap.is-open .filter-panel {
       transition: none;
     }
+  }
+  .filter-nojs {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .filter-nojs label {
+    cursor: pointer;
+  }
+  .filter-nojs input:checked + span {
+    text-decoration: underline;
+    text-decoration-thickness: 0.12em;
+    text-underline-offset: 0.35em;
+  }
+  .filter-nojs label:has(:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
   }
   .filter {
     display: flex;

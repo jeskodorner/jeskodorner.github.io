@@ -3,6 +3,7 @@
  * <name> ist der Dateiname in src/content/films/ ohne .md.
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { linkHtml, noPlaceholder, plainText, repairMdLinks } from './text';
 
 export type Film = CollectionEntry<'films'>;
 
@@ -19,7 +20,7 @@ export const filmUrl = (f: Film) => `/film/${f.id}/`;
  *  „Plakat zum Film „Titel““ – so hat jedes Bild eine, auch frisch im CMS hochgeladene. */
 export function filmAlt(f: Film, kind: 'poster' | 'still' | 'cover'): string {
   const own = String((kind === 'poster' ? f.data.posterAlt : kind === 'cover' ? f.data.coverAlt : f.data.stillAlt) ?? '').trim();
-  if (own.length >= 3 && !/^\[PLATZHALTER\]$/i.test(own)) return own;
+  if (own.length >= 3) return own;
   const title = String(f.data.title).replace(/\s*\n\s*/g, ' ').trim();
   return kind === 'poster' ? `Plakat zum Film „${title}“` : `Standbild aus dem Film „${title}“`;
 }
@@ -43,14 +44,21 @@ export function filmTags(f: Film): string[] {
   return tags;
 }
 
-/** Kurztext für die Übersicht: `summary`, sonst der erste Absatz des Textes (ohne Markdown-Zeichen) */
-export function filmTeaser(f: Film): string {
-  if (f.data.summary) return f.data.summary;
-  const first = (f.body ?? '').trim().split(/\n\s*\n/)[0] ?? '';
-  return first
+/** Kurztext: `summary`, sonst der erste Absatz des Textes. Links bleiben als [Text](https://…) bzw. <a href> */
+function teaserSource(f: Film): string {
+  if (f.data.summary) return repairMdLinks(f.data.summary);
+  const first = noPlaceholder(f.body).trim().split(/\n\s*\n/)[0] ?? '';
+  return repairMdLinks(first)
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`#>]/g, '')
+    .replace(/^\s*(#+|>)\s*/gm, '')
+    .replace(/\*\*|__|`/g, '')
+    .replace(/\\$/gm, '')
+    .replace(/\\([[\]()*_#.!-])/g, '$1')
     .replace(/\s+/g, ' ')
     .trim();
 }
+
+/** Kurztext als reiner Text (Suchmaschinen, Teilen, Editor); leer = '' */
+export const filmTeaser = (f: Film) => plainText(teaserSource(f));
+/** Kurztext für die Übersicht, mit Links */
+export const filmTeaserHtml = (f: Film) => linkHtml(teaserSource(f));

@@ -71,11 +71,12 @@
    500), 700 und 400 kursiv. Seit 15.12.2026 – erst Libre Franklin (zu steif), am selben Tag kurz Alegreya mit Serifen
    (Jesko: „zu doll artsy“). Knöpfe, Etiketten, Datum bleiben Libre Franklin. Gemessen: x-Höhe Alegreya Sans 0,461 /
    Libre Franklin 0,53 → size-adjust 115 %, damit die Texte so groß wirken wie vorher; Zeilenwerte wie Libre Franklin
-   (0,97 / 0,25, geteilt durch 1,15). */
+   (0,97 / 0,25, geteilt durch 1,15). font-display: block und Vorladen von 500/400 (seit 23.12.2026): kein Sprung von einer
+   Ersatzschrift. */
 @font-face {
   font-family: 'Alegreya Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 400;
   size-adjust: 115%;
   ascent-override: 84.3%;
@@ -88,7 +89,7 @@
 @font-face {
   font-family: 'Alegreya Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 500;
   size-adjust: 115%;
   ascent-override: 84.3%;
@@ -101,7 +102,7 @@
 @font-face {
   font-family: 'Alegreya Sans';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 700;
   size-adjust: 115%;
   ascent-override: 84.3%;
@@ -114,7 +115,7 @@
 @font-face {
   font-family: 'Alegreya Sans';
   font-style: italic;
-  font-display: swap;
+  font-display: block;
   font-weight: 400;
   size-adjust: 115%;
   ascent-override: 84.3%;
@@ -130,6 +131,8 @@
    @fontsource-variable/climate-crisis 5.3.1, Zeichensatz latin. Seit 12.12.2026 die Schrift der ganzen Seite für Name und
    Titel (vorher Migha Black für den Namen, Melodrama für Titel; Melodrama bleibt für kleine Kartentitel, siehe
    src/styles/melt.css). Wie stark ein Text „schmilzt“, regelt src/styles/melt.css.
+   font-display: block (seit 23.12.2026): bis die Datei da ist, steht nichts da statt einer anderen Schrift
+   (sie wird im Kopf vorgeladen).
    Zwei Familien aus derselben Datei, damit die sehr breite Schrift über size-adjust verkleinert wird (Schriftgröße,
    Zeilenhöhe und Layout der Seite bleiben unverändert): „Climate Crisis“ für den Namen (JESKO DORNER, Migha Black
    ist 5,90 Schrifthöhen breit, Climate Crisis 11,02 → 53,5 %), „Climate Crisis Titel“ für Titel und Menü (64 %; bis
@@ -137,7 +140,7 @@
 @font-face {
   font-family: 'Climate Crisis';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 400;
   size-adjust: 53.5%;
   src: url('../assets/fonts/climate-crisis-latin-variable.woff2') format('woff2-variations');
@@ -145,7 +148,7 @@
 @font-face {
   font-family: 'Climate Crisis Titel';
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   font-weight: 400;
   size-adjust: 64%;
   src: url('../assets/fonts/climate-crisis-latin-variable.woff2') format('woff2-variations');
