@@ -6,7 +6,7 @@
  * Höhe = Bildhöhe der Reihe in Zellen + Platz für die Beschriftung. Ganzbreite Karten (Archiv) stehen allein.
  */
 
-const COLS = 12;
+import { OLD_COLS as COLS } from './raster';
 /** Breite des Seiteninhalts bei 1440 px (Näherung, ohne Seitenrand) */
 const W = 1224;
 
@@ -96,6 +96,7 @@ function rows(cards: PageCard[], row: number): PageCard[][] {
   return out;
 }
 
+/** Die Näherung rechnet grob in 12er-Kästchen (Datei ohne "spalten", wird beim Lesen umgerechnet) */
 /** Kacheln (nach Seitenart `key`: Archiv „album“, Film „film“); `cap` = Platz der Beschriftung in Zellen */
 export function pageAutoLayout(groups: RowGroup[], key: 'album' | 'film', cap: number) {
   const kacheln: Record<string, unknown>[] = [];

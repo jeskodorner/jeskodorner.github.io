@@ -1,35 +1,48 @@
 /**
- * Layout-Editor auf /gestalten/ (siehe pages/gestalten.astro): Alben wählen, Fotos aufs 12er-Raster ziehen, Größe und
- * Ausschnitt ändern, Fotokreisel anlegen, Handy-Vorschau, Rückgängig, Speichern über GitHub.
+ * Layout-Editor auf /gestalten/ (siehe pages/gestalten.astro): Alben wählen, Fotos aufs Raster (120 Schritte, lib/raster.ts)
+ * ziehen, Größe, Seitenverhältnis und Ausschnitt ändern, mehrere Kacheln ausrichten, Muster (lib/muster.ts), eigene
+ * Handy-Sortierung, Rückgängig, Speichern über GitHub.
  * Rechenlogik: model.ts, GitHub: github.ts, PIN-Sperre: gate.ts.
- * Seit 16.12.2026: Gespeichertes bleibt sichtbar (Stand im Speicher und in localStorage, bis der Bau der Website neuer ist),
- * Alben ohne eigenes Layout zeigen ihre jetzige Anordnung (aus lib/auto-layout.ts), Fotos tauschen durch Darüberziehen.
+ * Gespeichertes bleibt sichtbar (Stand im Speicher und in localStorage, bis der Bau der Website neuer ist), Alben ohne
+ * eigenes Layout zeigen ihre jetzige Anordnung (aus lib/auto-layout.ts), Fotos tauschen durch Darüberziehen.
  */
 import {
   COLS,
-  GAP_RATIO,
+  STEP,
+  align,
   bottomOf,
   clamp,
   clone,
-  collides,
   firstFree,
   fitSize,
+  fits,
   format,
   formatPage,
   isKreisel,
+  isVideo,
   mobileRows,
   nearestFree,
   overlapping,
+  phoneItems,
+  ratioValue,
+  resize,
   sanitize,
   sanitizePage,
+  snapLines,
+  snapTo,
   startSize,
-  suggest,
+  VERHAELTNISSE,
+  type Align,
   type BildKachel,
   type Foto,
+  type Handle,
   type Kachel,
   type KreiselKachel,
   type PageKind,
+  type Stand,
 } from './model';
+import { MUSTER, avoid, muster, type MusterKey } from '../../lib/muster';
+import { GAP_RATIO, MIN_SIZE, OLD_COLS, entryFor, heightFor, phoneOrder, phonePlaces, widthFor, type PhoneEntry, type Pos } from '../../lib/raster';
 import { clearToken, failText, getToken, readFile, removeFile, setToken, writeFile } from './github';
 
 interface Album {
@@ -37,6 +50,8 @@ interface Album {
   titel: string;
   portfolio: boolean;
   mappe: string | null;
+  /** Vorrangfotos („Große Fotos“) */
+  gross?: string[];
   fotos: Foto[];
   layout: unknown;
   /** Automatische Anordnung wie im Portfolio (nur Alben im Portfolio), im Layout-Format */
@@ -86,30 +101,46 @@ const seiten: Album[] = (data.seiten ?? []).map((sp) => ({
 }));
 /** Karte, die Seite und Layout gemeinsam haben: Abstand der Beschriftung in Zellen (Archiv 1, Film 2) */
 const capCells = (a: Album | undefined) => (a?.page === 'film' ? 2 : a?.page === 'archiv' ? 1 : 0);
-const MIN_ROWS = 12;
+const MIN_ROWS = 12 * STEP;
+/** Ab so vielen Pixeln Abstand rastet eine Kante ein */
+const SNAP_PX = 7;
 
 // ---------- Zustand ----------
 let album: Album | undefined;
 let fotos = new Map<string, Foto>();
 let tiles: Kachel[] = [];
+/** Eigene Handy-Sortierung; null = automatisch */
+let handy: PhoneEntry[] | null = null;
 let baseline = '';
-let past: Kachel[][] = [];
-let future: Kachel[][] = [];
-let selId: number | null = null;
+interface Schritt {
+  tiles: Kachel[];
+  handy: PhoneEntry[] | null;
+}
+let past: Schritt[] = [];
+let future: Schritt[] = [];
+/** Ausgewählte Kacheln (die erste gibt beim Angleichen das Maß vor) */
+let sel: number[] = [];
 let view: 'computer' | 'handy' = 'computer';
 let focusMode = false;
+let showGrid = true;
 let picked = new Set<string>();
 let busy = false;
 let idCounter = 1;
 const nextId = () => idCounter++;
 /** Alben, für die der Stand von GitHub schon geprüft wurde */
 const checked = new Set<string>();
-/** Zeigt das Album gerade die automatische Anordnung (noch nichts verändert/gespeichert)? */
-let isAuto = false;
-/** Speicherformat / Prüfung je nach Art: Album (Fotos, Kreisel) oder Seite (Karten) */
-const fmt = (t: Kachel[]) => (album?.page ? formatPage(t, album.page) : format(t));
-const sanitizeFor = (a: Album, raw: unknown) =>
-  a.page ? sanitizePage(raw, a.page, new Set(a.fotos.map((f) => f.bild)), nextId) : sanitize(raw, new Set(a.fotos.map((f) => f.bild)), nextId);
+/** Die automatische Anordnung, mit der das Album geöffnet wurde (null = es hat ein eigenes Computer-Layout) */
+let autoText: string | null = null;
+/** Die gespeicherte Datei enthält nur die Handy-Sortierung */
+let phoneOnly = false;
+const computerIsAuto = () => autoText !== null && format(tiles) === autoText;
+/** Inhalt der Datei, wie er jetzt gespeichert würde: ohne eigenes Computer-Layout nur die Handy-Sortierung */
+const fmt = () => {
+  if (album?.page) return formatPage(tiles, album.page);
+  return format(computerIsAuto() && (handy || phoneOnly) ? [] : tiles, handy);
+};
+const read = (a: Album, raw: unknown): Stand =>
+  a.page ? { ...sanitizePage(raw, a.page, new Set(a.fotos.map((f) => f.bild)), nextId), handy: null } : sanitize(raw, a.fotos, nextId);
 
 // ---------- Gemerkter Stand ----------
 // Nach dem Speichern dauert es einige Minuten, bis die Website neu gebaut ist. Solange steckt in dieser Seite noch der alte
@@ -154,34 +185,36 @@ const hasLayout = (a: Album) => layoutOf(a) != null;
 const clock = (t: number) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
 // ---------- Geometrie ----------
+/** Ein altes Kästchen (1/12) in Pixeln, der Bildabstand und ein Schritt (1/120) */
 let cell = 60;
 let gap = 10;
-let pitch = 70;
+let unit = 7;
 const stage = $<HTMLDivElement>('ge-stage');
 const scroller = $<HTMLDivElement>('ge-scroll');
 
 function measure() {
   const w = stage.clientWidth || 600;
-  cell = w / (COLS + (COLS - 1) * GAP_RATIO);
+  cell = w / (OLD_COLS + (OLD_COLS - 1) * GAP_RATIO);
   gap = cell * GAP_RATIO;
-  pitch = cell + gap;
+  unit = (w + gap) / COLS;
+  const pitch = unit * STEP;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pitch}" height="${pitch}"><rect x=".5" y=".5" width="${cell - 1}" height="${cell - 1}" rx="2" fill="rgba(241,235,225,.035)" stroke="rgba(241,235,225,.13)"/></svg>`;
-  stage.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  stage.style.backgroundImage = showGrid ? `url("data:image/svg+xml,${encodeURIComponent(svg)}")` : 'none';
   stage.style.backgroundSize = `${pitch}px ${pitch}px`;
   stage.style.setProperty('--cap', `${capPx()}px`);
 }
-const rectPx = (p: { x: number; y: number; b: number; h: number }) => ({
-  left: (p.x - 1) * pitch,
-  top: (p.y - 1) * pitch,
-  width: p.b * cell + (p.b - 1) * gap,
-  height: p.h * cell + (p.h - 1) * gap,
+const rectPx = (p: Pos) => ({
+  left: (p.x - 1) * unit,
+  top: (p.y - 1) * unit,
+  width: p.b * unit - gap,
+  height: p.h * unit - gap,
 });
 function setStageRows(rows: number) {
-  stage.style.height = `${rows * pitch - gap}px`;
+  stage.style.height = `${rows * unit - gap}px`;
 }
-const rowsFor = (extraBottom = 0) => Math.max(MIN_ROWS, bottomOf(tiles) + 3, extraBottom + 2);
+const rowsFor = (extraBottom = 0) => Math.max(MIN_ROWS, bottomOf(tiles) + 3 * STEP, extraBottom + 2 * STEP);
 
-function place(el: HTMLElement, p: { x: number; y: number; b: number; h: number }) {
+function place(el: HTMLElement, p: Pos) {
   const r = rectPx(p);
   el.style.left = `${r.left}px`;
   el.style.top = `${r.top}px`;
@@ -218,37 +251,34 @@ function ask(text: string, okLabel = 'OK'): Promise<boolean> {
 }
 
 // ---------- Verlauf ----------
-const current = () => fmt(tiles);
-const dirty = () => Boolean(album) && current() !== baseline;
+const dirty = () => Boolean(album) && fmt() !== baseline;
+const snapshot = (): Schritt => ({ tiles: clone(tiles), handy: handy?.map((e) => ({ ...e })) ?? null });
+const state = (s: Schritt) => JSON.stringify([format(s.tiles), s.handy, s.tiles.map((t) => [t.fest, t.verhaeltnis, (t as BildKachel).titelbild])]);
 
 /** Änderung übernehmen: `before` ist der Stand vor der Änderung */
-function pushHistory(before: Kachel[]) {
+function pushHistory(before: Schritt) {
+  if (state(before) === state({ tiles, handy })) return;
   past.push(before);
   if (past.length > 100) past.shift();
   future = [];
 }
 function change(fn: () => void) {
-  const before = clone(tiles);
+  const before = snapshot();
   fn();
   pushHistory(before);
   renderAll();
 }
-function undo() {
-  const p = past.pop();
-  if (!p || view === 'handy') return;
-  future.push(clone(tiles));
-  tiles = p;
-  if (selId !== null && !tiles.some((t) => t.id === selId)) selId = null;
+function restore(from: Schritt[], to: Schritt[]) {
+  const p = from.pop();
+  if (!p) return;
+  to.push(snapshot());
+  tiles = p.tiles;
+  handy = p.handy;
+  sel = sel.filter((id) => tiles.some((t) => t.id === id));
   renderAll();
 }
-function redo() {
-  const n = future.pop();
-  if (!n || view === 'handy') return;
-  past.push(clone(tiles));
-  tiles = n;
-  if (selId !== null && !tiles.some((t) => t.id === selId)) selId = null;
-  renderAll();
-}
+const undo = () => restore(past, future);
+const redo = () => restore(future, past);
 
 // ---------- Albumliste ----------
 const listEl = $('ge-album-list');
@@ -297,32 +327,33 @@ async function openAlbum(a: Album) {
   album = a;
   fotos = new Map(a.fotos.map((f) => [f.bild, f]));
   picked = new Set(a.fotos.map((f) => f.bild));
-  past = [];
-  future = [];
-  selId = null;
-  const r = tilesFor(a);
-  tiles = r.kacheln;
-  isAuto = r.auto;
-  baseline = fmt(tiles);
-  say(r.warnings[0] ?? '');
+  seed = 1;
+  lastMuster = undefined;
+  say(load(a)[0] ?? '');
   renderAll();
+  for (const cb of albumListeners) cb();
   void refreshFromGithub(a);
 }
 
-/** Kacheln eines Albums: sein Layout; ohne Layout (oder ohne gültige Kachel) die Anordnung, die die Website jetzt zeigt */
-function tilesFor(a: Album): { kacheln: Kachel[]; warnings: string[]; auto: boolean } {
+/** Stand des Albums in den Editor laden: sein Layout; ohne Computer-Layout die Anordnung, die die Website jetzt zeigt */
+function load(a: Album): string[] {
   const eff = layoutOf(a);
-  let warnings: string[] = [];
-  if (eff != null) {
-    const r = sanitizeFor(a, eff);
-    if (r.kacheln.length) return { ...r, auto: false };
-    warnings = r.warnings;
+  const own = eff != null ? read(a, eff) : undefined;
+  handy = own?.handy ?? null;
+  past = [];
+  future = [];
+  sel = [];
+  if (own?.kacheln.length) {
+    tiles = own.kacheln;
+    autoText = null;
+    phoneOnly = false;
+  } else {
+    tiles = a.auto ? read(a, a.auto).kacheln : [];
+    autoText = tiles.length ? format(tiles) : null;
+    phoneOnly = Boolean(handy);
   }
-  if (a.auto) {
-    const r = sanitizeFor(a, a.auto);
-    if (r.kacheln.length) return { kacheln: r.kacheln, warnings, auto: true };
-  }
-  return { kacheln: [], warnings, auto: false };
+  baseline = fmt();
+  return own?.warnings ?? [];
 }
 
 /**
@@ -357,31 +388,20 @@ async function refreshFromGithub(a: Album) {
   }
   checked.add(a.folder);
   let parsed: unknown = null;
-  let ghTiles: Kachel[] = [];
   if (r.value) {
     try {
       parsed = JSON.parse(r.value.text);
     } catch {
       return;
     }
-    ghTiles = sanitizeFor(a, parsed).kacheln;
   }
-  const ghText = ghTiles.length ? fmt(ghTiles) : '';
-  if (ghText === (isAuto || !tiles.length ? '' : baseline)) return; // gleicher Stand wie angezeigt
-  if (ghTiles.length) {
-    tiles = ghTiles;
-    isAuto = false;
-    remember(a, parsed, 'github', ghSha);
-  } else {
-    remember(a, null, 'github', ghSha);
-    const auto = tilesFor(a);
-    tiles = auto.kacheln;
-    isAuto = auto.auto;
-  }
-  baseline = fmt(tiles);
-  past = [];
-  future = [];
-  selId = null;
+  const textOf = (raw: unknown) => {
+    const st = raw == null ? undefined : read(a, raw);
+    return a.page ? formatPage(st?.kacheln ?? [], a.page) : format(st?.kacheln ?? [], st?.handy ?? null);
+  };
+  if (textOf(parsed) === textOf(layoutOf(a))) return; // gleicher Stand wie angezeigt
+  remember(a, parsed, 'github', ghSha);
+  load(a);
   say('Neuerer Stand von GitHub geladen (auf der Website erst in wenigen Minuten sichtbar).', 'ok');
   renderAll();
 }
@@ -390,6 +410,7 @@ async function refreshFromGithub(a: Album) {
 function renderAll() {
   renderAlbums();
   renderToolbar();
+  renderMuster();
   renderStage();
   renderPhone();
   renderTray();
@@ -421,15 +442,16 @@ function renderToolbar() {
   }
   renderNote();
   const edit = Boolean(album) && view === 'computer';
-  $<HTMLButtonElement>('ge-undo').disabled = !edit || !past.length;
-  $<HTMLButtonElement>('ge-redo').disabled = !edit || !future.length;
+  $<HTMLButtonElement>('ge-undo').disabled = !album || !past.length;
+  $<HTMLButtonElement>('ge-redo').disabled = !album || !future.length;
   $<HTMLButtonElement>('ge-suggest').disabled = !edit;
   $<HTMLButtonElement>('ge-carousel').disabled = !edit || Boolean(album?.page);
   $<HTMLButtonElement>('ge-focus-mode').disabled = !edit;
+  $<HTMLButtonElement>('ge-grid').disabled = !edit;
   $<HTMLButtonElement>('ge-save').disabled = !album || busy;
   $<HTMLButtonElement>('ge-reset').disabled = !album || busy;
-  const fm = $<HTMLButtonElement>('ge-focus-mode');
-  fm.setAttribute('aria-pressed', String(focusMode));
+  $('ge-focus-mode').setAttribute('aria-pressed', String(focusMode));
+  $('ge-grid').setAttribute('aria-pressed', String(showGrid));
   for (const [id, v] of [
     ['ge-view-computer', 'computer'],
     ['ge-view-handy', 'handy'],
@@ -453,9 +475,10 @@ function renderNote() {
     if (cls) p.className = cls;
     note.append(p);
   };
-  if (isAuto && !dirty()) {
+  if (computerIsAuto() && !dirty() && !handy) {
     line('Automatische Anordnung – so sieht es gerade auf der Website aus. Sobald du etwas änderst und speicherst, wird es dein eigenes Layout.', 'is-auto');
   }
+  if (computerIsAuto() && handy) line('Eigene Handy-Sortierung; am Computer bleibt das Album automatisch angeordnet.', 'is-auto');
   const m = merk.get(album.folder);
   if (m) {
     const was = m.quelle === 'zuruecksetzen' ? 'Zurückgesetzt' : m.quelle === 'github' ? 'Von GitHub geladen' : 'Gespeichert';
@@ -482,12 +505,24 @@ const capPx = () => (album?.page ? Math.max(capCells(album) * cell, album.page =
 
 // ---------- Arbeitsfläche ----------
 const bad = () => overlapping(tiles);
+const HANDLES: Handle[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
+/** Stummes Video in Schleife mit Standbild */
+function videoEl(f: Foto) {
+  const v = document.createElement('video');
+  v.src = f.video!;
+  if (f.thumb) v.poster = f.gross;
+  v.muted = v.loop = v.autoplay = v.playsInline = true;
+  v.draggable = false;
+  return v;
+}
 
 function tileEl(t: Kachel, badSet: Set<number>): HTMLDivElement {
   const el = document.createElement('div');
   el.className = 'ge-tile';
   el.dataset.id = String(t.id);
-  if (t.id === selId) el.classList.add('is-selected');
+  if (sel.includes(t.id)) el.classList.add('is-selected');
+  if (t.fest) el.classList.add('is-locked');
   if (badSet.has(t.id)) el.classList.add('is-bad');
   place(el, t);
   if (isKreisel(t)) {
@@ -515,6 +550,15 @@ function tileEl(t: Kachel, badSet: Set<number>): HTMLDivElement {
     tag.className = 'ge-kreisel-tag';
     tag.textContent = `Fotokreisel · ${t.kreisel.length} ${t.kreisel.length === 1 ? 'Foto' : 'Fotos'}`;
     el.append(tag);
+  } else if (t.video) {
+    const foto = fotos.get(t.bild)!;
+    const v = videoEl(foto);
+    const f = fokusOf(t);
+    v.style.objectPosition = `${f[0]}% ${f[1]}%`;
+    const tag = document.createElement('span');
+    tag.className = 'ge-kreisel-tag';
+    tag.textContent = 'Video';
+    el.append(v, tag);
   } else {
     const foto = fotos.get(t.bild);
     const img = new Image();
@@ -547,10 +591,22 @@ function tileEl(t: Kachel, badSet: Set<number>): HTMLDivElement {
   del.title = 'Entfernen (Entf)';
   del.setAttribute('aria-label', 'Kachel entfernen');
   del.textContent = '×';
-  const grip = document.createElement('span');
-  grip.className = 'ge-grip';
-  grip.title = 'Größe ändern';
-  el.append(del, grip);
+  el.append(del);
+  if (t.fest) {
+    const lock = document.createElement('span');
+    lock.className = 'ge-lock-tag';
+    lock.textContent = 'gesperrt';
+    el.append(lock);
+    del.remove();
+  } else if (sel.length < 2) {
+    for (const h of HANDLES) {
+      const grip = document.createElement('span');
+      grip.className = `ge-grip ge-grip--${h}`;
+      grip.dataset.h = h;
+      grip.title = 'Größe ändern';
+      el.append(grip);
+    }
+  }
   return el;
 }
 
@@ -568,73 +624,206 @@ function renderStage() {
 }
 
 function updateSelectionClasses() {
-  for (const el of stage.querySelectorAll<HTMLElement>('.ge-tile')) el.classList.toggle('is-selected', el.dataset.id === String(selId));
+  const badSet = bad();
+  for (const el of stage.querySelectorAll<HTMLElement>('.ge-tile')) {
+    const t = tiles.find((k) => k.id === Number(el.dataset.id));
+    // Griffe hängen an der Auswahl: die Kachel neu aufbauen (das Element bleibt, damit ein Ziehen weiterläuft)
+    if (t) el.replaceChildren(...tileEl(t, badSet).childNodes);
+    el.classList.toggle('is-selected', sel.includes(Number(el.dataset.id)));
+  }
   renderSide();
 }
-function select(id: number | null) {
-  selId = id;
+function select(ids: number[]) {
+  sel = ids;
   updateSelectionClasses();
 }
-const selected = () => tiles.find((t) => t.id === selId);
+const selection = () => sel.map((id) => tiles.find((t) => t.id === id)).filter((t): t is Kachel => Boolean(t));
+const selected = () => (sel.length === 1 ? selection()[0] : undefined);
 
-// ---------- Handy-Vorschau ----------
+// ---------- Handy: Vorschau und eigene Sortierung ----------
+const phoneData = () => phoneItems(tiles, new Set(album?.gross ?? []));
+
+/** Sortierung als Liste zum Ändern (ohne eigene: die automatische als Ausgangspunkt) */
+function phoneEntries(): PhoneEntry[] {
+  const { items } = phoneData();
+  return phoneOrder(items, handy).map((o) => entryFor(items[o.i]!, o.breite, o.aus));
+}
+function editPhone(fn: (list: PhoneEntry[]) => void) {
+  change(() => {
+    const list = phoneEntries();
+    fn(list);
+    handy = list;
+  });
+}
+const move = <T>(list: T[], from: number, to: number) => list.splice(to, 0, ...list.splice(from, 1));
+
+function phonePic(t: Kachel): HTMLElement {
+  if (isKreisel(t)) {
+    const s = document.createElement('div');
+    s.className = 'ge-phone-strip';
+    for (const f of t.kreisel) {
+      const img = new Image();
+      img.src = fotos.get(f)?.thumb ?? '';
+      img.alt = '';
+      s.append(img);
+    }
+    return s;
+  }
+  const img = new Image();
+  img.src = album?.page ? tileFoto(t).src : (fotos.get(t.bild)?.gross ?? '');
+  img.alt = '';
+  const f = fokusOf(t);
+  img.style.objectPosition = `${f[0]}% ${f[1]}%`;
+  return img;
+}
+
 function renderPhone() {
   const wrap = $('ge-phone-wrap');
   const on = Boolean(album) && view === 'handy';
   wrap.hidden = !on;
   if (!on) return;
   const phone = $('ge-phone');
+  const rows = $('ge-phone-list');
   phone.textContent = '';
-  const W = 360 - 24 - 12; // innere Breite (Rahmen und Innenabstand abgezogen)
-  const makeImg = (file: string, big: boolean, fokus?: [number, number]) => {
-    const img = new Image();
-    const f = fotos.get(file);
-    img.src = big ? (f?.gross ?? '') : (f?.thumb ?? '');
-    img.alt = '';
-    if (fokus) img.style.objectPosition = `${fokus[0]}% ${fokus[1]}%`;
-    return img;
-  };
-  const tileDiv = (t: BildKachel | KreiselKachel) => {
-    if (isKreisel(t)) {
-      const s = document.createElement('div');
-      s.className = 'ge-phone-strip';
-      s.style.height = `${Math.min(190, 0.58 * W)}px`;
-      for (const f of t.kreisel) s.append(makeImg(f, false));
-      return s;
-    }
+  rows.textContent = '';
+  const page = Boolean(album!.page);
+  $('ge-phone-edit').hidden = page;
+  $('ge-phone-note').textContent = page
+    ? 'So sieht es am Handy aus (nur ansehen): breite Karten allein, schmale paarweise.'
+    : handy
+      ? 'Deine eigene Handy-Sortierung. Am Computer ändert sich dadurch nichts.'
+      : 'Automatisch sortiert. Sobald du hier etwas änderst, wird es deine eigene Handy-Sortierung.';
+  const tileDiv = (t: Kachel, ar: number) => {
     const d = document.createElement('div');
-    d.className = 'ge-phone-tile';
-    d.style.aspectRatio = `${t.b} / ${Math.max(1, t.h - capCells(album))}`;
-    if (album?.page) {
-      const img = new Image();
-      img.src = tileFoto(t).src;
-      img.alt = '';
-      const f = fokusOf(t);
-      img.style.objectPosition = `${f[0]}% ${f[1]}%`;
-      d.append(img);
-      const cap = document.createElement('p');
-      cap.className = 'ge-phone-cap';
-      cap.textContent = fotos.get(t.bild)?.titel ?? '';
-      d.append(cap);
-    } else d.append(makeImg(t.bild, true, t.fokus));
+    d.className = `ge-phone-tile${isKreisel(t) ? ' is-kreisel' : ''}`;
+    if (!isKreisel(t)) d.style.aspectRatio = String(ar);
+    d.append(phonePic(t));
     return d;
   };
-  for (const row of mobileRows(tiles)) {
-    if (row.length === 1) phone.append(tileDiv(row[0]!));
-    else {
-      const r = document.createElement('div');
-      r.className = 'ge-phone-row';
-      for (const t of row) r.append(tileDiv(t));
-      phone.append(r);
+  if (page) {
+    for (const row of mobileRows(tiles)) {
+      for (const t of row) {
+        const d = tileDiv(t, t.b / Math.max(STEP, t.h - capCells(album) * STEP));
+        d.style.gridColumn = `span ${row.length === 1 ? 2 : 1}`;
+        const cap = document.createElement('p');
+        cap.className = 'ge-phone-cap';
+        cap.textContent = fotos.get((t as BildKachel).bild)?.titel ?? '';
+        const box = document.createElement('div');
+        box.style.gridColumn = d.style.gridColumn;
+        box.append(d, cap);
+        phone.append(box);
+      }
     }
+    return;
   }
+  const { items, tiles: list } = phoneData();
+  // Video, das nicht als Kachel im Layout steht: auf der Website groß über den Fotos
+  const video = album!.fotos.find((f) => f.video);
+  if (video && !tiles.some(isVideo)) {
+    const v = videoEl(video);
+    v.className = 'ge-phone-video';
+    phone.append(v);
+  }
+  const places = phonePlaces(items, handy);
+  list.forEach((t, i) => {
+    const p = places[i]!;
+    if (p.hidden) return;
+    const d = tileDiv(t, p.ar);
+    d.style.gridColumn = `span ${p.span}`;
+    d.style.order = String(p.order + 1);
+    phone.append(d);
+  });
   if (!tiles.length) {
     const p = document.createElement('p');
     p.className = 'ge-muted';
     p.textContent = 'Noch keine Kacheln.';
     phone.append(p);
   }
+  const order = phoneOrder(items, handy);
+  const button = (text: string, label: string, fn: () => void, pressed?: boolean) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ge-btn';
+    b.textContent = text;
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    if (pressed !== undefined) b.setAttribute('aria-pressed', String(pressed));
+    b.onclick = fn;
+    return b;
+  };
+  order.forEach((o, n) => {
+    const t = list[o.i]!;
+    const li = document.createElement('li');
+    li.classList.toggle('is-off', o.aus);
+    const grab = document.createElement('span');
+    grab.className = 'ge-phone-grab';
+    grab.textContent = '≡';
+    const img = new Image();
+    img.src = fotos.get(isKreisel(t) ? (t.kreisel[0] ?? '') : t.bild)?.thumb ?? '';
+    img.alt = '';
+    img.draggable = false;
+    grab.append(img);
+    grab.title = 'Ziehen, um die Reihenfolge zu ändern';
+    grab.onpointerdown = (e) => e.button === 0 && !drag && startPhoneDrag(e, n, li, rows);
+    const name = document.createElement('span');
+    name.className = 'ge-phone-name';
+    name.textContent = isKreisel(t) ? `Fotokreisel (${t.kreisel.length})` : t.bild;
+    const up = button('↑', 'Weiter nach oben', () => editPhone((l) => move(l, n, n - 1)));
+    up.disabled = n === 0;
+    const down = button('↓', 'Weiter nach unten', () => editPhone((l) => move(l, n, n + 1)));
+    down.disabled = n === order.length - 1;
+    const width = button(o.breite === 'ganz' ? 'ganz' : 'halb', 'Breite wechseln: ganz oder halb', () =>
+      editPhone((l) => (l[n]!.breite = o.breite === 'ganz' ? 'halb' : 'ganz')),
+    );
+    width.disabled = isKreisel(t);
+    const hide = button(o.aus ? 'ausgeblendet' : 'sichtbar', 'Am Handy aus- oder einblenden', () =>
+      editPhone((l) => {
+        if (o.aus) delete l[n]!.aus;
+        else l[n]!.aus = true;
+      }),
+    );
+    li.append(grab, name, up, down, width, hide);
+    rows.append(li);
+  });
+  $<HTMLButtonElement>('ge-phone-reset').disabled = !handy;
 }
+
+function startPhoneDrag(e: PointerEvent, from: number, li: HTMLElement, ul: HTMLElement) {
+  const items = [...ul.children] as HTMLElement[];
+  const sy = e.clientY;
+  let to = from;
+  let moving = false;
+  const clear = () => items.forEach((x) => x.classList.remove('is-over'));
+  listen(
+    (ev) => {
+      if (!moving && Math.abs(ev.clientY - sy) < 5) return;
+      moving = true;
+      li.classList.add('is-lifted');
+      autoScroll(ev);
+      clear();
+      const at = items.findIndex((x) => ev.clientY < x.getBoundingClientRect().bottom);
+      to = at < 0 ? items.length - 1 : at;
+      if (to !== from) items[to]!.classList.add('is-over');
+    },
+    (_ev, cancelled) => {
+      li.classList.remove('is-lifted');
+      clear();
+      if (moving && !cancelled && to !== from) editPhone((l) => move(l, from, to));
+    },
+  );
+  e.preventDefault();
+}
+$('ge-phone-auto').onclick = () => {
+  change(() => {
+    handy = null;
+    handy = phoneEntries();
+  });
+  say('Handy automatisch sortiert – du kannst jetzt weiter anpassen.');
+};
+$('ge-phone-reset').onclick = () => {
+  change(() => (handy = null));
+  say('Am Handy wieder automatisch. Zum Übernehmen „Speichern“.');
+};
 
 // ---------- Fotoleiste ----------
 const trayEl = $('ge-tray');
@@ -670,14 +859,16 @@ function renderTray() {
     const cb = document.createElement('input');
     cb.type = 'checkbox';
     cb.checked = picked.has(f.bild);
-    cb.title = 'Für „Vorschlag“ verwenden';
-    cb.setAttribute('aria-label', `${f.bild} für Vorschlag verwenden`);
+    cb.title = 'Für die Muster verwenden';
+    cb.setAttribute('aria-label', `${f.bild} für Muster verwenden`);
     cb.onchange = () => {
       if (cb.checked) picked.add(f.bild);
       else picked.delete(f.bild);
       d.classList.toggle('is-off', !cb.checked);
+      renderMuster();
     };
     cb.onpointerdown = (e) => e.stopPropagation();
+    d.classList.toggle('is-video', Boolean(f.video));
     d.append(img, cb);
     trayEl.append(d);
   }
@@ -686,10 +877,12 @@ $('ge-pick-all').onclick = () => {
   if (!album) return;
   picked = new Set(album.fotos.map((f) => f.bild));
   renderTray();
+  renderMuster();
 };
 $('ge-pick-none').onclick = () => {
   picked = new Set();
   renderTray();
+  renderMuster();
 };
 
 // ---------- Seitenfeld ----------
@@ -709,26 +902,46 @@ function renderSide() {
     return b;
   };
   const t = selected();
+  if (sel.length > 1) {
+    side.append(el('h2', `${sel.length} Kacheln gewählt`));
+    side.append(el('p', 'Gemeinsam ziehen oder mit den Pfeiltasten verschieben. Das zuerst gewählte Foto gibt Breite und Höhe vor.'));
+    const groups: [string, [string, Align][]][] = [
+      ['Ausrichten', [['links', 'links'], ['mittig', 'mitte'], ['rechts', 'rechts'], ['oben', 'oben'], ['Mitte (Höhe)', 'halb'], ['unten', 'unten']]],
+      ['Angleichen', [['gleiche Breite', 'breite'], ['gleiche Höhe', 'hoehe']]],
+    ];
+    for (const [name, items] of groups) {
+      side.append(el('h2', name));
+      for (const [label, mode] of items) side.append(btn(label, () => alignSelection(mode)));
+    }
+    side.append(el('h2', 'Alle gewählten'));
+    const locked = selection().every((k) => k.fest);
+    side.append(btn(locked ? 'Sperre lösen' : 'Sperren', () => change(() => selection().forEach((k) => (k.fest = !locked || undefined)))));
+    side.append(btn('Entfernen', removeSelection));
+    return;
+  }
   if (!t) {
     side.append(el('h2', 'So geht’s'));
     const ul = el('ul');
     for (const s of album?.page
       ? [
           'Eine Karte aus der Leiste unten auf die Fläche ziehen (oder anklicken – dann kommt sie an den ersten freien Platz). Nicht platzierte Karten sind markiert; sie stehen auf der Website automatisch oberhalb des Layouts.',
-          'Kachel anfassen und verschieben. Unten rechts am Griff die Größe ändern. Unter dem Bild steht die Beschriftung der Karte, sie gehört dazu.',
+          'Kachel anfassen und verschieben; an den Ecken und Kanten die Größe ändern. Unter dem Bild steht die Beschriftung der Karte, sie gehört dazu.',
           'Tauschen: Kachel auf eine andere Kachel ziehen – beim Darüberschweben siehst du schon, wie es nach dem Tausch aussieht.',
           ...(album.page === 'archiv' ? ['Anderes Titelbild: Kachel anklicken, dann rechts ein Foto des Albums wählen.'] : []),
           'Ausschnitt ändern: Alt-Taste gedrückt halten und ziehen, oder oben „Ausschnitt verschieben“ einschalten.',
+          'Pfeiltasten: 1 Schritt verschieben, mit Umschalt 10. Mit Alt: Größe ändern.',
           'Entfernen: Kachel anklicken und Entf drücken. ⌘Z nimmt den letzten Schritt zurück.',
         ]
       : [
       'Ein Foto aus der Leiste unten auf die Fläche ziehen (oder anklicken – dann kommt es an den ersten freien Platz).',
-      'Kachel anfassen und verschieben. Unten rechts am Griff die Größe ändern. Alles rastet auf dem Raster ein.',
+      'Kachel anfassen und verschieben; an allen Ecken und Kanten die Größe ändern. Kanten und Mitten rasten ein (orange Linien); mit gehaltener ⌘- oder Strg-Taste nicht.',
+      'Umschalt-Klick wählt mehrere Kacheln: gemeinsam verschieben, ausrichten, angleichen.',
+      'Pfeiltasten: 1 Schritt verschieben, mit Umschalt 10. Mit Alt: Größe ändern (mit Alt und Umschalt um 10). 120 Schritte sind die volle Breite.',
       'Ausschnitt ändern: Alt-Taste gedrückt halten und ziehen, oder oben „Ausschnitt verschieben“ einschalten.',
-      'Tauschen: Kachel auf eine andere Kachel ziehen – beim Darüberschweben siehst du schon, wie es nach dem Tausch aussieht. Ein Foto aus der Leiste auf eine Kachel ziehen ersetzt deren Foto; eine Kachel auf einen Fotokreisel ziehen legt das Foto in den Kreisel.',
+      'Tauschen: Kachel auf eine andere Kachel ziehen. Ein Foto aus der Leiste auf eine Kachel ziehen ersetzt deren Foto; eine Kachel auf einen Fotokreisel ziehen legt das Foto in den Kreisel.',
       'Entfernen: Kachel anklicken und Entf drücken, oder das × auf der Kachel.',
-      'Fotokreisel: oben „+ Fotokreisel hinzufügen“, Kachel anklicken, dann Fotos hineinziehen oder anklicken.',
-      '⌘Z nimmt den letzten Schritt zurück. Pfeiltasten verschieben die gewählte Kachel (mit Umschalt: Größe).',
+      'Fotokreisel: oben „+ Fotokreisel“, Kachel anklicken, dann Fotos hineinziehen oder anklicken.',
+      '⌘Z nimmt den letzten Schritt zurück.',
     ])
       ul.append(el('li', s));
     side.append(ul);
@@ -778,7 +991,7 @@ function renderSide() {
     side.append(ul);
   } else {
     const karte = fotos.get(t.bild);
-    side.append(el('h2', album?.page ? 'Karte' : 'Foto'));
+    side.append(el('h2', album?.page ? 'Karte' : t.video ? 'Video' : 'Foto'));
     const img = new Image();
     img.src = album?.page ? tileFoto(t).thumb : (karte?.thumb ?? '');
     img.alt = '';
@@ -795,7 +1008,7 @@ function renderSide() {
         side.append(el('h2', 'Titelbild'));
         const grid = el('div', undefined, 'ge-pick');
         const cur = t.titelbild ?? karte?.cover;
-        for (const p of own.fotos) {
+        for (const p of own.fotos.filter((f) => !f.video)) {
           const b = el('button', undefined, 'ge-pick-item');
           b.type = 'button';
           b.title = p.bild === karte?.cover ? `${p.bild} (Standard)` : p.bild;
@@ -825,10 +1038,79 @@ function renderSide() {
       ),
     );
   }
-  const dl2 = el('dl');
-  dl2.append(el('dt', 'Platz'), el('dd', `Spalte ${t.x}, Zeile ${t.y}`), el('dt', 'Größe'), el('dd', `${t.b} × ${t.h}`));
-  side.append(dl2);
-  side.append(btn('Entfernen', () => removeTile(t.id)));
+  // Platz und Größe als Zahlen (120 Schritte = volle Breite), dazu das Seitenverhältnis
+  const fields = el('div', undefined, 'ge-fields');
+  for (const [label, key] of [['Von links', 'x'], ['Von oben', 'y'], ['Breite', 'b'], ['Höhe', 'h']] as const) {
+    const wrap = el('label', label);
+    const input = el('input');
+    input.type = 'number';
+    input.min = String(key === 'b' || key === 'h' ? MIN_SIZE : 1);
+    input.step = '1';
+    input.value = String(t[key]);
+    input.disabled = Boolean(t.fest);
+    input.dataset.feld = key;
+    input.onchange = () => {
+      const v = Math.round(Number(input.value));
+      if (!Number.isFinite(v)) return renderSide();
+      const ratio = ratioValue(t.verhaeltnis, originalRatio(t));
+      const p: Pos = { x: t.x, y: t.y, b: t.b, h: t.h };
+      p[key] = Math.max(key === 'b' || key === 'h' ? MIN_SIZE : 1, v);
+      if (ratio && key === 'b') p.h = heightFor(p.b, ratio);
+      if (ratio && key === 'h') p.b = widthFor(p.h, ratio);
+      apply([{ id: t.id, ...p }]);
+    };
+    wrap.append(input);
+    fields.append(wrap);
+  }
+  side.append(fields);
+  const shape = el('label', 'Seitenverhältnis', 'ge-ratio');
+  const select = el('select');
+  for (const [value, label] of VERHAELTNISSE) {
+    if (value === 'original' && isKreisel(t)) continue;
+    const o = el('option', label);
+    o.value = value;
+    select.append(o);
+  }
+  select.value = t.verhaeltnis ?? '';
+  select.disabled = Boolean(t.fest);
+  select.onchange = () => {
+    const ratio = ratioValue(select.value, originalRatio(t));
+    if (!ratio) return change(() => (t.verhaeltnis = undefined));
+    // Breite behalten, Höhe anpassen; ist darunter kein Platz, die Breite verkleinern
+    for (let b = t.b; b >= MIN_SIZE; b--) {
+      const p = { id: t.id, x: t.x, y: t.y, b, h: Math.max(MIN_SIZE, heightFor(b, ratio)) };
+      if (fits(tiles, [p])) {
+        return change(() => Object.assign(t, p, { verhaeltnis: select.value }));
+      }
+    }
+    say('Dafür ist hier kein Platz.', 'err');
+    renderSide();
+  };
+  shape.append(select);
+  side.append(shape);
+  side.append(btn(t.fest ? 'Sperre lösen' : 'Sperren', () => change(() => (t.fest = !t.fest || undefined))));
+  if (!t.fest) side.append(btn('Entfernen', removeSelection));
+}
+
+/** Verhältnis des Fotos (Karte: Bildteil) */
+const originalRatio = (t: Kachel) => (isKreisel(t) ? 1.5 : album?.page ? tileFoto(t).ratio : (fotos.get(t.bild)?.ratio ?? 1));
+
+/** Neue Lagen übernehmen, wenn sie passen */
+function apply(moved: (Pos & { id: number })[]) {
+  if (!fits(tiles, moved)) {
+    say('Dort ist kein Platz – nichts geändert.', 'err');
+    renderAll();
+    return false;
+  }
+  change(() => {
+    for (const m of moved) Object.assign(tiles.find((t) => t.id === m.id)!, m);
+  });
+  return true;
+}
+function alignSelection(mode: Align) {
+  const list = selection();
+  const moved = align(list, mode).filter((m) => !list.find((t) => t.id === m.id)!.fest);
+  apply(moved);
 }
 
 /** Fotos im Kreisel (Seitenliste) per Ziehen umsortieren */
@@ -865,12 +1147,15 @@ function startKreiselDrag(e: PointerEvent, k: KreiselKachel, from: number, li: H
   e.preventDefault();
 }
 
-function removeTile(id: number) {
+function removeIds(ids: number[]) {
+  const gone = new Set(tiles.filter((t) => ids.includes(t.id) && !t.fest).map((t) => t.id));
+  if (!gone.size) return say('Gesperrte Kacheln bleiben – erst die Sperre lösen.');
   change(() => {
-    tiles = tiles.filter((t) => t.id !== id);
-    if (selId === id) selId = null;
+    tiles = tiles.filter((t) => !gone.has(t.id));
+    sel = sel.filter((id) => !gone.has(id));
   });
 }
+const removeSelection = () => removeIds(sel);
 
 // ---------- Ziehen auf der Fläche ----------
 interface Drag {
@@ -903,8 +1188,8 @@ const removeGhost = () => stage.querySelector('.ge-ghost')?.remove();
 const tileDom = (id: number) => stage.querySelector<HTMLElement>(`.ge-tile[data-id="${id}"]`);
 /** Kachel (außer `ignore`), über der der Zeiger steht (Stellen im Raster, Lücken zählen zur Zelle links/oben) */
 function tileAt(px: number, py: number, ignore?: number): Kachel | undefined {
-  const col = Math.floor(px / pitch) + 1;
-  const row = Math.floor(py / pitch) + 1;
+  const col = Math.floor(px / unit) + 1;
+  const row = Math.floor(py / unit) + 1;
   return tiles.find((k) => k.id !== ignore && col >= k.x && col < k.x + k.b && row >= k.y && row < k.y + k.h);
 }
 /** Vorschau: die Kachel zeigt vorübergehend ein anderes Foto (Tausch/Ersetzen); `restorePhoto` stellt es wieder her */
@@ -952,18 +1237,21 @@ function listen(onMove: (e: PointerEvent) => void, onUp: (e: PointerEvent, cance
   const up = (e: PointerEvent) => {
     finish(false, e);
   };
+  const cancel = () => finish(true);
   const key = (e: KeyboardEvent) => {
     if (e.key === 'Escape') finish(true);
   };
   const finish = (cancelled: boolean, e?: PointerEvent) => {
     window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', cancel);
     window.removeEventListener('keydown', key, true);
     drag = undefined;
     onUp(e as PointerEvent, cancelled);
   };
   window.addEventListener('pointermove', move);
   window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', cancel);
   window.addEventListener('keydown', key, true);
   drag = { stop: () => finish(true) };
 }
@@ -973,40 +1261,77 @@ stage.addEventListener('pointerdown', (e) => {
   const target = e.target as HTMLElement;
   const el = target.closest<HTMLElement>('.ge-tile');
   if (!el) {
-    select(null);
+    select([]);
     return;
   }
   const t = tiles.find((k) => k.id === Number(el.dataset.id));
   if (!t) return;
   if (target.closest('.ge-del')) return; // Klick unten
-  select(t.id);
-  if (target.closest('.ge-grip')) startResize(e, t, el);
-  else if ((e.altKey || focusMode) && !isKreisel(t)) startFocus(e, t, el);
-  else startMove(e, t, el);
   e.preventDefault();
+  (document.activeElement as HTMLElement | null)?.blur();
+  if (e.shiftKey) {
+    select(sel.includes(t.id) ? sel.filter((id) => id !== t.id) : [...sel, t.id]);
+    return;
+  }
+  const handle = target.closest<HTMLElement>('.ge-grip')?.dataset.h as Handle | undefined;
+  if (!sel.includes(t.id) || handle) select([t.id]);
+  if (handle) startResize(e, t, el, handle);
+  else if ((e.altKey || focusMode) && !isKreisel(t)) {
+    select([t.id]);
+    startFocus(e, t, el);
+  } else startMove(e, t);
 });
 
 stage.addEventListener('click', (e) => {
   const del = (e.target as HTMLElement).closest('.ge-del');
   if (!del) return;
   const el = del.closest<HTMLElement>('.ge-tile');
-  if (el) removeTile(Number(el.dataset.id));
+  if (el) removeIds([Number(el.dataset.id)]);
 });
 
-function startMove(e: PointerEvent, t: Kachel, el: HTMLElement) {
-  const { px, py } = stagePoint(e);
-  const r = rectPx(t);
-  const gx = px - r.left;
-  const gy = py - r.top;
+/** Orange Hilfslinien beim Einrasten */
+function guides(x?: number, y?: number) {
+  stage.querySelectorAll('.ge-guide').forEach((g) => g.remove());
+  for (const [line, cls, prop] of [
+    [x, 'ge-guide ge-guide--v', 'left'],
+    [y, 'ge-guide ge-guide--h', 'top'],
+  ] as const) {
+    if (line === undefined) continue;
+    const g = document.createElement('div');
+    g.className = cls;
+    g.style[prop] = `${(line - 1) * unit - gap / 2}px`;
+    stage.append(g);
+  }
+}
+const snapping = (ev: PointerEvent) => !ev.metaKey && !ev.ctrlKey;
+
+/** Eine oder mehrere (ausgewählte) Kacheln verschieben */
+function startMove(e: PointerEvent, t: Kachel) {
+  const group = selection().filter((k) => !k.fest);
+  if (t.fest) {
+    say('Diese Kachel ist gesperrt – rechts „Sperre lösen“.');
+    return;
+  }
   const startX = e.clientX;
   const startY = e.clientY;
+  const scroll0 = scroller.scrollTop;
   let moved = false;
-  let target = { x: t.x, y: t.y };
+  let dx = 0;
+  let dy = 0;
   let ok = true;
-  // Foto-Kachel: steht der Zeiger über einer anderen Kachel, wird getauscht (Foto-Kachel) bzw. abgelegt (Kreisel)
-  const tb = isKreisel(t) ? undefined : t;
+  const box = {
+    x: Math.min(...group.map((k) => k.x)),
+    y: Math.min(...group.map((k) => k.y)),
+    b: Math.max(...group.map((k) => k.x + k.b)) - Math.min(...group.map((k) => k.x)),
+    h: Math.max(...group.map((k) => k.y + k.h)) - Math.min(...group.map((k) => k.y)),
+  };
+  const lines = snapLines(tiles.filter((k) => !group.includes(k)));
+  const at = () => group.map((k) => ({ id: k.id, x: k.x + dx, y: k.y + dy, b: k.b, h: k.h }));
+  // Einzelne Foto-Kachel: steht der Zeiger über einer anderen Kachel, wird getauscht (Foto-Kachel) bzw. abgelegt (Kreisel)
+  const tb = group.length === 1 && !isKreisel(t) && !t.video ? t : undefined;
   let hover: Kachel | undefined;
   const setHover = (k: Kachel | undefined) => {
+    if (k && (k.fest || isVideo(k))) k = undefined;
     if (k?.id === hover?.id) return;
     if (hover) clearMark(tileDom(hover.id));
     hover = k;
@@ -1023,14 +1348,20 @@ function startMove(e: PointerEvent, t: Kachel, el: HTMLElement) {
       if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 4) return;
       moved = true;
       autoScroll(ev);
+      const px = ev.clientX - startX;
+      const py = ev.clientY - startY + scroller.scrollTop - scroll0;
+      for (const k of group) {
+        const d = tileDom(k.id);
+        if (!d) continue;
+        const r = rectPx(k);
+        d.classList.add('is-drag');
+        d.style.left = `${r.left + px}px`;
+        d.style.top = `${r.top + py}px`;
+      }
       const p = stagePoint(ev);
-      const left = p.px - gx;
-      const top = p.py - gy;
-      el.classList.add('is-drag');
-      el.style.left = `${left}px`;
-      el.style.top = `${top}px`;
       setHover(tb ? tileAt(p.px, p.py, t.id) : undefined);
       if (hover) {
+        guides();
         // Tausch-Vorschau: am alten Platz der gezogenen Kachel erscheint das Foto der anderen Kachel
         if (tb && !isKreisel(hover)) {
           const g = ghostEl();
@@ -1040,20 +1371,45 @@ function startMove(e: PointerEvent, t: Kachel, el: HTMLElement) {
         } else removeGhost();
         return;
       }
-      target = { x: clamp(Math.round(left / pitch) + 1, 1, COLS - t.b + 1), y: Math.max(1, Math.round(top / pitch) + 1) };
-      ok = !collides(tiles, { ...target, b: t.b, h: t.h }, t.id);
-      const g = ghostEl();
-      ghostPhoto(g, undefined);
-      g.classList.toggle('is-bad', !ok);
-      place(g, { ...target, b: t.b, h: t.h });
-      setStageRows(rowsFor(target.y + t.h - 1));
+      dx = clamp(Math.round(px / unit), 1 - box.x, COLS + 1 - box.x - box.b);
+      dy = Math.max(Math.round(py / unit), 1 - box.y);
+      let gx: number | undefined;
+      let gy: number | undefined;
+      if (snapping(ev)) {
+        const max = Math.max(1, SNAP_PX / unit);
+        const sx = snapTo([box.x + dx, box.x + box.b / 2 + dx, box.x + box.b + dx], lines.x, max);
+        const sy = snapTo([box.y + dy, box.y + box.h / 2 + dy, box.y + box.h + dy], lines.y, max);
+        if (box.x + dx + sx.d >= 1 && box.x + box.b + dx + sx.d <= COLS + 1) {
+          dx += sx.d;
+          gx = sx.line;
+        }
+        if (box.y + dy + sy.d >= 1) {
+          dy += sy.d;
+          gy = sy.line;
+        }
+      }
+      guides(gx, gy);
+      ok = fits(tiles, at());
+      stage.querySelectorAll('.ge-ghost').forEach((g) => g.remove());
+      for (const m of at()) {
+        const g = document.createElement('div');
+        g.className = `ge-ghost${ok ? '' : ' is-bad'}`;
+        place(g, m);
+        stage.append(g);
+      }
+      setStageRows(rowsFor(box.y + dy + box.h - 1));
     },
     (_ev, cancelled) => {
-      removeGhost();
+      stage.querySelectorAll('.ge-ghost').forEach((g) => g.remove());
+      guides();
       const h = hover;
       if (h) clearMark(tileDom(h.id));
       hover = undefined;
-      if (moved && !cancelled && h && tb) {
+      if (!moved) {
+        if (sel.length > 1) select([t.id]);
+        return;
+      }
+      if (!cancelled && h && tb) {
         if (isKreisel(h)) {
           if (h.kreisel.includes(tb.bild)) {
             say('Dieses Foto ist schon im Kreisel.');
@@ -1063,7 +1419,7 @@ function startMove(e: PointerEvent, t: Kachel, el: HTMLElement) {
           change(() => {
             h.kreisel.push(tb.bild);
             tiles = tiles.filter((k) => k.id !== tb.id);
-            selId = h.id;
+            sel = [h.id];
           });
           return;
         }
@@ -1075,45 +1431,62 @@ function startMove(e: PointerEvent, t: Kachel, el: HTMLElement) {
         });
         return;
       }
-      if (moved && !cancelled && (target.x !== t.x || target.y !== t.y)) {
+      if (!cancelled && (dx || dy)) {
         if (ok) {
-          change(() => {
-            t.x = target.x;
-            t.y = target.y;
-          });
+          apply(at());
           return;
         }
-        say('Dort liegt schon eine andere Kachel – die Kachel ist zurückgesprungen.', 'err');
+        say('Dort liegt schon eine andere Kachel – zurückgesprungen.', 'err');
       }
       renderStage();
     },
   );
 }
 
-function startResize(e: PointerEvent, t: Kachel, el: HTMLElement) {
-  const r = rectPx(t);
-  let target = { b: t.b, h: t.h };
+function startResize(e: PointerEvent, t: Kachel, el: HTMLElement, handle: Handle) {
+  const sx = e.clientX;
+  const sy = e.clientY;
+  const scroll0 = scroller.scrollTop;
+  const start = { x: t.x, y: t.y, b: t.b, h: t.h };
+  const ratio = ratioValue(t.verhaeltnis, originalRatio(t));
+  const lines = snapLines(tiles.filter((k) => k.id !== t.id));
+  let target: Pos = start;
   let ok = true;
   listen(
     (ev) => {
       autoScroll(ev);
-      const p = stagePoint(ev);
-      target = {
-        b: clamp(Math.round((p.px - r.left + gap) / pitch), 1, COLS - t.x + 1),
-        h: Math.max(1, Math.round((p.py - r.top + gap) / pitch)),
-      };
-      ok = !collides(tiles, { x: t.x, y: t.y, ...target }, t.id);
-      place(el, { x: t.x, y: t.y, ...target });
+      let dx = Math.round((ev.clientX - sx) / unit);
+      let dy = Math.round((ev.clientY - sy + scroller.scrollTop - scroll0) / unit);
+      let gx: number | undefined;
+      let gy: number | undefined;
+      if (snapping(ev)) {
+        const max = Math.max(1, SNAP_PX / unit);
+        // nur die gezogenen Kanten rasten ein
+        if (handle.includes('e') || handle.includes('w')) {
+          const r = snapTo([(handle.includes('e') ? start.x + start.b : start.x) + dx], lines.x, max);
+          dx += r.d;
+          gx = r.line;
+        }
+        if (handle.includes('n') || handle.includes('s')) {
+          const r = snapTo([(handle.includes('s') ? start.y + start.h : start.y) + dy], lines.y, max);
+          dy += r.d;
+          gy = r.line;
+        }
+      }
+      target = resize(start, handle, dx, dy, ratio);
+      if (gx !== undefined && gx !== target.x && gx !== target.x + target.b) gx = undefined;
+      if (gy !== undefined && gy !== target.y && gy !== target.y + target.h) gy = undefined;
+      guides(gx, gy);
+      ok = fits(tiles, [{ id: t.id, ...target }]);
+      place(el, target);
       el.classList.toggle('is-bad', !ok);
-      setStageRows(rowsFor(t.y + target.h - 1));
+      setStageRows(rowsFor(target.y + target.h - 1));
     },
     (_ev, cancelled) => {
-      if (!cancelled && (target.b !== t.b || target.h !== t.h)) {
+      guides();
+      if (!cancelled && (['x', 'y', 'b', 'h'] as const).some((k) => target[k] !== start[k])) {
         if (ok) {
-          change(() => {
-            t.b = target.b;
-            t.h = target.h;
-          });
+          change(() => Object.assign(t, target));
           return;
         }
         say('So groß geht es nicht – dort liegt schon eine andere Kachel.', 'err');
@@ -1121,14 +1494,13 @@ function startResize(e: PointerEvent, t: Kachel, el: HTMLElement) {
       renderStage();
     },
   );
-  e.preventDefault();
 }
 
 function startFocus(e: PointerEvent, t: BildKachel, el: HTMLElement) {
   const foto = fotos.get(t.bild);
-  const img = el.querySelector('img');
+  const img = el.querySelector<HTMLElement>(':scope > img, :scope > video');
   if (!foto || !img) return;
-  const before = clone(tiles);
+  const before = snapshot();
   const r0 = rectPx(t);
   // Karte (Archiv/Film): das Bild füllt nur den Teil über der Beschriftung
   const r = { width: r0.width, height: Math.max(1, r0.height - capPx()) };
@@ -1171,29 +1543,30 @@ function startFocus(e: PointerEvent, t: BildKachel, el: HTMLElement) {
 /** Startgröße einer neuen Kachel; bei Karten kommt Platz für die Beschriftung dazu */
 function startSizeFor(ratio: number): [number, number] {
   const [b, h] = startSize(ratio);
-  return [b, h + capCells(album)];
+  return [b, h + capCells(album) * STEP];
 }
+const tileFor = (id: number, file: string, pos: Pos): BildKachel => ({ id, bild: file, ...(fotos.get(file)?.video ? { video: true } : {}), ...pos });
 
-function addPhoto(file: string, wantX?: number, wantY?: number): boolean {
+function addPhoto(file: string): boolean {
   const foto = fotos.get(file);
   if (!foto) return false;
-  if (album?.page && usedFiles().has(file)) {
-    // Jede Karte gibt es nur einmal: die vorhandene Kachel zeigen
+  if ((album?.page || foto.video) && usedFiles().has(file)) {
+    // Jede Karte (und das Video) gibt es nur einmal: die vorhandene Kachel zeigen
     const have = tiles.find((k) => !isKreisel(k) && k.bild === file);
-    if (have) select(have.id);
-    say('Diese Karte steht schon auf der Fläche.');
+    if (have) select([have.id]);
+    say(foto.video ? 'Das Video steht schon auf der Fläche.' : 'Diese Karte steht schon auf der Fläche.');
     return false;
   }
   const [b, h] = startSizeFor(foto.ratio);
-  const pos = wantX === undefined || wantY === undefined ? firstFree(tiles, b, h) : nearestFree(tiles, b, h, wantX, wantY);
   const id = nextId();
   change(() => {
-    tiles.push({ id, bild: file, ...pos, b, h });
-    selId = id;
+    tiles.push(tileFor(id, file, { ...firstFree(tiles, b, h), b, h }));
+    sel = [id];
   });
   return true;
 }
 function addToKreisel(k: KreiselKachel, file: string) {
+  if (fotos.get(file)?.video) return say('In den Fotokreisel gehen nur Fotos.');
   if (k.kreisel.includes(file)) {
     say('Dieses Foto ist schon im Kreisel.');
     return;
@@ -1232,7 +1605,7 @@ trayEl.addEventListener('pointerdown', (e) => {
       const over = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
       const tileOver = over?.closest<HTMLElement>('.ge-tile');
       const tk = tileOver ? tiles.find((k) => k.id === Number(tileOver.dataset.id)) : undefined;
-      if (tileOver && tk) {
+      if (tileOver && tk && !tk.fest && !isVideo(tk) && !(foto.video && !isKreisel(tk))) {
         // Kreisel: Foto hineinlegen; Foto-Kachel: deren Foto ersetzen (Vorschau sofort)
         dropTile = tileOver;
         if (isKreisel(tk)) tileOver.classList.add('is-drop');
@@ -1249,9 +1622,9 @@ trayEl.addEventListener('pointerdown', (e) => {
         return;
       }
       const p = stagePoint(ev);
-      const x = clamp(Math.round(p.px / pitch - b / 2) + 1, 1, COLS - b + 1);
-      const y0 = Math.max(1, Math.round(p.py / pitch - h / 2) + 1);
-      const cursorRow = Math.floor(p.py / pitch) + 1;
+      const x = clamp(Math.round(p.px / unit - b / 2) + 1, 1, COLS - b + 1);
+      const y0 = Math.max(1, Math.round(p.py / unit - h / 2) + 1);
+      const cursorRow = Math.floor(p.py / unit) + 1;
       // Liegt dort schon etwas, die Kachel so weit nach unten schieben, dass der Mauszeiger noch auf ihr liegt
       let y = y0;
       let fit = fitSize(tiles, x, y, b, h);
@@ -1260,7 +1633,8 @@ trayEl.addEventListener('pointerdown', (e) => {
         fit = fitSize(tiles, x, y, b, h);
       }
       // Passt die Startgröße dort nicht, eine kleinere nehmen (gleiches Seitenverhältnis); sonst rot
-      spot = { x, y, b: fit?.b ?? b, h: fit?.h ?? h, ok: Boolean(fit) };
+      // sonst den nächstgelegenen freien Platz anbieten
+      spot = fit ? { x, y, b: fit.b, h: fit.h, ok: true } : { ...nearestFree(tiles, b, h, x, y0), b, h, ok: true };
       const g = ghostEl();
       g.classList.toggle('is-bad', !spot.ok);
       place(g, spot);
@@ -1277,16 +1651,16 @@ trayEl.addEventListener('pointerdown', (e) => {
       }
       if (!flying) {
         // Klick ohne Ziehen
-        const sel = selected();
-        if (sel && isKreisel(sel)) addToKreisel(sel, file);
+        const one = selected();
+        if (one && isKreisel(one)) addToKreisel(one, file);
         else addPhoto(file);
         return;
       }
       if (dropK) {
         if (isKreisel(dropK)) addToKreisel(dropK, file);
         else if (dropK.bild !== file) {
-          if (album?.page && usedFiles().has(file)) {
-            say('Diese Karte steht schon auf der Fläche – zum Tauschen eine Kachel auf die andere ziehen.', 'err');
+          if ((album?.page || foto.video) && usedFiles().has(file)) {
+            say('Steht schon auf der Fläche – zum Tauschen eine Kachel auf die andere ziehen.', 'err');
             renderStage();
             return;
           }
@@ -1294,14 +1668,14 @@ trayEl.addEventListener('pointerdown', (e) => {
             dropK.bild = file;
             dropK.fokus = undefined;
             dropK.titelbild = undefined;
-            selId = dropK.id;
+            sel = [dropK.id];
           });
         }
         return;
       }
       if (spot) {
-        if (album?.page && usedFiles().has(file)) {
-          say('Diese Karte steht schon auf der Fläche.', 'err');
+        if ((album?.page || foto.video) && usedFiles().has(file)) {
+          say('Steht schon auf der Fläche.', 'err');
           renderStage();
           return;
         }
@@ -1309,8 +1683,8 @@ trayEl.addEventListener('pointerdown', (e) => {
           const s = spot;
           const id = nextId();
           change(() => {
-            tiles.push({ id, bild: file, x: s.x, y: s.y, b: s.b, h: s.h });
-            selId = id;
+            tiles.push(tileFor(id, file, { x: s.x, y: s.y, b: s.b, h: s.h }));
+            sel = [id];
           });
         } else say('Dort ist kein Platz. Foto an eine freie Stelle ziehen – oder einfach anklicken, dann kommt es an den ersten freien Platz.', 'err');
         renderStage();
@@ -1336,35 +1710,93 @@ $('ge-focus-mode').onclick = () => {
   focusMode = !focusMode;
   renderToolbar();
 };
+$('ge-grid').onclick = () => {
+  showGrid = !showGrid;
+  renderToolbar();
+  renderStage();
+};
 $('ge-carousel').onclick = () => {
-  const pos = firstFree(tiles, COLS, 4);
+  const pos = firstFree(tiles, COLS, 4 * STEP);
   const id = nextId();
   change(() => {
-    tiles.push({ id, kreisel: [], x: 1, y: pos.y, b: COLS, h: 4 });
-    selId = id;
+    tiles.push({ id, kreisel: [], x: 1, y: pos.y, b: COLS, h: 4 * STEP });
+    sel = [id];
   });
   say('Der Fotokreisel ist ausgewählt: Fotos aus der Leiste hineinziehen oder anklicken.');
 };
-$('ge-suggest').onclick = async () => {
-  if (!album) return;
-  const items = album.fotos.filter((f) => picked.has(f.bild)).map((f) => ({ bild: f.bild, ratio: f.ratio }));
-  if (!items.length) {
-    say('Bitte unten mindestens ein Foto anhaken.', 'err');
-    return;
+
+// ---------- Muster ----------
+let musterOpen = false;
+let seed = 1;
+let lastMuster: MusterKey | undefined;
+
+/** Fotos für die Muster: angehakt und nicht schon in einer gesperrten Kachel */
+function musterItems() {
+  const locked = new Set(tiles.filter((t) => t.fest).flatMap((t) => (isKreisel(t) ? t.kreisel : [t.bild])));
+  const big = new Set(album?.gross ?? []);
+  return (album?.fotos ?? []).filter((f) => picked.has(f.bild) && !locked.has(f.bild)).map((f) => ({ id: f.bild, ratio: f.ratio, prio: big.has(f.bild) }));
+}
+const arrange = (key: MusterKey) =>
+  avoid(
+    muster(key, musterItems(), seed, capCells(album) * STEP),
+    tiles.filter((t) => t.fest),
+  );
+
+function renderMuster() {
+  const box = $('ge-muster');
+  box.hidden = !musterOpen || !album || view !== 'computer';
+  if (box.hidden) return;
+  const list = $('ge-muster-list');
+  list.textContent = '';
+  const none = !musterItems().length;
+  for (const m of MUSTER) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `ge-muster-item${lastMuster === m.key ? ' is-current' : ''}`;
+    b.dataset.muster = m.key;
+    b.disabled = none;
+    const rects = none ? [] : arrange(m.key);
+    const h = Math.max(COLS, ...rects.map((r) => r.y + r.h - 1));
+    const fixed = tiles.filter((t) => t.fest);
+    // Vorschau: die obersten beiden „Bildschirme“, damit auch bei vielen Fotos etwas zu erkennen ist
+    const view_ = Math.min(h, COLS * 1.5);
+    b.innerHTML = `<svg viewBox="0 0 ${COLS} ${view_}" preserveAspectRatio="xMidYMin meet" aria-hidden="true">${[...rects, ...fixed]
+      .map((r) => `<rect x="${r.x - 1}" y="${r.y - 1}" width="${Math.max(1, r.b - 1.5)}" height="${Math.max(1, r.h - 1.5)}"/>`)
+      .join('')}</svg><span>${m.name}</span>`;
+    b.onclick = () => applyMuster(m.key);
+    list.append(b);
   }
-  if (tiles.length && !(await ask('„Vorschlag“ ersetzt das aktuelle Layout dieses Albums. Du kannst es mit „Rückgängig“ zurückholen.', 'Vorschlag einsetzen'))) return;
+}
+function applyMuster(key: MusterKey) {
+  lastMuster = key;
+  // Ausschnitte der Fotos, die schon lagen, bleiben erhalten
+  const fokus = new Map(tiles.flatMap((t) => (!isKreisel(t) && t.fokus ? [[t.bild, t.fokus] as const] : [])));
+  const cover = new Map(tiles.flatMap((t) => (!isKreisel(t) && t.titelbild ? [[t.bild, t.titelbild] as const] : [])));
+  const made = arrange(key);
   change(() => {
-    tiles = suggest(items).map((k) => ({ id: nextId(), ...k }));
-    selId = null;
+    tiles = [
+      ...tiles.filter((t) => t.fest),
+      ...made.map((r) => ({ ...tileFor(nextId(), r.id, { x: r.x, y: r.y, b: r.b, h: r.h }), fokus: fokus.get(r.id), titelbild: cover.get(r.id) })),
+    ];
+    sel = [];
   });
-  say('Vorschlag eingesetzt – jetzt von Hand verfeinern.');
+}
+$('ge-suggest').onclick = () => {
+  musterOpen = !musterOpen;
+  $('ge-suggest').setAttribute('aria-expanded', String(musterOpen));
+  renderMuster();
+};
+$('ge-muster-next').onclick = () => {
+  seed++;
+  if (lastMuster) applyMuster(lastMuster);
+  else renderMuster();
 };
 
 // ---------- Tastatur ----------
 window.addEventListener('keydown', (e) => {
   const tag = (e.target as HTMLElement).tagName;
   if (tag === 'INPUT' && (e.target as HTMLInputElement).type !== 'checkbox') return;
-  if (tag === 'TEXTAREA' || document.querySelector('dialog[open]')) return;
+  if (tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('dialog[open]')) return;
   const mod = e.metaKey || e.ctrlKey;
   if (mod && e.key.toLowerCase() === 'z') {
     e.preventDefault();
@@ -1378,30 +1810,29 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (view !== 'computer' || !album) return;
-  const t = selected();
   if (e.key === 'Escape') {
-    select(null);
+    select([]);
     return;
   }
-  if (!t) return;
+  if (!sel.length) return;
   if (e.key === 'Delete' || e.key === 'Backspace') {
     e.preventDefault();
-    removeTile(t.id);
+    removeSelection();
     return;
   }
   const d: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   const v = d[e.key];
-  if (!v) return;
+  if (!v || mod) return;
   e.preventDefault();
-  const next = e.shiftKey
-    ? { x: t.x, y: t.y, b: clamp(t.b + v[0], 1, COLS - t.x + 1), h: Math.max(1, t.h + v[1]) }
-    : { x: clamp(t.x + v[0], 1, COLS - t.b + 1), y: Math.max(1, t.y + v[1]), b: t.b, h: t.h };
-  if (collides(tiles, next, t.id)) {
-    say('Dort ist kein Platz.');
-    return;
-  }
-  if (next.x === t.x && next.y === t.y && next.b === t.b && next.h === t.h) return;
-  change(() => Object.assign(t, next));
+  const n = e.shiftKey ? STEP : 1;
+  const list = selection().filter((t) => !t.fest);
+  if (!list.length) return say('Gesperrte Kacheln bleiben – erst die Sperre lösen.');
+  const moved = list.map((t) => {
+    if (!e.altKey) return { id: t.id, x: t.x + v[0] * n, y: t.y + v[1] * n, b: t.b, h: t.h };
+    const ratio = ratioValue(t.verhaeltnis, originalRatio(t));
+    return { id: t.id, ...resize(t, v[0] ? 'e' : 's', v[0] * n, v[1] * n, ratio) };
+  });
+  apply(moved);
 });
 
 window.addEventListener('beforeunload', (e) => {
@@ -1458,8 +1889,8 @@ function setBusy(v: boolean) {
 
 async function save() {
   if (!album) return;
-  if (view !== 'computer') setView('computer');
-  if (!tiles.length) {
+  if (!tiles.length && !handy) {
+    setView('computer');
     say('Noch keine Kachel auf der Fläche. Fotos hineinziehen – oder „Wieder automatisch“ wählen, wenn die Anordnung automatisch sein soll.', 'err');
     return;
   }
@@ -1478,7 +1909,7 @@ async function save() {
     return;
   }
   const a = album;
-  const text = fmt(tiles);
+  const text = fmt();
   setBusy(true);
   say('Speichere …');
   const m0 = merk.get(a.folder);
@@ -1492,7 +1923,9 @@ async function save() {
   checked.add(a.folder);
   if (a === album) {
     baseline = text;
-    isAuto = false;
+    const st = read(a, JSON.parse(text));
+    phoneOnly = !st.kacheln.length;
+    if (!phoneOnly) autoText = null;
   }
   say('Gespeichert. In etwa 3–5 Minuten ist es auf der Website zu sehen.', 'ok', true);
   renderAll();
@@ -1519,16 +1952,8 @@ $('ge-reset').onclick = async () => {
     return;
   }
   remember(a, null, 'zuruecksetzen', null);
-  if (a === album) {
-    // Ohne eigenes Layout zeigt die Website wieder die automatische Anordnung – die zeigen wir auch
-    const auto = tilesFor(a);
-    tiles = auto.kacheln;
-    isAuto = auto.auto;
-    past = [];
-    future = [];
-    selId = null;
-    baseline = fmt(tiles);
-  }
+  // Ohne eigenes Layout zeigt die Website wieder die automatische Anordnung – die zeigen wir auch
+  if (a === album) load(a);
   say(
     r.value === 'nichts'
       ? 'Es war kein eigenes Layout gespeichert – die Anordnung ist schon automatisch.'
@@ -1537,6 +1962,25 @@ $('ge-reset').onclick = async () => {
     true,
   );
   renderAll();
+};
+
+// ---------- Schnittstelle für weitere Bausteine (Hochladen, Album-Einstellungen) ----------
+// Sie kommen als eigene Skripte dazu, hängen ihr Feld in #ge-slot-tools bzw. #ge-slot-album und nutzen nur dies:
+const albumListeners: (() => void)[] = [];
+export const editorApi = {
+  album: () => album && { folder: album.folder, titel: album.titel, portfolio: album.portfolio, fotos: album.fotos },
+  onAlbum: (cb: () => void) => void albumListeners.push(cb),
+  /** Neu hochgeladenes Foto (oder Video) in die Fotoleiste aufnehmen */
+  addFoto(folder: string, foto: Foto) {
+    const a = alben.find((x) => x.folder === folder);
+    if (!a || a.fotos.some((f) => f.bild === foto.bild)) return;
+    a.fotos.push(foto);
+    if (a !== album) return renderAlbums();
+    fotos.set(foto.bild, foto);
+    picked.add(foto.bild);
+    renderAll();
+  },
+  say,
 };
 
 // ---------- Start ----------

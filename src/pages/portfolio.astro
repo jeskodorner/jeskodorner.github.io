@@ -1,31 +1,21 @@
 ---
 /**
- * Portfolio: die kuratierte Auswahl (Feld „portfolio“ in den Alben). Seit 12.12.2026 steht jede Mappe mit ihren Fotos
- * direkt auf der Seite (Vorbild: eine Pressebilder-Seite): Titel mit Jahr (Climate Crisis, Link zur Mappe), darunter
- * höchstens ein Satz Beschreibung, darunter die Fotos – innerhalb des Seiteninhalts, links und rechts bündig mit dem Titel.
- *  - Alle Fotos der Mappe (wie auf der Mappen-Seite), das Portfolio-Foto vorne. Bis 5 Fotos stehen alle auf einmal da,
- *    ab 6 Fotos als Karussell mit Seiten zu 3–5 Fotos. Die Anordnung („spannend“: ein großes Foto, daneben zwei
- *    übereinander usw.) rechnet src/lib/arrange.ts aus: füllt die Breite, kein Foto deutlich kleiner als die anderen.
- *  - Karussell: jede Seite füllt die Breite, der Streifen nimmt die Höhe der gezeigten Seite an. Blättern per
- *    Pfeil-Laschen (außen im Rand, auf schmalen Schirmen auf den Fotos), Wischen oder Pfeiltasten; Scrollbalken nur bei
- *    großen Mappen (mehr als 3 Seiten).
- *  - Handy: bis 5 Fotos alle untereinander über die volle Breite; Karussell-Seiten mit einem Hochformat oder zwei
- *    Querformaten untereinander (nie zwei kleine nebeneinander).
- * Ein Klick auf ein Foto öffnet die Großansicht mit den Fotos dieser Mappe (wie auf der Mappen-Seite, scripts/open-album.ts).
- * Welche Fotos: Liste „fotos“ im Portfolio-Eintrag des Albums (mappe), sonst `mappe:` im Album, sonst nur das
- * Portfolio-Foto. Vorher (Git-Stand vom 12.12.2026, Commit 14440fd): Reihen/Karussell ohne Anordnung; davor Streifen mit Pfeilen neben dem Titel und Datum als Unterzeile (Git-Stand vom 12.12.2026), davor
- * ein Raster mit einem Bild je Mappe, davor die „Bühne“ (PortfolioStage.astro, Git-Tag alte-version-portfolio-buehne-dez),
- * davor die Hängung (Hanging.astro).
+ * Portfolio: die kuratierte Auswahl (Feld „portfolio“ in den Alben). Jede Mappe steht mit ihren Fotos direkt auf der Seite:
+ * Titel mit Jahr (Link zum Album), höchstens ein Satz Beschreibung, darunter die Fotos in ihrem Layout.
+ *  - Layout: eigene Datei aus dem Editor /gestalten/ (lib/layout.ts), sonst automatisch ein Muster (lib/auto-layout.ts,
+ *    seit 23.12.2026; vorher Baum mit Streifen aus arrange.ts). Darstellung: components/LayoutGrid.astro.
+ *  - Video der Mappe (`mappeVideo`): steht es als Kachel im Layout, dort; sonst groß über den Fotos.
+ *  - Filter nach Thema wie im Archiv (seit 23.12.2026), ?thema=<slug>; Albumlinks tragen das gewählte Thema mit.
+ *    Ohne JavaScript ist alles sichtbar.
+ * Ein Klick auf ein Foto öffnet die Großansicht mit den Fotos dieser Mappe (scripts/open-album.ts).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Picture from '../components/Picture.astro';
 import Icon from '../components/Icon.astro';
 import EmailLink from '../components/EmailLink.astro';
 import LoopVideo from '../components/LoopVideo.astro';
 import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl } from '../lib/mappe';
-import { place, rootPQ, type Lin, type Page } from '../lib/arrange';
-import { autoArrange } from '../lib/auto-layout';
+import { autoMappen } from '../lib/auto-layout';
 import { photoData } from '../lib/lightbox-data';
 import { firstSizes, getLayout } from '../lib/layout';
 import LayoutGrid from '../components/LayoutGrid.astro';
@@ -34,6 +24,7 @@ import { preloadImage } from '../lib/images';
 import '../styles/strip.css';
 import { titleHtml } from '../lib/text';
 import { useTranslations } from '../i18n';
+import { THEMEN } from '../lib/themen';
 
 const t = useTranslations();
 const works = await getSelectedWorks();
@@ -58,62 +49,30 @@ function yearFor(title: string, shown: boolean, date: Date) {
 }
 
 
+const autos = autoMappen(works);
 const sections = await Promise.all(
   works.map(async (it, i) => {
-    // Eigenes Layout (src/data/layouts/<Album>.json, Editor /gestalten/, seit 15.12.2026): ersetzt die automatische
-    // Anordnung und die Listen „Fotos“ und „Große Fotos“; die Großansicht blättert durch die Fotos des Layouts
-    const layout = getLayout(it.gallery);
-    if (layout) {
-      const title = it.name ?? it.album;
-      return {
-        it,
-        i,
-        layout,
-        images: layout.images,
-        items: await Promise.all(layout.images.map((img) => photoData(it.gallery, img))),
-        title,
-        year: yearFor(title, Boolean(it.meta), it.gallery.date),
-        ratios: [] as number[],
-        carousel: false,
-        desk: [] as Page[],
-        strip: [] as number[],
-        phone: [] as Page[],
-        dSizes: new Map<number, string>(),
-        pSizes: new Map<number, string>(),
-        eager: new Set<number>(),
-        line: short(it.beschreibung),
-        key: `${it.gallery.slug}-${i + 1}`,
-      };
-    }
-    // Automatische Anordnung: Fotos und Anordnung rechnet src/lib/auto-layout.ts (gemeinsam mit dem Editor /gestalten/)
-    const { images, ratios, carousel, desk, strip, phone, dSizes, pSizes } = autoArrange(it.gallery, it);
-    const items = await Promise.all(images.map((img) => photoData(it.gallery, img)));
+    const layout = getLayout(it.gallery, autos[i]!.kacheln, it.gross);
     const title = it.name ?? it.album;
-    const year = yearFor(title, Boolean(it.meta), it.gallery.date);
     return {
       it,
       i,
-      layout: undefined,
-      images,
-      items,
+      layout,
+      images: layout.images,
+      items: await Promise.all(layout.images.map((img) => photoData(it.gallery, img))),
       title,
-      year,
-      ratios,
-      carousel,
-      desk,
-      strip,
-      phone,
-      dSizes,
-      pSizes,
-      eager: new Set(i === 0 ? desk[0]!.ks : []),
+      year: yearFor(title, Boolean(it.meta), it.gallery.date),
       line: short(it.beschreibung),
       key: `${it.gallery.slug}-${i + 1}`,
+      video: layout.tiles.some((tile) => tile.video) ? undefined : it.gallery.entry.data.mappeVideo,
     };
   }),
 );
+// Nur Themen anbieten, die im Portfolio vorkommen
+const themen = THEMEN.filter((th) => sections.some(({ it }) => it.gallery.themen.includes(th.slug)));
 const first = sections[0];
 const firstImg = first?.images[0];
-const hero = firstImg && first ? await preloadImage(firstImg.src, first.layout ? firstSizes(first.layout) : first.dSizes.get(0)!, MAX_WIDTH) : undefined;
+const hero = firstImg && first ? await preloadImage(firstImg.src, firstSizes(first.layout), MAX_WIDTH) : undefined;
 ---
 
 <BaseLayout title={t.selected.title} description={t.selected.intro} image={og} preload={hero}>
@@ -122,75 +81,73 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.layout ?
     <p class="lead muted rise">{t.selected.intro}</p>
   </section>
 
-  <div class="mappen">
-    {
-      sections.map(({ it, i, layout, images, items, title, year, ratios, desk, strip, phone, dSizes, pSizes, eager, line, key }) => {
-        type V = 'd' | 'p';
-        // Länge a·W + b·g als CSS: W = Breite der Wurzel (100cqw, die Wurzel ist ein Container), g = Lücke
-        const len = ([a, b]: Lin) => `calc(${(a * 100).toFixed(4)}cqw + ${b.toFixed(4)} * var(--gap))`;
-        const pic = (k: number, v: V, pos: string, film = false) => {
-          const img = images[k]!;
-          const isEager = v === 'd' && eager.has(k);
-          return (
-            <a
-              class={film ? 'shot shot--film' : 'shot'}
-              style={pos}
-              href={items[k]!.set.largest.url}
-              data-open-album={key}
-              data-photo={k + 1}
-            >
-              <Picture
-                src={img.src}
-                alt={img.alt}
-                sizes={(v === 'd' ? dSizes : pSizes).get(k)!}
-                color={img.color}
-                lqip={img.lqip}
-                loading={isEager ? 'eager' : 'lazy'}
-                fetchpriority={isEager && k === 0 ? 'high' : undefined}
-                maxWidth={MAX_WIDTH}
-                pictureClass="shot-pic"
-              />
-            </a>
-          );
-        };
-        const root = (p: Page, v: V) => {
-          const [P, Q] = rootPQ(p.lay, ratios);
-          return (
-            <div class="root" style={`--P:${P.toFixed(5)};--Q:${Q.toFixed(4)}`}>
-              <span class="root-h" aria-hidden="true" />
-              {[...place(p.lay, ratios)].map(([k, b]) =>
-                pic(k, v, `left:${len(b.x)};top:${len(b.y)};width:${len(b.w)};height:${len(b.h)}`),
-              )}
-            </div>
-          );
-        };
-        const slider = (ks: number[], v: V) => (
-          <div class="carousel" data-carousel>
-            <div class="cv">
-              <div
-                class="strip"
-                id={`strip-${i + 1}-${v}`}
-                data-strip
-                tabindex="0"
-                role="region"
-                aria-roledescription="Karussell"
-                aria-label={title}
-              >
-                {ks.map((k) => pic(k, v, `--r:${ratios[k]!.toFixed(4)}`, true))}
-              </div>
-              <button class="tab tab--prev" type="button" data-dir="-1" aria-controls={`strip-${i + 1}-${v}`} aria-label="Vorherige Fotos" data-off>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg>
-              </button>
-              <button class="tab tab--next" type="button" data-dir="1" aria-controls={`strip-${i + 1}-${v}`} aria-label="Nächste Fotos" data-off>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg>
-              </button>
+  {/* Filter nach Thema, wie im Archiv. Zugeklappt wird er vom Skript direkt darunter, noch vor dem ersten Bild */}
+  {
+    themen.length > 0 && (
+      <div class="container container--wide filter-wrap" data-pf-filter hidden>
+        <button type="button" class="label filter-toggle" aria-label="Nach Thema filtern" aria-expanded="false" aria-controls="filter-panel">
+          <svg class="filter-icon" width="1.5em" height="1.5em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3 6.5h18M6.5 12h11M10 17.5h4" />
+          </svg>
+          <span class="filter-current" data-filter-current></span>
+        </button>
+        <div class="filter-panel" id="filter-panel">
+          <div class="filter-panel-in">
+            <div class="filter" role="group" aria-label="Nach Thema filtern">
+              <button type="button" class="label filter-btn" data-thema="" aria-pressed="true">Alle</button>
+              {themen.map((th) => (
+                <button type="button" class="label filter-btn" data-thema={th.slug} aria-pressed="false">
+                  {th.label}
+                </button>
+              ))}
             </div>
           </div>
-        );
-        return (
-          <section class="mappe" id={`werk-${i + 1}`} aria-labelledby={`werk-t-${i + 1}`}>
-            <div class="container container--wide">
-              <div class="frame">
+        </div>
+      </div>
+    )
+  }
+  {/* Ohne JavaScript bleibt der Filter verborgen und alles sichtbar. Das Ausblenden steht als Stilregel schon vor den
+      Mappen: so blitzt nichts Ungefiltertes auf */}
+  <script is:inline>
+    (function () {
+      var wrap = document.querySelector('[data-pf-filter]');
+      if (!wrap) return;
+      var buttons = wrap.querySelectorAll('[data-thema]');
+      var current = wrap.querySelector('[data-filter-current]');
+      var style = document.head.appendChild(document.createElement('style'));
+      var active = '';
+      wrap.classList.add('is-js');
+      wrap.hidden = false;
+      window.jdPortfolioFilter = function (slug, fromClick) {
+        var name = '';
+        for (var i = 0; i < buttons.length; i++) if (slug && buttons[i].getAttribute('data-thema') === slug) name = buttons[i].textContent.trim();
+        active = name ? slug : '';
+        for (var b = 0; b < buttons.length; b++) buttons[b].setAttribute('aria-pressed', String(buttons[b].getAttribute('data-thema') === active));
+        current.textContent = name || 'Filter';
+        current.toggleAttribute('data-alle', !name);
+        style.textContent = active ? '.mappen > .mappe:not([data-themen~="' + active + '"]){display:none}' : '';
+        var links = document.querySelectorAll('.mappe-link');
+        for (var l = 0; l < links.length; l++) {
+          var url = links[l].getAttribute('href').split('?')[0];
+          links[l].setAttribute('href', active ? url + '?thema=' + active : url);
+        }
+        if (fromClick) {
+          var here = new URL(location.href);
+          if (active) here.searchParams.set('thema', active);
+          else here.searchParams.delete('thema');
+          history.replaceState(history.state, '', here.pathname + here.search + here.hash);
+        }
+      };
+      window.jdPortfolioFilter(new URLSearchParams(location.search).get('thema') || '');
+    })();
+  </script>
+
+  <div class="mappen">
+    {
+      sections.map(({ it, i, layout, images, items, title, year, line, key, video }) => (
+        <section class="mappe" id={`werk-${i + 1}`} aria-labelledby={`werk-t-${i + 1}`} data-themen={it.gallery.themen.join(' ')}>
+          <div class="container container--wide">
+            <div class="frame">
               <a class="mappe-link" href={mappeUrl(it.gallery)}>
                 <h2 class="display mappe-title" id={`werk-t-${i + 1}`}>
                   <Fragment set:html={titleHtml(title)} />
@@ -202,50 +159,33 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.layout ?
                 </h2>
               </a>
               {line && <p class="mappe-line">{line}</p>}
-              {/* Video der Mappe (Feld `mappeVideo` im Album, z. B. Dollgow): wie auf der Mappen-Seite groß über den Fotos,
-                  in Schleife ohne Ton, ohne Knopf (seit 13.12.2026 auch hier – Jesko: jedes Video der Mappe gehört
-                  auch auf die Portfolio-Seite) */}
-              {it.gallery.entry.data.mappeVideo && (
+              {/* Video der Mappe, wenn es nicht als Kachel im Layout steht: groß über den Fotos, in Schleife ohne Ton */}
+              {video && (
                 <div class="mappe-film">
-                  <LoopVideo
-                    file={it.gallery.entry.data.mappeVideo}
-                    alt={`Video „${title}“, ohne Ton, läuft in Schleife`}
-                    class="mappe-video"
-                    pausable={false}
-                  />
+                  <LoopVideo file={video} alt={`Video „${title}“, ohne Ton, läuft in Schleife`} class="mappe-video" pausable={false} />
                 </div>
               )}
               <div class="photos">
-                {layout ? (
-                  <LayoutGrid layout={layout} items={items} albumKey={key} title={title} eagerFirst={i === 0} maxWidth={MAX_WIDTH} />
-                ) : (
-                  <>
-                    <div class="v v--d">
-                      {root(desk[0]!, 'd')}
-                      {strip.length > 0 && slider(strip, 'd')}
-                    </div>
-                    <div class="v v--p">
-                      <div class="stack">{phone.map((p) => root(p, 'p'))}</div>
-                      {strip.length > 0 && slider(strip, 'p')}
-                    </div>
-                  </>
-                )}
-              </div>
+                <LayoutGrid layout={layout} items={items} albumKey={key} title={title} eagerFirst={i === 0} maxWidth={MAX_WIDTH} />
               </div>
             </div>
-            <ul class="album-src" hidden data-album-src={key} data-count={images.length} data-title={title}>
-              {items.map((photo) => (
-                <li>
-                  <a class="ph" href={photo.set.largest.url} {...photo.attrs}>
-                    {it.gallery.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })
+          </div>
+          <ul class="album-src" hidden data-album-src={key} data-count={images.length} data-title={title}>
+            {items.map((photo) => (
+              <li>
+                <a class="ph" href={photo.set.largest.url} {...photo.attrs}>
+                  {it.gallery.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
     }
+    {/* Noch einmal, jetzt wo die Titel-Links da sind: das gewählte Thema an die Adressen hängen */}
+    <script is:inline>
+      window.jdPortfolioFilter && window.jdPortfolioFilter(new URLSearchParams(location.search).get('thema') || '');
+    </script>
   </div>
 
   {/* Abschluss: erst die wichtigste Handlung (schreiben), daneben der Weg zu allen Fotos */}
@@ -265,6 +205,25 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.layout ?
 
   // Erst nach den Kopien: so öffnen auch die kopierten Fotos die Großansicht
   initAlbumLinks();
+
+  // Filter-Knopf auf- und zuklappen, Thema wählen (das Ausblenden macht das Skript oben in der Seite)
+  const wrap = document.querySelector<HTMLElement>('[data-pf-filter]');
+  const toggle = wrap?.querySelector<HTMLButtonElement>('.filter-toggle');
+  if (wrap && toggle) {
+    const setOpen = (open: boolean, focus = false) => {
+      wrap.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (!open && focus) toggle.focus();
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    addEventListener('keydown', (e) => e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true' && setOpen(false, true));
+    for (const btn of wrap.querySelectorAll<HTMLButtonElement>('[data-thema]')) {
+      btn.addEventListener('click', () => {
+        (window as unknown as { jdPortfolioFilter: (s: string, click: boolean) => void }).jdPortfolioFilter(btn.dataset.thema ?? '', true);
+        setOpen(false, true);
+      });
+    }
+  }
 </script>
 
 <style>
@@ -284,6 +243,9 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.layout ?
   .mappen {
     display: grid;
     gap: clamp(4rem, 2.5rem + 6vw, 8rem);
+  }
+  .filter-wrap[hidden] {
+    display: none;
   }
   .mappe {
     --gap: clamp(0.75rem, 0.5rem + 0.6vw, 1rem);
@@ -353,71 +315,129 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, first.layout ?
   .mappe-film + .photos {
     margin-top: var(--gap);
   }
-  /* Laptop- und Handy-Fassung stehen beide im HTML; je nach Breite wird eine gezeigt (versteckte Fotos laden nicht) */
-  .photos > .v--p {
+  /* ---------- Filter nach Thema: ruhige Textknöpfe in der Angaben-Schrift (.label), links; der gewählte unterstrichen
+     wie der aktive Menüpunkt */
+  .filter-wrap {
+    padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  /* Zugeklappt nur das Filter-Symbol (mit gewähltem Thema samt Name, unterstrichen); die Knopfzeile klappt in ca. 200 ms
+     auf (Höhe über grid-template-rows, dazu Deckkraft). Ohne JavaScript bleibt die Zeile einfach sichtbar. */
+  .filter-toggle {
+    appearance: none;
+    background: none;
+    border: 0;
+    margin: 0;
+    padding: 0.25rem 0;
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter-toggle[hidden] {
     display: none;
   }
-  @media (max-width: 699.98px) {
-    .mappe {
-    }
-    .photos > .v--d {
-      display: none;
-    }
-    .photos > .v--p {
-      display: block;
-    }
+  .filter-icon {
+    flex: none;
   }
-
-  /* ---------- Anordnung (src/lib/arrange.ts) ----------
-     Jede Länge der Anordnung ist a·Breite + b·Lücke. Die Wurzel ist ein Container: Die Fotos stehen absolut, mit Maßen
-     in cqw (Breite der Wurzel) plus Vielfachen von --gap – so hat jedes Foto genau sein Seitenverhältnis, ohne Anschnitt,
-     und kein Browser muss Höhen erraten. Die Höhe der Wurzel gibt .root-h vor (P·Breite + Q·Lücke). */
-  .root {
-    position: relative;
-    container-type: inline-size;
-    /* immer volle Breite (seit 12.12.2026): alle Fotos einer Mappe haben dieselben Kanten, auch Hochformate */
-    width: 100%;
+  .filter-current {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.3em;
   }
-  .root-h {
-    display: block;
-    height: calc(var(--P) * 100cqw + var(--Q) * var(--gap));
+  .filter-current:empty {
+    display: none;
   }
-  .shot {
-    position: absolute;
-    display: block;
-    overflow: hidden;
-    background: var(--wall-3);
-    cursor: zoom-in;
+  .filter-current[data-alle] {
+    text-decoration: none;
+  }
+  .filter-toggle:focus-visible {
+    outline: 2px solid currentColor;
     outline-offset: 4px;
   }
-  .shot :global(.shot-pic) {
-    position: absolute;
-    inset: 0;
-    display: block;
+  @media (pointer: coarse) {
+    .filter-toggle {
+      padding: 0.6rem 0;
+      min-height: 44px;
+    }
   }
-  .shot :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  .filter-panel-in {
+    overflow: hidden;
+    min-height: 0;
   }
-  /* Handy: Blöcke untereinander (ein großes Foto, darunter zwei kleinere nebeneinander) */
-  .stack {
+  .filter-wrap.is-js .filter-panel {
     display: grid;
-    gap: var(--gap);
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 200ms ease,
+      opacity 200ms ease,
+      visibility 0s linear 200ms;
   }
-  /* Jeder Block über die volle Breite, auch ein einzelnes Hochformat – so haben alle Fotos dieselben Kanten
-     (seit 12.12.2026; vorher war ein großes Hochformat auf 66 % der Bildschirmhöhe begrenzt und schmaler) */
-  .stack > .root {
-    min-width: 0;
+  .filter-wrap.is-js.is-open .filter-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 200ms ease,
+      opacity 200ms ease,
+      visibility 0s;
   }
-  /* Der Streifen zum Blättern steht dicht unter den großen Fotos */
-  .carousel {
-    margin-top: var(--gap);
+  .filter-wrap.is-js.is-open .filter {
+    padding-top: 0.5rem;
   }
-
-  /* Streifen (6 und mehr Fotos): Aussehen in src/styles/strip.css, gemeinsam mit dem Fotokreisel der eigenen Layouts
-     (seit 15.12.2026) */
+  @media (prefers-reduced-motion: reduce) {
+    .filter-wrap.is-js .filter-panel,
+    .filter-wrap.is-js.is-open .filter-panel {
+      transition: none;
+    }
+  }
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.2rem clamp(1rem, 2vw, 1.75rem);
+  }
+  .filter-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    margin: 0;
+    padding: 0.25rem 0;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .filter-btn[aria-pressed='true'] {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.3em;
+  }
+  @media (hover: hover) {
+    .filter-btn:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--hover-line);
+      text-decoration-thickness: 0.07em;
+      text-underline-offset: 0.3em;
+    }
+    .filter-btn[aria-pressed='true']:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+  .filter-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  /* Finger: Tippfläche mindestens 44 px hoch */
+  @media (pointer: coarse) {
+    .filter-btn {
+      padding: 0.6rem 0;
+    }
+  }
 
   .more {
     padding-top: clamp(3rem, 7vw, 6rem);
