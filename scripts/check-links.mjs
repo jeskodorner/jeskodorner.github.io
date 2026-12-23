@@ -5,6 +5,7 @@
  * Prüft den fertigen dist/-Ordner:
  *  - alle internen Links, Bilder, srcsets, Skripte und Styles existieren
  *  - Unlisted-Galerien (/g/…) stehen nicht in der Sitemap und nicht in der Übersicht, haben noindex
+ *  - der Familienbereich (/familie/) hat noindex und no-referrer, steht nicht in der Sitemap und ist nirgends verlinkt
  *  - jede Seite hat Titel, Beschreibung, lang-Attribut und genau eine h1
  *  - Gesamtgröße < 1 GB, keine Datei > 100 MB (Grenzen von GitHub Pages / Git)
  */
@@ -76,7 +77,7 @@ for (const file of htmlFiles) {
   if (h1 !== 1) errors.push(`${rel}: ${h1} h1-Überschriften (erwartet: 1)`);
   if (isUnlisted && !/<meta name="robots" content="noindex/.test(html)) errors.push(`${rel}: Unlisted ohne noindex!`);
   if (isUnlisted && !/<meta name="referrer" content="no-referrer"/.test(html)) warnings.push(`${rel}: Unlisted ohne no-referrer`);
-  if (!isUnlisted && !is404 && /noindex/.test(html)) warnings.push(`${rel}: öffentliche Seite mit noindex`);
+  if (!isUnlisted && !is404 && rel !== '/familie/' && /noindex/.test(html)) warnings.push(`${rel}: öffentliche Seite mit noindex`);
   for (const m of html.matchAll(/<img\b[^>]*>/g)) {
     if (!/\salt(=|\s|>|\/)/.test(m[0])) errors.push(`${rel}: <img> ohne alt-Attribut`);
   }
@@ -135,6 +136,20 @@ for (const page of ['galerien/index.html', 'index.html', 'sitemap-index.xml']) {
   } catch {
     /* Seite existiert nicht */
   }
+}
+// Familienbereich: nur über den geheimen Link erreichbar
+for (const file of htmlFiles) {
+  const rel = '/' + path.relative(DIST, file).replace(/index\.html$/, '');
+  const html = await fs.readFile(file, 'utf8');
+  if (rel === '/familie/') {
+    if (!/<meta name="robots" content="noindex/.test(html)) errors.push('/familie/: noindex fehlt!');
+    if (!/<meta name="referrer" content="no-referrer"/.test(html)) errors.push('/familie/: no-referrer fehlt!');
+  } else if (/href="(?:https?:\/\/(?:www\.)?jeskodorner\.(?:de|github\.io))?(?:\.\.?\/|\/)*familie(?:[/#?"])/.test(html)) {
+    errors.push(`${rel}: verlinkt den Familienbereich (/familie/)!`);
+  }
+}
+for (const f of sitemapFiles) {
+  if ((await fs.readFile(f, 'utf8')).includes('/familie')) errors.push(`${path.basename(f)} enthält den Familienbereich (/familie/)!`);
 }
 try {
   await fs.access(path.join(DIST, 'robots.txt'));

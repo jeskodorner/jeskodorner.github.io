@@ -26,6 +26,7 @@ Gebaut mit **Astro 7** und TypeScript und gehostet kostenlos auf **GitHub Pages*
 11. [Design: Farben und Schriften](#11-design-farben-und-schriften)
 12. [Englisch später ergänzen](#12-englisch-später-ergänzen)
 13. [Häufige Fehler](#13-häufige-fehler)
+14. [Familienbereich](#14-familienbereich)
 
 ---
 
@@ -1096,3 +1097,35 @@ Bitte als JPG oder TIFF exportieren und dann `npm run optimize` erneut ausführe
 
 **`node` oder `npm` nicht gefunden**
 Neues Terminalfenster öffnen. Falls es weiter fehlt: `brew link --force node@24`.
+
+---
+
+## 14. Familienbereich
+
+Ein privater Foto-Blog unter `/familie/`: Du lädst im Browser (auch am Handy) Fotos mit Text hoch, die Familie sieht sie
+über einen geheimen Link. Nirgends auf der Website verlinkt, nicht in Suchmaschinen und nicht in der Sitemap.
+
+**Links** stehen in `Familien-Links.local.txt` im Projektordner: einer für die Familie (nur ansehen), einer mit `/neu` am
+Ende zum Hochladen. **Diese Datei sicher aufbewahren** (z. B. im Passwort-Manager). Sie ist nicht im Repo, und ohne den
+Schlüssel im Link lassen sich die Fotos nie mehr öffnen. Eingerichtet wurde einmalig mit `node scripts/familie.mjs einrichten`
+(überschreibt nichts).
+
+**Kommentare:** Zu jedem Foto kannst du einen „Kommentar zum Foto“ schreiben. Er steht direkt darunter; solche Beiträge
+zeigen die Fotos in ein bzw. zwei Spalten statt in Reihen.
+
+**Hochladen:** Beim ersten Mal fragt die Seite nach einem GitHub-Schlüssel (derselbe Speicher wie beim Layout-Editor;
+Anleitung steht auf der Seite). Jede Änderung ist ein Commit „Familie aktualisiert“ auf `main`; nach wenigen Minuten ist
+sie online. Darum in GitHub Desktop vor eigenen Uploads **Pull**. Bevor das erste Mal hochgeladen werden kann, muss
+`public/familie-daten/index.bin` auf GitHub sein (einmal Push).
+
+**Wie es geschützt ist:** Fotos, Texte und Index werden im Browser verkleinert (ohne EXIF und GPS) und mit AES-128-GCM
+verschlüsselt, erst dann gehen sie ins öffentliche Repo (`public/familie-daten/`). Der Schlüssel steht nur hinter `#` und
+wird an keinen Server geschickt.
+
+**Grenzen:**
+- Wer den Link hat, sieht alles. Weitergeben lässt sich nicht verhindern, und es gibt kein Passwort je Person.
+- Öffentlich sichtbar bleiben Anzahl, Größe und Zeitpunkt der Dateien.
+- Löschen entfernt Fotos von der Website; in der Git-Geschichte bleiben die verschlüsselten Dateien. Gerät der Link in
+  falsche Hände, kann man damit auch diese alten Stände öffnen.
+- Der Platz zählt zu den Grenzen aus Abschnitt 10 (je Foto höchstens etwa 1 MB).
+- Keine Kommentare der Familie.

@@ -18,6 +18,9 @@ Mit Jesko einfach auf Deutsch reden, Ergebnis zuerst.
 - Gestaltung: Varianten zeigen, Jesko entscheidet. Titel nur per CSS in Großbuchstaben. Keine „Vibe-Coding“-Schriften.
 - Arbeit an Unteragenten geben (`haiku-sucher` suchen, `sonnet-helfer` umsetzen/Browser prüfen); Ergebnis selbst ansehen.
 
+- **Familienbereich `/familie/`** (README §14): verschlüsselt in `public/familie-daten/` (per Browser committet, nie von Hand
+  ändern), Links in `Familien-Links.local.txt` (ungetrackt, Schlüssel nie ausgeben oder ins Repo). Nirgends verlinken.
+
 ## Prüfen
 - `npx astro check` → 0 errors
 - Bauen (manchmal flackert es, darum 3 Versuche):

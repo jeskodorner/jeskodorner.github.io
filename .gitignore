@@ -39,3 +39,6 @@ alben.local.json
 /.github/hooks/
 /skills-lock.json
 /.impeccable/
+
+# Familienbereich (/familie/): die Links enthalten den Schlüssel – geheim, niemals committen!
+/Familien-Links.local.txt
