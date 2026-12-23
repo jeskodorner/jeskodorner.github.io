@@ -54,10 +54,17 @@ const byFolder = new Map(all.map((g) => [g.folder, g]));
 const pageTiles = getPageLayout('archiv', (id) => byFolder.has(id));
 const placedIds = new Set((pageTiles ?? []).map((tl) => tl.id));
 const unplaced = pageTiles ? galleries.filter((g) => !placedIds.has(g.folder)) : [];
-const unplacedGroups = [
-  { list: unplaced.filter((g) => g.featured), big: true },
-  { list: unplaced.filter((g) => !g.featured), big: false },
-].filter((gr) => gr.list.length);
+// Nur Alben, die neuer sind als alle im Layout, stehen darüber; ältere (z. B. die aufgeteilten „Einzelfotos“) hängen
+// hinten an, damit das gestaltete Layout oben bleibt (seit 23.12.2026).
+const newestPlaced = Math.max(0, ...[...placedIds].map((id) => byFolder.get(id)!.date.getTime()));
+const grouped = (list: typeof galleries) =>
+  [
+    { list: list.filter((g) => g.featured), big: true },
+    { list: list.filter((g) => !g.featured), big: false },
+  ].filter((gr) => gr.list.length);
+const above = unplaced.filter((g) => g.date.getTime() > newestPlaced);
+const aboveGroups = grouped(above);
+const belowGroups = grouped(unplaced.filter((g) => !above.includes(g)));
 /** Titelbild und Ausschnitt einer Layout-Kachel: eigenes Titelbild des Albums, sonst das normale */
 const tileCover = (tl: NonNullable<typeof pageTiles>[number]) => {
   const g = byFolder.get(tl.id)!;
@@ -69,9 +76,9 @@ const tileCover = (tl: NonNullable<typeof pageTiles>[number]) => {
 const og = cardImage('galerie', galleries[0]?.cover.alt);
 // erstes Titelbild schon im Kopf ankündigen (gleiche Größenangabe und Höchstbreite wie in der Kachel)
 // (mit eigenem Layout: das erste Bild, das oben steht – ein nicht platziertes Album, sonst die erste Kachel)
-const c0 = pageTiles && !unplaced.length ? tileCover(pageTiles[0]!).img.src : (pageTiles ? unplaced[0] : galleries[0])?.cover.src;
+const c0 = pageTiles && !above.length ? tileCover(pageTiles[0]!).img.src : (pageTiles ? above[0] : galleries[0])?.cover.src;
 const hero = c0
-  ? await preloadImage(c0, pageTiles && !unplaced.length ? pageTileSizes(pageTiles[0]!) : cardSizes(c0.width / c0.height), 1200)
+  ? await preloadImage(c0, pageTiles && !above.length ? pageTileSizes(pageTiles[0]!) : cardSizes(c0.width / c0.height), 1200)
   : undefined;
 ---
 
@@ -200,8 +207,8 @@ const hero = c0
                     alt={g.cover.alt}
                     sizes={big ? `(min-width: 700px) ${Math.round(r * 560)}px, 100vw` : cardSizes(r)}
                     color={g.cover.color}
-                    loading={withId && i < 4 ? 'eager' : 'lazy'}
-                    fetchpriority={withId && g === unplaced[0] ? 'high' : undefined}
+                    loading={withId && above.indexOf(g) >= 0 && above.indexOf(g) < 4 ? 'eager' : 'lazy'}
+                    fetchpriority={withId && g === above[0] ? 'high' : undefined}
                     maxWidth={big ? 1800 : 1200}
                   />
                 </span>
@@ -221,12 +228,12 @@ const hero = c0
           <div class="arch" data-arch>
             <style is:inline set:html={ARCH_CSS} />
             {/* „Alle“: erst die nicht platzierten Alben wie bisher, dann das eigene Layout */}
-            <div data-arch-unplaced>{lists(unplacedGroups, true)}</div>
+            {aboveGroups.length > 0 && <div data-arch-unplaced>{lists(aboveGroups, true)}</div>}
             <div class="arch-grid" data-arch-grid>
               <ul class="cards cards-lay" role="list">
                 {pageTiles.map((tl, n) => {
                   const { g, img, pos } = tileCover(tl);
-                  const eager = !unplaced.length && n < 3;
+                  const eager = !above.length && n < 3;
                   return (
                     <li
                       class:list={['card-item', 'lt', `c-${g.color}`]}
@@ -256,6 +263,7 @@ const hero = c0
                 })}
               </ul>
             </div>
+            {belowGroups.length > 0 && <div data-arch-unplaced>{lists(belowGroups, true)}</div>}
             {/* Mit gewähltem Thema: alle Alben in der automatischen Anordnung (wie bisher), gefiltert */}
             <div data-arch-auto hidden>{lists(groups, false)}</div>
           </div>

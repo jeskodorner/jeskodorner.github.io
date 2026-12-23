@@ -23,6 +23,8 @@ export default defineConfig({
   // alte (src/content/alte-adressen.json) und sie leitet hierüber weiter.
   redirects: {
     '/galerien/einzelbilder/': '/galerien/museum-mit-freundinnen/',
+    // „Einzelfotos“ ist seit 23.12.2026 in einzelne Alben aufgeteilt
+    '/galerien/einzelfotos/': '/galerien/',
     '/mappe/einzelbilder/': '/galerien/museum-mit-freundinnen/',
     ...(await albumRedirects(process.cwd())),
   },

@@ -23,7 +23,7 @@ export const ARCH_CSS = `
 .film-grid .films-lay .lt .frame picture{position:absolute;inset:0;display:block}
 .film-grid .films-lay .lt .frame .frame-img{display:block;width:100%;height:100%;object-fit:cover}
 .film-grid .films-lay .lt .frame-fill{position:absolute;inset:0}
-[data-arch-unplaced]:not(:empty)+.arch-grid{margin-top:clamp(1.75rem,3vw,3rem)}
+[data-arch-unplaced]+.arch-grid,.arch-grid+[data-arch-unplaced]{margin-top:clamp(1.75rem,3vw,3rem)}
 .films+.film-grid{margin-top:clamp(2rem,4vw,3.5rem)}
 @media (max-width:699.98px){
 .arch .cards.cards-lay,.film-grid .films.films-lay{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;align-items:start}
@@ -42,7 +42,7 @@ export const ARCH_CSS = `
 export const ARCH_SCRIPT = `(function () {
   var root = document.querySelector('[data-arch]');
   if (!root) return;
-  var unplaced = root.querySelector('[data-arch-unplaced]');
+  var unplaced = root.querySelectorAll('[data-arch-unplaced]');
   var grid = root.querySelector('[data-arch-grid]');
   var auto = root.querySelector('[data-arch-auto]');
   var buttons = document.querySelectorAll('.filter [data-thema]');
@@ -55,7 +55,7 @@ export const ARCH_SCRIPT = `(function () {
   }
   function mode(slug) {
     var all = !slug || !valid[slug];
-    unplaced.hidden = !all;
+    for (var u = 0; u < unplaced.length; u++) unplaced[u].hidden = !all;
     grid.hidden = !all;
     auto.hidden = all;
     ids();

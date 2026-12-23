@@ -1,7 +1,7 @@
 ---
 title: S-Bahn Gespräche
 slug: s-bahn-gespraeche
-date: 2026-12-10
+date: 2026-02-07
 datumZeigen: false
 description: ""
 visibility: public
