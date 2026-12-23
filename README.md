@@ -1114,6 +1114,14 @@ Schlüssel im Link lassen sich die Fotos nie mehr öffnen. Eingerichtet wurde ei
 **Kommentare:** Zu jedem Foto kannst du einen „Kommentar zum Foto“ schreiben. Er steht direkt darunter; solche Beiträge
 zeigen die Fotos in ein bzw. zwei Spalten statt in Reihen.
 
+**Videos:** Dieselbe Auswahl nimmt Fotos und Videos. Jedes Video wird zuerst im Browser verkleinert (MP4/H.264, lange Kante
+höchstens 1920 px, höchstens 30 Bilder/s, höchstens 40 MB, Ton als AAC, ohne Ort/GPS und andere Metadaten) und dann
+verschlüsselt hochgeladen; dabei die Seite offen lassen. In die 40 MB passen etwa 5 bis 6 Minuten, längere Videos vorher
+kürzen (bei längeren wird die Auflösung kleiner). Die Familie sieht ein Standbild mit Länge; geladen wird das Video erst beim
+Antippen. Gebraucht wird ein aktueller Browser (WebCodecs, iPhone: Safari ab iOS 16.4). Die Umwandlung steckt in
+`src/scripts/medien/video.ts` (Bibliothek mediabunny, MPL-2.0, wird erst beim ersten Video nachgeladen) und ist nicht an den
+Familienbereich gebunden.
+
 **Hochladen:** Beim ersten Mal fragt die Seite nach einem GitHub-Schlüssel (derselbe Speicher wie beim Layout-Editor;
 Anleitung steht auf der Seite). Jede Änderung ist ein Commit „Familie aktualisiert“ auf `main`; nach wenigen Minuten ist
 sie online. Darum in GitHub Desktop vor eigenen Uploads **Pull**. Bevor das erste Mal hochgeladen werden kann, muss
@@ -1128,7 +1136,8 @@ wird an keinen Server geschickt.
 - Öffentlich sichtbar bleiben Anzahl, Größe und Zeitpunkt der Dateien.
 - Löschen entfernt Fotos von der Website; in der Git-Geschichte bleiben die verschlüsselten Dateien. Gerät der Link in
   falsche Hände, kann man damit auch diese alten Stände öffnen.
-- Der Platz zählt zu den Grenzen aus Abschnitt 10 (je Foto höchstens etwa 1 MB).
+- Der Platz zählt zu den Grenzen aus Abschnitt 10 (je Foto höchstens etwa 1 MB, je Video höchstens 40 MB). Auch gelöschte
+  Videos bleiben in der Git-Geschichte, das Repo wächst also mit jedem Video dauerhaft.
 - Keine Kommentare der Familie.
 
 ---

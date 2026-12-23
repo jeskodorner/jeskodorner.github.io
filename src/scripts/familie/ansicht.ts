@@ -3,7 +3,8 @@ import { de } from '../../i18n/de';
 import { DATA_DIR, decrypt, type Index, type Post } from '../../lib/familie-krypto';
 import { initLightbox } from '../lightbox';
 import { initJustify } from '../justify';
-import { el, germanDate, lazyThumbs, sortPosts } from './dom';
+import { el, germanDate, lazyThumbs, sortPosts, videoMarks } from './dom';
+import { attachVideos } from './video';
 
 const f = de.familie;
 
@@ -48,10 +49,17 @@ export function showPosts(target: HTMLElement, key: CryptoKey, index: Index) {
         a.dataset.pswpHeight = String(photo.h);
         if (photo.caption) a.dataset.caption = photo.caption;
         const img = el('img');
-        img.alt = photo.caption || f.photo(i + 1);
+        img.alt = photo.caption || (photo.video ? f.video(i + 1) : f.photo(i + 1));
         img.width = photo.w;
         img.height = photo.h;
         a.append(img);
+        if (photo.video) {
+          // in der Großansicht wird daraus ein Video (video.ts), nicht ein Bild
+          a.dataset.pswpType = 'video';
+          a.classList.add('fam-still');
+          a.setAttribute('aria-label', [f.playVideo, photo.caption].filter(Boolean).join(': '));
+          a.append(...videoMarks(photo.duration ?? 0));
+        }
         li.append(a);
         if (commented && photo.caption) li.append(el('p', 'fam-caption', photo.caption));
         thumb(img, photo.thumb);
@@ -84,6 +92,7 @@ export function showPosts(target: HTMLElement, key: CryptoKey, index: Index) {
         return p;
       },
     });
+    if (lightbox && post.photos.some((p) => p.video)) attachVideos(lightbox, list, post, key, load);
     lightbox?.on('destroy', () => {
       for (const p of large.values()) void p.then((url) => URL.revokeObjectURL(url)).catch(() => {});
       large.clear();

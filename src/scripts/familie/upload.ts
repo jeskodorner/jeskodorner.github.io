@@ -1,9 +1,10 @@
-/** Hochladen (…/neu): Fotos wählen, verkleinern, verschlüsseln, veröffentlichen; Beiträge bearbeiten und löschen. */
+/** Hochladen (…/neu): Fotos und Videos wählen, verkleinern, verschlüsseln, veröffentlichen; Beiträge bearbeiten und löschen. */
 import { de } from '../../i18n/de';
-import { encrypt, randomName, type Index, type Photo, type Post } from '../../lib/familie-krypto';
+import { encrypt, photoFiles, randomName, type Index, type Photo, type Post } from '../../lib/familie-krypto';
+import { isVideoFile, prepareVideo, VideoError } from '../medien/video';
 import { clearToken, getToken, setToken } from '../gestalten/github';
 import { prepare, type Prepared } from './bild';
-import { button, el, germanDate, lazyThumbs, sortPosts } from './dom';
+import { button, el, germanDate, lazyThumbs, sortPosts, videoMarks } from './dom';
 import { commit, GitError, readPhoto, readState, uploadBlob } from './github';
 
 const f = de.familie;
@@ -11,7 +12,22 @@ const f = de.familie;
 interface Draft extends Prepared {
   url: string;
   caption: string;
+  video?: { blob: Blob; duration: number; audio: boolean };
+  /** schon hochgeladen – ein zweiter Versuch schickt große Dateien nicht noch einmal */
+  sent?: { photo: Photo; add: { name: string; sha: string }[] };
 }
+/** Größte Datei nach dem Verschlüsseln (GitHub warnt ab 50 MB) */
+const MAX_SEALED = 45_000_000;
+
+/** Ungefähr mögliche Länge als Text */
+const roughly = (s: number) => (s >= 90 ? f.minutes(Math.floor(s / 60)) : f.seconds(Math.max(1, Math.floor(s / 10) * 10)));
+
+const videoProblem = (err: unknown, name: string) => {
+  if (!(err instanceof VideoError)) return f.videoUnreadable(name);
+  if (err.code === 'unsupported') return f.videoUnsupported;
+  if (err.code === 'tooLong') return f.videoTooLong(name, roughly(err.maxSeconds ?? 0));
+  return f.videoUnreadable(name);
+};
 type Fields = Pick<Post, 'date' | 'place' | 'title' | 'text'>;
 
 const today = () => {
@@ -137,7 +153,7 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
   const file = el('input', 'visually-hidden');
   file.type = 'file';
   file.multiple = true;
-  file.accept = 'image/jpeg,image/png,image/webp';
+  file.accept = 'image/jpeg,image/png,image/webp,video/*';
   const choose = button(f.choose, 'btn');
   choose.addEventListener('click', () => file.click());
   const chooseStatus = status();
@@ -146,22 +162,40 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
   const publish = el('button', 'btn btn--solid', f.publish);
   publish.type = 'submit';
   const publishStatus = status();
-  form.append(el('h2', 'subhead', f.newPost), choose, file, chooseStatus, previews, ...fields.nodes, publish, publishStatus);
+  // Verkleinern bzw. Hochladen eines Videos abbrechen
+  const stop = button(f.cancel);
+  stop.hidden = true;
+  let abort: AbortController | undefined;
+  stop.addEventListener('click', () => abort?.abort());
+  const working = el('div', 'fam-row');
+  const keepOpen = el('p', 'fam-text', f.keepOpen);
+  working.append(stop, keepOpen);
+  working.hidden = true;
+  form.append(el('h2', 'subhead', f.newPost), choose, file, chooseStatus, previews, ...fields.nodes, publish, publishStatus, working);
 
   const setBusy = (on: boolean) => {
     busy = on;
-    for (const b of target.querySelectorAll('button')) b.disabled = on;
+    for (const b of target.querySelectorAll('button')) b.disabled = on && b !== stop;
+  };
+  /** Abbrechen-Knopf zeigen, direkt unter der jeweiligen Meldung */
+  const cancellable = (below?: HTMLElement) => {
+    abort = below ? new AbortController() : undefined;
+    stop.hidden = working.hidden = !below;
+    if (below) below.after(working);
+    return abort?.signal;
   };
 
   const addPreview = (draft: Draft) => {
     const li = el('li', 'fam-draft');
     const img = el('img');
     img.src = draft.url;
-    img.alt = f.photo(drafts.length);
+    img.alt = draft.video ? f.video(drafts.length) : f.photo(drafts.length);
+    const still = el('div', 'fam-still');
+    still.append(img, ...(draft.video ? videoMarks(draft.video.duration) : []));
     const side = el('div');
     const caption = el('input', 'fam-input');
-    caption.placeholder = f.caption;
-    caption.setAttribute('aria-label', f.caption);
+    caption.placeholder = draft.video ? f.videoCaption : f.caption;
+    caption.setAttribute('aria-label', caption.placeholder);
     caption.addEventListener('input', () => (draft.caption = caption.value));
     const remove = button(f.remove);
     remove.addEventListener('click', () => {
@@ -170,7 +204,7 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
       li.remove();
     });
     side.append(caption, remove);
-    li.append(img, side);
+    li.append(still, side);
     previews.append(li);
   };
 
@@ -181,23 +215,66 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
     setBusy(true);
     publishStatus.textContent = '';
     const failed: string[] = [];
-    // nacheinander: am Handy reicht der Speicher nicht für viele große Fotos gleichzeitig
+    const add = (ready: Prepared, video?: Draft['video']) => {
+      const draft: Draft = { ...ready, url: URL.createObjectURL(ready.thumb), caption: '', video };
+      drafts.push(draft);
+      addPreview(draft);
+    };
+    const signal = files.some(isVideoFile) ? cancellable(chooseStatus) : undefined;
+    // nacheinander: am Handy reicht der Speicher nicht für viele große Dateien gleichzeitig
     for (const [i, one] of files.entries()) {
-      chooseStatus.textContent = f.preparing(i + 1, files.length);
+      if (signal?.aborted) break;
+      if (!isVideoFile(one)) {
+        chooseStatus.textContent = f.preparing(i + 1, files.length);
+        try {
+          add(await prepare(one));
+        } catch {
+          failed.push(f.unreadable(one.name));
+        }
+        continue;
+      }
+      const progress = (done: number) => (chooseStatus.textContent = f.preparingVideo(i + 1, files.length, Math.round(done * 100)));
+      progress(0);
       try {
-        const ready = await prepare(one);
-        const draft = { ...ready, url: URL.createObjectURL(ready.thumb), caption: '' };
-        drafts.push(draft);
-        addPreview(draft);
-      } catch {
-        failed.push(f.unreadable(one.name));
+        const made = await prepareVideo(one, { onProgress: progress, signal });
+        const still = await prepare(new File([made.poster], 'standbild.jpg', { type: 'image/jpeg' }));
+        add(still, { blob: made.video, duration: made.duration, audio: made.hasAudio });
+        if (made.audioLost) failed.push(f.audioLost(one.name));
+      } catch (err) {
+        if (!signal?.aborted) failed.push(videoProblem(err, one.name));
       }
     }
+    if (signal?.aborted) failed.push(f.stopped);
+    cancellable();
     chooseStatus.textContent = failed.join(' ');
     setBusy(false);
   });
 
   const seal = async (blob: Blob) => encrypt(key, new Uint8Array(await blob.arrayBuffer()));
+
+  /** Ein Foto bzw. Video verschlüsseln und als Blobs hochladen (noch kein Commit) */
+  const send = async (draft: Draft, i: number, signal?: AbortSignal) => {
+    const sent: NonNullable<Draft['sent']> = {
+      photo: { thumb: randomName(), full: randomName(), w: draft.w, h: draft.h },
+      add: [],
+    };
+    const put = async (name: string, blob: Blob, progress?: (done: number) => void) => {
+      const data = await seal(blob);
+      if (data.length > MAX_SEALED) throw new GitError(f.videoTooBig);
+      sent.add.push({ name, sha: await uploadBlob(token, data, { onProgress: progress, signal }) });
+    };
+    if (draft.video) {
+      const progress = (done: number) =>
+        (publishStatus.textContent = f.uploadingVideo(i + 1, drafts.length, Math.round(done * 100)));
+      progress(0);
+      const name = randomName();
+      Object.assign(sent.photo, { video: name, duration: draft.video.duration, audio: draft.video.audio });
+      await put(name, draft.video.blob, progress);
+    } else publishStatus.textContent = f.uploading(i + 1, drafts.length);
+    await put(sent.photo.thumb, draft.thumb);
+    await put(sent.photo.full, draft.full);
+    return sent;
+  };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -211,19 +288,19 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
       return;
     }
     setBusy(true);
+    const signal = drafts.some((d) => d.video) ? cancellable(publishStatus) : undefined;
     try {
       publishStatus.textContent = f.saving;
       await readState(token, key); // früh abbrechen, bevor Fotos hochgeladen werden
       const photos: Photo[] = [];
       const add: { name: string; sha: string }[] = [];
       for (const [i, draft] of drafts.entries()) {
-        publishStatus.textContent = f.uploading(i + 1, drafts.length);
-        const thumb = randomName();
-        const full = randomName();
-        add.push({ name: thumb, sha: await uploadBlob(token, await seal(draft.thumb)) });
-        add.push({ name: full, sha: await uploadBlob(token, await seal(draft.full)) });
-        photos.push({ thumb, full, w: draft.w, h: draft.h, caption: draft.caption.trim() || undefined });
+        draft.sent ??= await send(draft, i, signal);
+        add.push(...draft.sent.add);
+        photos.push({ ...draft.sent.photo, caption: draft.caption.trim() || undefined });
       }
+      signal?.throwIfAborted();
+      cancellable(); // der Commit selbst wird nicht mehr abgebrochen
       publishStatus.textContent = f.saving;
       const post: Post = { id: draftId, ...values, photos };
       index = await commit(token, key, (current) => {
@@ -231,7 +308,8 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
         return {
           index: { v: 1, posts: [...current.posts.filter((p) => p.id !== post.id), post] },
           add,
-          remove: old ? old.photos.flatMap((p) => [p.thumb, p.full]) : [],
+          // Beim zweiten Versuch stehen im alten Stand dieselben Dateien: die nicht gleich wieder löschen
+          remove: old ? old.photos.flatMap(photoFiles).filter((n) => !add.some((a) => a.name === n)) : [],
         };
       });
       for (const d of drafts) URL.revokeObjectURL(d.url);
@@ -243,8 +321,13 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
       renderList();
       publishStatus.textContent = f.published;
     } catch (err) {
-      report(err, publishStatus); // Eingaben bleiben stehen
+      // Nur nach Verbindungsabbruch oder Abbrechen die schon hochgeladenen Dateien wiederverwenden
+      if (!signal?.aborted && !(err instanceof GitError && err.kind === 'network')) for (const d of drafts) d.sent = undefined;
+      // Eingaben bleiben stehen
+      if (signal?.aborted) publishStatus.textContent = f.stopped;
+      else report(err, publishStatus);
     } finally {
+      cancellable();
       setBusy(false);
     }
   });
@@ -266,9 +349,12 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
     thumbs.append(
       ...post.photos.map((photo, i) => {
         const img = el('img');
-        img.alt = photo.caption || f.photo(i + 1);
+        img.alt = photo.caption || (photo.video ? f.video(i + 1) : f.photo(i + 1));
         thumb(img, photo.thumb);
-        return img;
+        if (!photo.video) return img;
+        const still = el('div', 'fam-still');
+        still.append(img, ...videoMarks(photo.duration ?? 0, false));
+        return still;
       }),
     );
     const actions = el('div', 'fam-row');
@@ -284,7 +370,8 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
       const captions = post.photos.map((photo, i) => {
         const input = el('input');
         input.value = photo.caption ?? '';
-        return { input, node: field(`${f.photo(i + 1)}: ${f.caption}`, input) };
+        const label = photo.video ? `${f.video(i + 1)}: ${f.videoCaption}` : `${f.photo(i + 1)}: ${f.caption}`;
+        return { input, node: field(label, input) };
       });
       const save = el('button', 'btn btn--solid btn--small', f.save);
       save.type = 'submit';
@@ -337,7 +424,7 @@ export function showUpload(target: HTMLElement, key: CryptoKey, keyText: string)
           return {
             index: { v: 1, posts: current.posts.filter((p) => p.id !== post.id) },
             add: [],
-            remove: old ? old.photos.flatMap((p) => [p.thumb, p.full]) : [],
+            remove: old ? old.photos.flatMap(photoFiles) : [],
           };
         });
         renderList();

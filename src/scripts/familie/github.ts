@@ -22,40 +22,81 @@ export class GitError extends Error {
 }
 const gitFail = (kind: Fail['kind'], status?: number) => new GitError(failText({ ok: false, kind, status }), kind, status);
 
-async function call(token: string, path: string, init: RequestInit = {}, accept = 'application/vnd.github+json') {
+const headers = (token: string, body: boolean, accept = 'application/vnd.github+json'): Record<string, string> => ({
+  Authorization: `Bearer ${token}`,
+  Accept: accept,
+  'X-GitHub-Api-Version': '2022-11-28',
+  ...(body ? { 'Content-Type': 'application/json' } : {}),
+});
+
+const statusFail = (status: number) =>
+  gitFail(status === 401 || status === 403 ? 'auth' : status === 409 || status === 422 ? 'conflict' : 'other', status);
+
+async function call(token: string, path: string, init: RequestInit = {}, accept?: string) {
   let res: Response;
   try {
     res = await window.fetch(`${API}${path}`, {
       ...init,
       cache: 'no-store',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: accept,
-        'X-GitHub-Api-Version': '2022-11-28',
-        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      },
+      headers: headers(token, Boolean(init.body), accept),
     });
   } catch {
+    init.signal?.throwIfAborted();
     throw gitFail('network');
   }
   if (res.ok) return res;
-  if (res.status === 401 || res.status === 403) throw gitFail('auth', res.status);
-  if (res.status === 409 || res.status === 422) throw gitFail('conflict', res.status);
-  throw gitFail('other', res.status);
+  throw statusFail(res.status);
 }
 const json = async <T>(token: string, path: string, init?: RequestInit) => (await call(token, path, init)).json() as Promise<T>;
 const send = <T>(token: string, path: string, body: unknown, method = 'POST') =>
   json<T>(token, path, { method, body: JSON.stringify(body) });
 
-/** In Stücken, damit große Dateien den Aufrufstapel nicht sprengen */
-function toBase64(bytes: Bytes) {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
+/**
+ * Anfrage-Körper für einen Blob als Blob aus Base64-Stücken: So steht eine große Datei nicht zusätzlich als eine riesige
+ * Zeichenkette im Speicher. Stücklänge durch 3 teilbar, damit kein Füllzeichen in der Mitte landet.
+ */
+function blobBody(bytes: Bytes) {
+  const parts: string[] = [];
+  for (let i = 0; i < bytes.length; i += 0x6000) parts.push(btoa(String.fromCharCode(...bytes.subarray(i, i + 0x6000))));
+  return new Blob(['{"encoding":"base64","content":"', ...parts, '"}'], { type: 'application/json' });
 }
 
-export const uploadBlob = async (token: string, data: Bytes) =>
-  (await send<{ sha: string }>(token, '/git/blobs', { content: toBase64(data), encoding: 'base64' })).sha;
+export interface UploadOptions {
+  /** 0 bis 1; nur dann wird mit XMLHttpRequest hochgeladen (fetch meldet keinen Fortschritt) */
+  onProgress?: (done: number) => void;
+  signal?: AbortSignal;
+}
+
+function sendWithProgress(token: string, body: Blob, { onProgress, signal }: UploadOptions) {
+  return new Promise<{ sha: string }>((resolve, reject) => {
+    signal?.throwIfAborted();
+    const req = new XMLHttpRequest();
+    const cancel = () => req.abort();
+    const done = () => signal?.removeEventListener('abort', cancel);
+    req.open('POST', `${API}/git/blobs`);
+    for (const [name, value] of Object.entries(headers(token, true))) req.setRequestHeader(name, value);
+    req.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
+    req.onload = () => {
+      done();
+      if (req.status < 200 || req.status > 299) return reject(statusFail(req.status));
+      try {
+        resolve(JSON.parse(req.responseText) as { sha: string });
+      } catch {
+        reject(gitFail('other', req.status));
+      }
+    };
+    req.onerror = () => (done(), reject(gitFail('network')));
+    req.onabort = () => (done(), reject(signal?.reason ?? gitFail('network')));
+    signal?.addEventListener('abort', cancel);
+    req.send(body);
+  });
+}
+
+export async function uploadBlob(token: string, data: Bytes, options: UploadOptions = {}) {
+  const body = blobBody(data);
+  if (options.onProgress) return (await sendWithProgress(token, body, options)).sha;
+  return (await json<{ sha: string }>(token, '/git/blobs', { method: 'POST', body, signal: options.signal })).sha;
+}
 
 async function readBytes(token: string, name: string, ref: string): Promise<Bytes> {
   const res = await call(token, `/contents/${DIR}/${name}.bin?ref=${ref}`, {}, 'application/vnd.github.raw+json');
