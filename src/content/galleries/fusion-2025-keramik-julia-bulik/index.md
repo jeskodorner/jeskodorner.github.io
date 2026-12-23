@@ -7,7 +7,7 @@ description: >-
   Auf der Fusion 2025 mit [Julia Bulik](https://www.instagram.com/bulikjulia/)
   für Fotos von ihrer Keramik, Juni 2025.
 themen:
-  - events-buehne
+  - events-auftraege
 visibility: public
 portfolio:
   zeigen: false

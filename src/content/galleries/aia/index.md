@@ -6,7 +6,7 @@ datumZeigen: true
 description: >-
   Drei Monate in Spanien für eine Auslandspraktikum in Benicarlo, März - Mai 2024. Nach drei Monaten mithilfe im Hundeheim [El Cau Vinaros](https://www.protectoraelcau.com/) dann zum Schluss noch meine medialen Fähigkeiten einzubringen, war wirklich ein schöner Abschluss
 themen:
-  - reisen-natur
+  - reisen
 visibility: public
 portfolio:
   zeigen: false

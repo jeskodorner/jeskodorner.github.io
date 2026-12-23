@@ -7,7 +7,7 @@ description: >-
   Nonostar-Festival 2025 mit im [Deltahaus
   Rosow](https://www.instagram.com/deltahaus_rosow/), August 2025.
 themen:
-  - events-buehne
+  - events-auftraege
 visibility: public
 portfolio:
   zeigen: false

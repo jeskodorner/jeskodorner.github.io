@@ -10,7 +10,7 @@ description: >-
   Bulik](https://www.instagram.com/yalkalu/) als Kostümbildnerin einige Hemden
   gestaltet. Fotos in Berlin Mitte. Emilian als Model.
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: true

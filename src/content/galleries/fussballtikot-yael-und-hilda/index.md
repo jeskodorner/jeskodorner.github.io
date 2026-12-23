@@ -8,7 +8,7 @@ description: >
   Fußballtrikot von [Yael Bulik](https://www.instagram.com/yalkalu/)
   zerschnitten und neu zusammengenäht. Mit Hilda Kuhn als Model.
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: true

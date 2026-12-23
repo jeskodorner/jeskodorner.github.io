@@ -7,7 +7,7 @@ description: >-
   Mit dem Fahrrad auf den Feldern von Lübars unterwegs. Mit
   [Matvey](https://www.instagram.com/mavensen/), Oktober 2024.
 themen:
-  - reisen-natur
+  - reisen
 visibility: public
 portfolio:
   zeigen: false

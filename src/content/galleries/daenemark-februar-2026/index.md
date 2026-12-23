@@ -8,7 +8,7 @@ description: >-
   Dänemark im Februar, viel Schwarzweiß. Den Urlaub gut genutzt um mal wieder
   etwas freude am mit Fotos experimentieren zu finden.
 themen:
-  - reisen-natur
+  - reisen
 visibility: public
 portfolio:
   zeigen: false

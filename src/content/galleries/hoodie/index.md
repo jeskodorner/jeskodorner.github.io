@@ -8,7 +8,7 @@ description: >-
   Segebart](https://www.instagram.com/anouk_sgbrt/), Nalo und einem Hoodie von
   [Yael Bulik](https://www.instagram.com/yalkalu/), Januar 2026.
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: true

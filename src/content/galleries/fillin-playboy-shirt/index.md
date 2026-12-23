@@ -6,7 +6,7 @@ datumZeigen: true
 description: >-
   Fotos mit Fillin in seinem Kostüm zur DS-Kurs Aufführung. Styling und Hemd: [Yael Bulik](https://www.instagram.com/yalkalu/), Model: [Fillin Meyer](https://www.instagram.com/fillinchen23/).
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: true

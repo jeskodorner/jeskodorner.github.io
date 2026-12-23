@@ -9,7 +9,7 @@ description: >-
   Meine ersten Berührungspunkte mit Menschen als Eventfotograf, wirklich
   aufregend und super spaßig.
 themen:
-  - events-buehne
+  - events-auftraege
 visibility: public
 portfolio:
   zeigen: true

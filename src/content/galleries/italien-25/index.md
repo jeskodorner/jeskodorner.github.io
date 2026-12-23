@@ -6,7 +6,7 @@ datumZeigen: true
 location: Italien
 description: Italienroadtrip, August 2025.
 themen:
-  - reisen-natur
+  - reisen
 visibility: public
 portfolio:
   zeigen: false

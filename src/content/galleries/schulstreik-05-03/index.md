@@ -8,7 +8,7 @@ description: >-
   Schulstreik gegen die Wehrpflicht zum und am Potsdamer Platz mit einer mini
   Point-And-Shoot. Berlin 05.03.2026.
 themen:
-  - events-buehne
+  - events-auftraege
 visibility: public
 portfolio:
   zeigen: true

@@ -5,7 +5,7 @@ date: 2020-12-31
 datumZeigen: true
 description: "[Was] mit [Wem] in [Ort], [Zeitraum]"
 themen:
-  - alltag-stadt
+  - street
 visibility: public
 portfolio:
   zeigen: false

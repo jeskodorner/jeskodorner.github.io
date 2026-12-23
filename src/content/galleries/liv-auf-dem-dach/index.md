@@ -7,7 +7,7 @@ description: >-
   Frühlingsabend mit [Liv](https://www.instagram.com/liv.hdn/) und Freunden in
   Berlin, April 2025
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: false

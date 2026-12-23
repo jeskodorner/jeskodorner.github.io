@@ -8,7 +8,7 @@ description: >-
   Mit der Familie in den Pyrenäen, August 2024. Das Licht in den Bergen ist
   immer besonders.
 themen:
-  - reisen-natur
+  - reisen
 visibility: public
 portfolio:
   zeigen: false

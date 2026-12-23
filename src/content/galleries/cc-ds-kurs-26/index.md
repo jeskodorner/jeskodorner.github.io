@@ -10,7 +10,7 @@ description: >-
   Theaterstück des 13. Jahrgangs der Evangelischen Schule Berlin Zentrum.
   Kostüm: [Yael Bulik](https://www.instagram.com/yalkalu/).
 themen:
-  - events-buehne
+  - events-auftraege
 visibility: public
 portfolio:
   zeigen: true

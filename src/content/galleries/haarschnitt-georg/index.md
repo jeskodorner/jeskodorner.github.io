@@ -5,7 +5,7 @@ date: 2025-06-06
 datumZeigen: true
 description: "Georgs Haarschnitt bei Robert im Badezimmer, Berlin Juni 2025. "
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: false

@@ -10,7 +10,7 @@ description: >-
   Die Stimmung am Filmset ist immer besonders: Wie alle zusammen an einer Sache
   arbeiten und sich die Zeit von alleine verliert.
 themen:
-  - events-buehne
+  - events-auftraege
 visibility: public
 portfolio:
   zeigen: true

@@ -6,7 +6,7 @@ datumZeigen: true
 location: Ostsee
 description: An der Ostsee mit Liv, Yael, Hilda und Artur, April 2025.
 themen:
-  - reisen-natur
+  - reisen
 visibility: public
 portfolio:
   zeigen: true

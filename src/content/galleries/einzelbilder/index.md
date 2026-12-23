@@ -7,7 +7,7 @@ description: >-
   Mueseumsbesuch mit Hilda, Anouk, Amrei und Yael auf der Museumsinsel, Berlin
   Oktober 2025.
 themen:
-  - alltag-stadt
+  - street
 visibility: public
 portfolio:
   zeigen: true

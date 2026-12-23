@@ -6,7 +6,7 @@ datumZeigen: true
 location: Hiddensee
 description: Hiddensee mit [Yael](https://www.instagram.com/yalkalu/), März 2024.
 themen:
-  - reisen-natur
+  - reisen
 visibility: public
 portfolio:
   zeigen: false

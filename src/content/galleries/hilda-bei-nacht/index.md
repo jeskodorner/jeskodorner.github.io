@@ -5,7 +5,7 @@ date: 2026-01-15
 datumZeigen: true
 description: Spontane Fotos mit Hilda Kuhn bei einer Geburtstagsfeier, Januar 2026.
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: false

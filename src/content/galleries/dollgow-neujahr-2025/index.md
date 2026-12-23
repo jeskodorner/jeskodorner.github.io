@@ -11,7 +11,7 @@ description: >-
   erwartet. Plötzlich ist der Blitz einer anderen Kamera meine einzige
   Lichtquelle.
 themen:
-  - alltag-stadt
+  - street
 visibility: public
 portfolio:
   zeigen: true

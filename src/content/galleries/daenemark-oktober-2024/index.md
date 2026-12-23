@@ -8,7 +8,7 @@ description: >-
   Bornholmurlaub mit der Familie, Oktober 2024. Die Kamera kaum dabei, dafür
   viel Sport gemacht.
 themen:
-  - reisen-natur
+  - reisen
 visibility: public
 portfolio:
   zeigen: false

@@ -8,7 +8,7 @@ description: >-
   Bulik](https://www.instagram.com/yalkalu/) auf der Museumsinsel. September
   2026.
 themen:
-  - portraet-mode
+  - portraits-mode
 visibility: public
 portfolio:
   zeigen: true
