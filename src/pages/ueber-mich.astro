@@ -10,13 +10,15 @@ import { useTranslations } from '../i18n';
 import { cardImage } from '../lib/og';
 import { preloadImage } from '../lib/images';
 import { PORTRAIT_SIZES } from '../lib/sizes';
-import { inlineMd } from '../lib/text';
+import { inlineMd, noPlaceholder, richHtml } from '../lib/text';
 
 const t = useTranslations();
 // Texte: src/content/pages/ueber-mich.md · Porträt: src/assets/portrait.jpg
 const entry = await getEntry('pages', 'ueber-mich');
 const data = entry?.data;
 const Content = entry ? (await render(entry)).Content : null;
+const hasText = Boolean(noPlaceholder(entry?.body).trim());
+const textHtml = entry?.rendered && !entry.rendered.html.includes('__ASTRO_IMAGE_') ? richHtml(entry.rendered.html) : undefined;
 const stations = data?.stations ?? [];
 const gear = data?.gear ?? [];
 const portraitAlt = data?.portraitAlt ?? `Porträt von ${site.name}`;
@@ -32,7 +34,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={t.about.title}
+  textFonts={[400, 500]} title={t.about.title}
   description={data?.lead ?? `Über ${site.name}`}
   image={og}
   type="profile"
@@ -52,11 +54,16 @@ const jsonLd = {
     <div class="text">
       {data?.lead && <p class="lead" set:html={inlineMd(data.lead)} />}
       {
-        Content && (
-          <div class="prose">
-            <Content />
-          </div>
-        )
+        hasText &&
+          (textHtml !== undefined ? (
+            <div class="prose" set:html={textHtml} />
+          ) : (
+            Content && (
+              <div class="prose">
+                <Content />
+              </div>
+            )
+          ))
       }
       <p class="actions btn-row">
         <EmailLink class="btn btn--solid" text={t.selected.write} subject="Anfrage über die Website" />

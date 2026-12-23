@@ -129,7 +129,7 @@ content:
         default: true
         description: Aus für Alben, die über längere Zeit entstanden sind – dann steht nirgends ein Monat. Sortiert wird trotzdem nach dem Datum.
       - { name: location, label: Ort, type: string }
-      - { name: description, label: Kurzbeschreibung, type: text, required: true }
+      - { name: description, label: Kurzbeschreibung, type: text }
       - name: themen
         label: Themen
         type: select
@@ -144,7 +144,7 @@ content:
       - name: neueFotos
         label: Neue Fotos hinzufügen
         type: image
-        description: "Fotos einfach hierher ziehen (oder „Upload“ und im Fenster alle markieren, ⌘A), dann unten speichern. GitHub nimmt sie beim nächsten Bauen ins Album auf – verkleinert, ohne GPS, Bildbeschreibung aus Lightroom (sonst [PLATZHALTER]) – und leert das Feld wieder. Nach ein paar Minuten stehen sie unten unter „Fotos“."
+        description: "Fotos einfach hierher ziehen (oder „Upload“ und im Fenster alle markieren, ⌘A), dann unten speichern. GitHub nimmt sie beim nächsten Bauen ins Album auf – verkleinert, ohne GPS, Bildbeschreibung aus Lightroom (sonst eine grobe Standard-Beschreibung) – und leert das Feld wieder. Nach ein paar Minuten stehen sie unten unter „Fotos“."
         options:
           media: eingang
           multiple:
@@ -233,8 +233,7 @@ content:
           - name: alt
             label: Bildbeschreibung
             type: string
-            required: true
-            description: Was ist zu sehen? Für Screenreader und Google.
+            description: Was ist zu sehen? Für Screenreader und Google. Leer = grobe Standard-Beschreibung.
           - { name: caption, label: Bildunterschrift (optional), type: string }
           - name: focus
             label: Ausschnitt (optional)
@@ -315,7 +314,7 @@ content:
         options:
           media: filmbilder
       - { name: coverAlt, label: Beschreibung des Vorschaubilds, type: string }
-      - { name: summary, label: Kurztext für die Übersicht (optional), type: string }
+      - { name: summary, label: Kurztext für die Übersicht (optional), type: string, description: "Link: [Text](https://…) – eckige Klammern um den Text, runde um die Adresse." }
       - { name: link, label: Externer Link statt YouTube (optional), type: string }
       - { name: linkLabel, label: Beschriftung des Links, type: string }
       - { name: video, label: Eigenes Video (Dateiname in public/videos/, optional), type: string }
@@ -325,7 +324,7 @@ content:
       - { name: runtime, type: string, hidden: true }
       - { name: director, type: string, hidden: true }
       - { name: festivals, type: string, list: true, hidden: true }
-      - { name: body, label: Text, type: rich-text }
+      - { name: body, label: Text, type: rich-text, description: "Link: [Text](https://…) – eckige Klammern um den Text, runde um die Adresse." }
 
   # ---------------------------------------------------------------- Über mich
   - name: ueber-mich

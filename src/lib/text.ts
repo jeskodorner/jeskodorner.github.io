@@ -71,3 +71,63 @@ export function titleHtml(title = ''): string {
     .map((line) => esc(tidyTitle(line)))
     .join('<br />');
 }
+
+/* ---------- Unfertige Texte (seit 23.12.2026) ----------
+   Die Markierung für „noch nicht geschrieben“ (PLATZ…HALTER in eckigen Klammern) erscheint nirgends auf der Website:
+   Sie zählt wie ein leeres Feld. Der Ausdruck ist absichtlich geteilt geschrieben, damit das Wort nicht selbst in einem
+   ausgelieferten Skript steht (scripts/check-links.mjs prüft das). */
+const UNFERTIG = /\\?\[\s*PLATZ(?:HALTER)\s*\\?\]/gi;
+
+/** Text ohne die Markierung; blieb nichts übrig: '' */
+export function noPlaceholder(text: string | undefined | null = ''): string {
+  const t = String(text ?? '');
+  const out = t.replace(UNFERTIG, '');
+  return out === t ? t : out.trim();
+}
+
+/* ---------- Links in langen Texten (rich-text im CMS) ----------
+   Das CMS macht aus getipptem [Text](https://…) verstümmeltes Markdown: \[Text\]([https://…](https://…)). */
+
+/** Markdown-Quelltext reparieren (für Kurztexte, die nicht durch den Markdown-Renderer laufen) */
+export function repairMdLinks(md = ''): string {
+  return md
+    .replace(/\\?\[([^\[\]]*?)\\?\]\(\s*\[[^\]]*\]\(([^)\s]+)\)\s*\)/g, '[$1]($2)')
+    .replace(/\\\[([^\[\]]*?)\\\]\(/g, '[$1](');
+}
+
+const LT = '(?:&lt;|&#x3C;|&#60;)';
+const GT = '(?:&gt;|&#x3E;|&#62;|>)';
+const QUOTE = '(?:"|\'|&quot;|&#x22;|“|”|„)';
+/** getipptes <a href="…">Text</a>, das das CMS als Text gespeichert hat */
+const TYPED_A = new RegExp(
+  `${LT}a\\s+href=${QUOTE}(?:<a [^>]*>)?((?:https?://|mailto:)[^"'<>\\s“”]+?)(?:</a>)?${QUOTE}[^<>&]*${GT}(.*?)${LT}/a${GT}`,
+  'gs',
+);
+
+/** Fertiges HTML aus Markdown: verstümmelte Links reparieren, externe Links in neuem Tab, Unfertiges entfernen */
+export function richHtml(html = ''): string {
+  return (
+    html
+      // [Text](Adresse), wobei die Adresse schon selbst ein Link geworden ist
+      .replace(/\[([^\[\]]{1,200}?)\]\(\s*<a\s[^>]*?href="([^"]+)"[^>]*>(?:(?!<\/a>).)*<\/a>\s*\)/gs, '<a href="$2">$1</a>')
+      .replace(/\[([^\[\]<>]{1,200}?)\]\(((?:https?:\/\/|mailto:)[^\s)<"]+)\)/g, '<a href="$2">$1</a>')
+      .replace(TYPED_A, '<a href="$1">$2</a>')
+      .replace(UNFERTIG, '')
+      .replace(/<p>(?:\s|<br\s*\/?>)*<\/p>/g, '')
+      .replace(/<a\s([^>]*?)href="(https?:\/\/[^"]+)"([^>]*)>/g, (all, before, url, after) =>
+        /\starget=|^target=/.test(before + after) || /^https?:\/\/(www\.)?jeskodorner\.de(\/|$)/.test(url)
+          ? all
+          : `<a ${before}href="${url}"${after.replace(/\srel="[^"]*"/, '')} target="_blank" rel="noopener">`,
+      )
+      .trim()
+  );
+}
+
+/** Kann in einer zweiten Titelzeile ein Buchstabe mit Punkten oder Akzent stehen (Ä, Ö, Ü, É …)? Dann braucht der
+ *  große Titel etwas mehr Zeilenabstand (global.css, .is-tall). Das erste Wort steht immer in Zeile eins. */
+export const hasHighLetters = (title = '') =>
+  title
+    .trim()
+    .split(/[\s\-–]+/)
+    .slice(1)
+    .some((word) => /[\u0300-\u036f]/.test(word.normalize('NFD')));

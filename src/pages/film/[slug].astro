@@ -18,7 +18,7 @@ import EmailLink from '../../components/EmailLink.astro';
 import JustifyNow from '../../components/JustifyNow.astro';
 import { responsive } from '../../lib/images';
 import { useTranslations } from '../../i18n';
-import { tidyTitle } from '../../lib/text';
+import { hasHighLetters, noPlaceholder, richHtml, tidyTitle } from '../../lib/text';
 import { filmNeighbourLw, filmNeighbourRatio, pageTitleLw } from '../../lib/titlewidths';
 import { cardImage } from '../../lib/og';
 import { getFilms, filmTeaser, filmUrl, filmPreview, filmAlt, type Film } from '../../lib/films';
@@ -49,6 +49,10 @@ const nbLw = await filmNeighbourLw();
 const nbRatio = await filmNeighbourRatio();
 const h1Lw = await pageTitleLw();
 const { Content } = await render(film);
+// Text: verstümmelte Links aus dem CMS reparieren (richHtml); leer = kein Kasten, keine Lücke. Mit Bildern im Text
+// (vom Renderer noch zu verarbeiten) die normale Ausgabe
+const hasText = Boolean(noPlaceholder(film.body).trim());
+const textHtml = film.rendered && !film.rendered.html.includes('__ASTRO_IMAGE_') ? richHtml(film.rendered.html) : undefined;
 const d = film.data;
 const playerSizes = '(min-width: 1000px) 56vw, 92vw';
 // Seitenverhältnis des Players (YouTube 16:9, eigenes Video wie die Datei) – für die Größe am Handy
@@ -81,7 +85,7 @@ const bts = await Promise.all(
 );
 ---
 
-<BaseLayout title={d.title} description={filmTeaser(film) || t.film.intro} image={cardImage(`film/${film.id}`, filmAlt(film, 'still'))}>
+<BaseLayout title={d.title} textFonts={hasText ? [400] : []} description={filmTeaser(film) || t.film.intro} image={cardImage(`film/${film.id}`, filmAlt(film, 'still'))}>
   <article>
     <div class="g-band">
       <div class="container container--wide film">
@@ -91,10 +95,17 @@ const bts = await Promise.all(
           <Icon name="arrow-left" /> {t.back}
         </a>
         <header class="intro">
-          <h1 class="display display-1 display-compact fit" style={`view-transition-name: ft-${film.id}`}><span class="fit-t" style={`--lw: ${h1Lw}`}>{tidyTitle(d.title)}</span></h1>
-          <div class="prose text">
-            <Content />
-          </div>
+          <h1 class:list={['display display-1 display-compact fit', { 'is-tall': hasHighLetters(d.title) }]} style={`view-transition-name: ft-${film.id}`}><span class="fit-t" style={`--lw: ${h1Lw}`}>{tidyTitle(d.title)}</span></h1>
+          {
+            hasText &&
+              (textHtml !== undefined ? (
+                <div class="prose text" set:html={textHtml} />
+              ) : (
+                <div class="prose text">
+                  <Content />
+                </div>
+              ))
+          }
           {/* Film auf Anfrage (seit 06.12.2026): Knopf öffnet eine E-Mail mit Betreff */}
           {
             d.anfrage && (
@@ -205,8 +216,9 @@ const bts = await Promise.all(
   .text {
     max-width: 52ch;
     margin-top: clamp(0.75rem, 1.5vw, 1.25rem);
-    font-size: var(--fs-lead);
-    line-height: 1.4;
+    /* Lesegröße, klar kleiner als der Titel (seit 23.12.2026; vorher --fs-lead) */
+    font-size: var(--fs-base);
+    line-height: 1.5;
     color: var(--ink-soft);
   }
   /* Player: Handy und Tablet so breit wie der Inhalt und nur so hoch, dass er samt „Abspielen“ unter Titel und Text

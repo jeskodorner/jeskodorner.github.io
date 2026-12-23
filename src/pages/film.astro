@@ -11,7 +11,7 @@ import { useTranslations } from '../i18n';
 import { titleHtml } from '../lib/text';
 import JustifyNow from '../components/JustifyNow.astro';
 import { cardImage } from '../lib/og';
-import { getFilms, filmUrl, filmPreview, filmTeaser, filmTags } from '../lib/films';
+import { getFilms, filmUrl, filmPreview, filmTeaser, filmTeaserHtml, filmTags } from '../lib/films';
 import { getPageLayout, pageTileSizes } from '../lib/layout';
 import { ARCH_CSS } from '../lib/page-layout-assets';
 
@@ -26,7 +26,7 @@ const placedIds = new Set((pageTiles ?? []).map((tl) => tl.id));
 const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
 ---
 
-<BaseLayout title={t.film.title} description={t.film.intro} image={cardImage('film', first?.alt)}>
+<BaseLayout title={t.film.title} textFonts={[400, 500]} description={t.film.intro} image={cardImage('film', first?.alt)}>
   <section class="container container--wide head">
     <h1 class="display display-1">{t.film.title}</h1>
     <p class="lead muted">{t.film.intro}</p>
@@ -65,7 +65,7 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
                 <h2 class="film-title" style={`view-transition-name: ft-${film.id}`} set:html={titleHtml(film.data.title)} />
               </a>
               {tags.length > 0 && <p class="label film-tags">{tags.join(' · ')}</p>}
-              <p class="teaser">{filmTeaser(film)}</p>
+              {filmTeaser(film) && <p class="teaser" set:html={filmTeaserHtml(film)} />}
             </li>
           );
         })
@@ -109,7 +109,7 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
                     <h2 class="film-title" style={`view-transition-name: ft-${film.id}`} set:html={titleHtml(film.data.title)} />
                   </a>
                   {tags.length > 0 && <p class="label film-tags">{tags.join(' · ')}</p>}
-                  <p class="teaser">{filmTeaser(film)}</p>
+                  {filmTeaser(film) && <p class="teaser" set:html={filmTeaserHtml(film)} />}
                 </li>
               );
             })}
@@ -220,6 +220,9 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
     -webkit-line-clamp: 3;
     line-clamp: 3;
     overflow: hidden;
+  }
+  .teaser :global(a:not(:hover)) {
+    color: var(--accent);
   }
   @media (hover: hover) {
     .film-link:hover :global(.frame-img) {

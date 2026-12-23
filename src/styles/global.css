@@ -241,6 +241,19 @@ html:not(.js) .js-only {
   letter-spacing: calc(var(--melt-track-base) + var(--melt, 0) * var(--melt-track));
   word-spacing: calc(var(--melt, 0) * var(--melt-word));
 }
+/* Zweizeilige Titel auf Album- und Filmseiten so eng wie „JESKO“ / „DORNER“ auf der Startseite (seit 23.12.2026;
+   gemessen: Zwischenraum dort 0,25 Versalhöhen, hier bei 0,56 am Laptop 0,24, am Handy 0,2–0,3; vorher 1,08 = 1,6 Versalhöhen). Alle Buchstaben
+   sind Großbuchstaben, Unterlängen gibt es nur bei Q und Klammern (passen). Mit Ä, Ö, Ü, É ab der zweiten Zeile
+   (.is-tall) 0,64, damit die Punkte nicht in die Zeile darüber stoßen. Der Rand oben und unten gleicht aus, was die
+   Zeile kleiner ist als 1,08 – einzeilige Titel stehen genau wie vorher. */
+.display-compact.fit > .fit-t {
+  --title-lh: 0.56;
+  line-height: var(--title-lh);
+  padding-block: calc((1.08 - var(--title-lh)) * 0.5em);
+}
+.display-compact.fit.is-tall > .fit-t {
+  --title-lh: 0.64;
+}
 .display-3 {
   font-size: var(--fs-h3);
   line-height: 1.04; /* vorher 0,92 – zweizeilige Titel unten bei „Nächste Galerie“ stießen sonst aneinander */

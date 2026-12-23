@@ -176,7 +176,9 @@ Kopieren einmal ohne neues Komprimieren umpacken: `avconvert -s eingang.mp4 -p P
 (macOS, schiebt das Inhaltsverzeichnis der Datei nach vorn).
 
 YouTube-Videos werden **datensparsam per Zwei-Klick** eingebettet. Beim Seitenaufruf lädt nichts von YouTube, und es gibt keine Cookies.
-Erst ein Klick auf „Abspielen“ lädt den Player von youtube-nocookie.com. Ohne JavaScript führt der Klick zu YouTube.
+Erst ein Klick auf „Abspielen“ lädt den Player von www.youtube.com (nicht mehr youtube-nocookie.com: dort sah YouTube die
+Google-Anmeldung nicht und zeigte nur die Bot-Abfrage). Darunter steht immer „Auf YouTube ansehen“. Ohne JavaScript führt
+der Klick zu YouTube.
 Die Datenschutzerklärung bekommt dazu automatisch einen YouTube-Abschnitt.
 
 **Sternchen in Titeln:** `*Wort*` in `startseite.md` und `ueber-mich.md` wird bewusst schlicht gesetzt, ohne Marker (seriöserer Auftritt). Die Sternchen können stehen bleiben.
