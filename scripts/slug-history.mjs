@@ -35,7 +35,9 @@ for (const [folder, now] of Object.entries(current)) {
     entry.slug = now.slug;
     entry.visibility = now.visibility;
     changed = true;
-    console.log(`Neue Adresse für ${folder}: ${old.slug} → ${now.slug} (alte Adresse leitet weiter)`);
+    // Das Protokoll bei GitHub ist öffentlich: Adressen privater Alben nie ausgeben
+    const secret = old.visibility === 'unlisted' || now.visibility === 'unlisted';
+    console.log(secret ? `Neue Adresse für ${folder} (privat)` : `Neue Adresse für ${folder}: ${old.slug} → ${now.slug} (alte Adresse leitet weiter)`);
   }
 }
 

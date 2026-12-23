@@ -6,6 +6,8 @@ Mit Jesko einfach auf Deutsch reden, Ergebnis zuerst.
 
 ## Feste Regeln
 - **Nie selbst pushen.** Jesko lädt mit GitHub Desktop hoch: Fetch → Pull origin → Push origin.
+- **Am Ende jeder Arbeit immer zum Pushen vorbereiten** (Jeskos Wunsch, 23.12.2026): Prüfungen grün, alles committet,
+  `origin/main` geholt und eingearbeitet, dann GitHub Desktop mit dem Projekt öffnen (`open -a "GitHub Desktop" .`) – er klickt nur noch Push.
 - **Vor jeder Arbeit zuerst holen:** `git fetch && git merge --ff-only origin/main` – CMS und Layout-Editor
   committen direkt auf `main`. Bei Abweichung rebasen, CMS-Inhalte (Titel, Texte, Adressen) nie überschreiben.
 - Commits: `git -c user.email=340350180+jeskodorner@users.noreply.github.com commit …`,
@@ -38,7 +40,7 @@ Mit Jesko einfach auf Deutsch reden, Ergebnis zuerst.
   (klein, Bindestriche, ä→ae). Layouts hängen am **Ordnernamen**, nicht am Slug. Ändert sich ein Slug:
   `node scripts/slug-history.mjs` → `src/content/alte-adressen.json` → alte Adressen leiten automatisch weiter.
 - **„Nur per Link“-Alben** (`visibility: unlisted`, Adresse `/g/…`) brauchen einen Zufallsteil im Slug
-  (z. B. `schilf-4qvsxw`), sonst bricht der Build ab. Ihre geheime Adresse darf nirgends öffentlich auftauchen.
+  (z. B. `hochzeit-x7k2p9`), sonst bricht der Build ab; fehlt er nach dem CMS, ergänzt ihn `scripts/fix-cms.mjs` beim Bauen. Ihre geheime Adresse darf nirgends öffentlich auftauchen.
 - **Film-Adresse** = Dateiname in `src/content/films/`; `src/data/layouts/_film.json` verweist darauf.
 - **Archiv-Themen**: `src/lib/themen.ts`, Enum in `src/content.config.ts`, Auswahl in `.pages.yml` –
   `portraits-mode`, `events-auftraege`, `reisen`, `street`. Alle drei Stellen gleich halten.

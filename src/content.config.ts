@@ -119,7 +119,7 @@ const galleries = defineCollection({
       }),
       location: opt(z.string()),
       /** Kurzbeschreibung (Kacheln, Suchmaschinen, Vorschau beim Teilen); darf leer sein */
-      description: z.preprocess((v) => empty(v) ?? '', z.string().max(300)),
+      description: z.preprocess((v) => empty(v) ?? '', z.string()),
       /** Dateiname des Titelbilds; leer = erstes Bild */
       cover: opt(z.string()),
       /** Fotos der „Mappe“ (Vorschau im Portfolio, nur Alben aus dem Portfolio), Dateinamen in Reihenfolge.

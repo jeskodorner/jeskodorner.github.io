@@ -118,11 +118,11 @@ content:
         label: Adresse
         type: string
         required: true
-        description: "Der Teil der Adresse nach /galerien/ (bei privaten Alben nach /g/), z. B. „ostsee-2025“. Nur Kleinbuchstaben, Ziffern und Bindestriche, keine Umlaute (ä → ae). Ändern geht jederzeit – die alte Adresse leitet automatisch auf die neue weiter. Private Alben brauchen am Ende einen zufälligen Teil, z. B. „-x7k2p9“ – den beim Ändern bitte behalten."
+        description: "Der Teil der Adresse nach /galerien/ (bei privaten Alben nach /g/), z. B. „ostsee-2025“. Nur Kleinbuchstaben, Ziffern und Bindestriche, keine Umlaute (ä → ae). Ändern geht jederzeit – die alte Adresse leitet automatisch auf die neue weiter. Private Alben haben am Ende einen zufälligen Teil, z. B. „-x7k2p9“ – fehlt er, ergänzt GitHub ihn nach dem Speichern von selbst."
         pattern:
           regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
           message: Nur Kleinbuchstaben, Ziffern und Bindestriche (keine Leerzeichen, keine Umlaute).
-      - { name: date, label: Datum, type: date }
+      - { name: date, label: Datum, type: date, required: true }
       - name: datumZeigen
         label: Datum anzeigen
         type: boolean
@@ -205,7 +205,7 @@ content:
         list: true
         description: "Videos kommen über die Seite /gestalten/ dazu („Hochladen“): dort werden sie verkleinert, und der Aufnahmeort wird entfernt. Hier nur Angaben ändern."
         fields:
-          - { name: datei, label: Datei, type: string, required: true }
+          - { name: datei, label: Datei, type: string, required: true, pattern: { regex: "^([a-zA-Z0-9_.-]+\\.mp4)?$", message: "Nur der Dateiname einer MP4, ohne Leerzeichen, z. B. mein-film.mp4." } }
           - { name: poster, label: Standbild, type: string }
           - { name: alt, label: Beschreibung, type: string }
           - { name: ton, label: Mit Ton, type: boolean }
@@ -221,6 +221,7 @@ content:
       - name: mappeVideo
         label: Video oben in der Mappe (Dateiname in public/videos/, optional)
         type: string
+        pattern: { regex: "^([a-zA-Z0-9_.-]+\\.mp4)?$", message: "Nur der Dateiname einer MP4, ohne Leerzeichen, z. B. mein-film.mp4." }
       - name: color
         label: Farbe (alt, wird nicht mehr genutzt)
         type: string
@@ -251,11 +252,14 @@ content:
             label: Ausschnitt (optional)
             type: string
             description: "Wichtigster Bereich als x;y von -5 bis 5. x: -5 links, 5 rechts. y: 5 oben, -5 unten. Mitte = 0;0, etwas weiter oben = 0;3."
+            pattern:
+              regex: "^(-?[0-9]+([.,][0-9]+)?\\s*[;:]\\s*-?[0-9]+([.,][0-9]+)?|[0-9]{1,3}% [0-9]{1,3}%)?$"
+              message: Bitte als x;y angeben, z. B. 0;3.
           - { name: originalUrl, label: Link zum Original (optional), type: string, hidden: true }
           - { name: hero, label: Hero-Bild (alt), type: boolean, hidden: true }
       - { name: body, label: Text unter dem Titel (optional), type: rich-text }
       # selten gebraucht (Kundengalerien)
-      - { name: downloadUrl, label: "Kundengalerie: Download-Link (optional)", type: string }
+      - { name: downloadUrl, label: "Kundengalerie: Download-Link (optional)", type: string, pattern: { regex: "^(https?://\\S+)?$", message: "Bitte die ganze Adresse mit https:// angeben." } }
       - { name: downloadSize, label: "Kundengalerie: Download-Größe", type: string }
       - { name: downloadFormat, label: "Kundengalerie: Download-Format", type: string }
       - { name: downloadNote, label: "Kundengalerie: Hinweis zum Download", type: string }
@@ -284,6 +288,9 @@ content:
         label: YouTube-Link (optional)
         type: string
         description: Link oder ID genügt, z. B. https://youtu.be/abc123XYZ_- – leer lassen, wenn es nur Plakat und/oder Fotos vom Dreh gibt.
+        pattern:
+          regex: "^([A-Za-z0-9_-]{11}|.*(youtu\\.be/|[?&]v=|/shorts/|/embed/|/live/)[A-Za-z0-9_-]{11}.*)?$"
+          message: Kein YouTube-Link erkannt, z. B. https://youtu.be/abc123XYZ_-
       - name: youtubeArt
         label: Das YouTube-Video ist …
         type: select
@@ -327,9 +334,9 @@ content:
           media: filmbilder
       - { name: coverAlt, label: Beschreibung des Vorschaubilds, type: string }
       - { name: summary, label: Kurztext für die Übersicht (optional), type: string, description: "Link: [Text](https://…) – eckige Klammern um den Text, runde um die Adresse." }
-      - { name: link, label: Externer Link statt YouTube (optional), type: string }
+      - { name: link, label: Externer Link statt YouTube (optional), type: string, pattern: { regex: "^(https?://\\S+)?$", message: "Bitte die ganze Adresse mit https:// angeben." } }
       - { name: linkLabel, label: Beschriftung des Links, type: string }
-      - { name: video, label: Eigenes Video (Dateiname in public/videos/, optional), type: string }
+      - { name: video, label: "Eigenes Video (Dateiname in public/videos/, optional)", type: string, pattern: { regex: "^([a-zA-Z0-9_.-]+\\.mp4)?$", message: "Nur der Dateiname einer MP4, ohne Leerzeichen, z. B. mein-film.mp4." } }
       - { name: order, label: Reihenfolge (kleiner = weiter vorne), type: number }
       - { name: color, type: string, hidden: true }
       - { name: roles, type: string, list: true, hidden: true }
