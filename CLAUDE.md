@@ -1,0 +1,39 @@
+# Übergabe für neue Chats (Stand 23.12.2026)
+
+Foto-/Film-Portfolio von Jesko Dorner. Astro 7, statisch, GitHub Pages, live auf https://jeskodorner.de
+(Repo `jeskodorner/jeskodorner.github.io`, Branch `main`). Ausführliche Doku: `README.md` (Inhaltsverzeichnis oben).
+Mit Jesko einfach auf Deutsch reden, Ergebnis zuerst.
+
+## Feste Regeln
+- **Nie selbst pushen.** Jesko lädt mit GitHub Desktop hoch: Fetch → Pull origin → Push origin.
+- **Vor jeder Arbeit zuerst holen:** `git fetch && git merge --ff-only origin/main` – CMS und Layout-Editor
+  committen direkt auf `main`. Bei Abweichung rebasen, CMS-Inhalte (Titel, Texte, Adressen) nie überschreiben.
+- Commits: `git -c user.email=340350180+jeskodorner@users.noreply.github.com commit …`,
+  Nachricht endet mit `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Vor großen Umbauten alten Stand taggen: `alte-version-vor-…-dez`.
+- Keine Passwörter/Codes ins Repo (`.env`, `alben.local.json` bleiben ungetrackt). Editor-PIN nur als SHA-256-Hash.
+  Jeskos GitHub-Schlüssel nie anfassen; in Tests nie echtes api.github.com, nur fetch-Mock.
+- Nicht committen: `.agents/`, `.codex/`, `.github/hooks/`, `skills-lock.json`, `.impeccable/`.
+- Von Jesko geschriebene Texte nie ersetzen. Layout-Dateien in `src/data/layouts/` nie ändern (gestaltet Jesko unter /gestalten/).
+- Gestaltung: Varianten zeigen, Jesko entscheidet. Titel nur per CSS in Großbuchstaben. Keine „Vibe-Coding“-Schriften.
+- Arbeit an Unteragenten geben (`haiku-sucher` suchen, `sonnet-helfer` umsetzen/Browser prüfen); Ergebnis selbst ansehen.
+
+## Prüfen
+- `npx astro check` → 0 errors
+- Bauen (manchmal flackert es, darum 3 Versuche):
+  `for n in 1 2 3; do npx astro build > "$TMPDIR/b.log" 2>&1 && echo ok && break || sleep 20; done`
+- Vorschau: `.claude/launch.json` → `astro-preview` (Port 4322).
+
+## Wichtig zu wissen
+- **Album-Adresse** = `slug:` in `src/content/galleries/<ordner>/index.md`, soll dem Titel entsprechen
+  (klein, Bindestriche, ä→ae). Layouts hängen am **Ordnernamen**, nicht am Slug. Ändert sich ein Slug:
+  `node scripts/slug-history.mjs` → `src/content/alte-adressen.json` → alte Adressen leiten automatisch weiter.
+- **„Nur per Link“-Alben** (`visibility: unlisted`, Adresse `/g/…`) brauchen einen Zufallsteil im Slug
+  (z. B. `schilf-4qvsxw`), sonst bricht der Build ab. Ihre geheime Adresse darf nirgends öffentlich auftauchen.
+- **Film-Adresse** = Dateiname in `src/content/films/`; `src/data/layouts/_film.json` verweist darauf.
+- **Archiv-Themen**: `src/lib/themen.ts`, Enum in `src/content.config.ts`, Auswahl in `.pages.yml` –
+  `portraits-mode`, `events-auftraege`, `reisen`, `street`. Alle drei Stellen gleich halten.
+- Portfolio-Klick führt direkt ins Album; `/mappe/<slug>/` leitet nur noch weiter.
+- Teilen-Bilder: `src/lib/og.ts` (Foto randlos, Name/Titel klein unten; Seiten ohne Foto dunkel mit großem Namen).
+- Favicon: `public/favicon.svg|ico`, `apple-touch-icon.png` (blaue Kugel aus Jeskos Screenshot).
+- Originalfotos liegen in `photos-source/` (3,4 GB, ungetrackt) – nicht löschen.
