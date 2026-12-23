@@ -87,7 +87,7 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
                 <li
                   class:list={['film', 'lt', `c-${film.data.color ?? 'green'}`]}
                   id={film.id}
-                  style={`--gc:${tl.x} / span ${tl.b};--gr:${tl.y} / span ${tl.h};--ps:${tl.phone};--ar:${tl.b} / ${Math.max(1, tl.h - 2)}`}
+                  style={`--gc:${tl.x} / span ${tl.b};--gr:${tl.y} / span ${tl.h};--ps:${tl.span};--ar:${tl.ar}`}
                 >
                   <a class="film-link" href={filmUrl(film)}>
                     <span class="frame">

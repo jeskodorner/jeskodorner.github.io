@@ -402,6 +402,21 @@ richtet sich nach der Helligkeit des Fotos, damit dunkle Nachtfotos nicht schwar
 
 ---
 
+**Videos in Alben** (seit 23.12.2026, Feld `videos`, wird von /gestalten/ geschrieben):
+
+```yaml
+videos:
+  - datei: berlin-clip.mp4     # public/videos/
+    poster: berlin-clip.jpg    # src/assets/videos/
+    alt: ""                    # Beschreibung (freiwillig)
+    ton: true
+    nach: 3                    # so viele Fotos stehen davor; ohne Angabe am Ende
+    portfolio: true            # auch im Portfolio als Videokachel
+```
+
+Auf der Album-Seite stehen sie in der Fotoreihe (Standbild, lädt erst beim Antippen); sie zählen nicht als Foto und sind
+nicht Teil der Großansicht.
+
 ## 6. Bildübergabe: Downloads und Unlisted-Galerien
 
 ### Ehrlich vorweg: Was diese Seite schützen kann und was nicht
@@ -1163,8 +1178,22 @@ Archiv und Film. Jedes Speichern ist ein Commit auf `main` (`src/data/layouts/<A
 - **Handy:** eigene Reihenfolge (ziehen, auch mit dem Finger am Tablet, oder ↑/↓), je Foto ganz oder halb, aus- und
   einblenden, „Automatisch sortieren“, „Wieder automatisch (Handy)“. Ändert nichts am Computer und geht auch ohne
   eigenes Computer-Layout. Ohne eigene Sortierung werden nur Fotos gepaart, die in Format und Platz zusammenpassen.
-- **Video:** Hat das Album ein `mappeVideo`, liegt es in der Fotoleiste und kann eine Kachel werden. Liegt es in keinem
-  gespeicherten Layout, steht es wie bisher groß über den Fotos.
+- **Video:** Das `mappeVideo` und Album-Videos mit „im Portfolio als Videokachel“ liegen in der Fotoleiste und können
+  Kacheln werden. Liegt keins im gespeicherten Layout, stehen sie groß über den Fotos.
+- **Dunkle Fotos:** Die Muster setzen fast schwarze Fotos nicht groß, solange hellere da sind („Große Fotos“ bleiben groß).
+
+### Hochladen, neues Album, Album-Einstellungen
+
+- **Hochladen** (in das geöffnete Album) und **Neues Album**: Fotos werden im Browser verkleinert (`photos.config.json`),
+  Videos mit `src/scripts/medien/video.ts` (MP4, höchstens 40 MB). Kein Aufnahmeort, nie das Original. Alles kommt in
+  einem Commit an: `images/`, `meta.json`, `index.md`, `public/videos/<name>.mp4`, Standbild
+  `src/assets/videos/<name>.jpg`. Neue Alben sind immer öffentlich; private legt man im CMS an.
+- **Album-Einstellungen:** Portfolio, Titel, Beschreibung, Datum, Themen, Titelbild mit Ausschnitt, Reihenfolge,
+  Beschreibungen, Entfernen. Die `index.md` wird beim Speichern frisch gelesen; nur die selbst geänderten Zeilen werden
+  neu geschrieben (`src/lib/album-yaml.ts`). Hat das CMS dasselbe Feld geändert, wird gemeldet statt überschrieben. Die
+  Adresse ändert sich nie. Entfernte Dateien bleiben in der Git-Historie.
+- **Handy und schmale Fenster** (unter 900 px): Albumliste, Handy-Sortierung, Hochladen und Einstellungen; das freie
+  Computer-Layout nur am Computer.
 
 ### Dateiformat
 
@@ -1182,5 +1211,5 @@ Dateien ohne `spalten` sind alte 12er-Layouts und werden beim Lesen mit Faktor 1
 `kacheln: []` mit `handy` = nur die Handy-Sortierung ist eigen. Fotos, die es nicht mehr gibt, fallen weg, neue kommen
 am Handy hinten an.
 
-Tests: `node --test tests/*.test.ts`. Weitere Felder im Editor (z. B. Hochladen, Album-Einstellungen) hängen sich an
+Tests: `node --test tests/*.test.ts`. Hochladen und Einstellungen (`upload.ts`, `album-panel.ts`) hängen an
 `#ge-slot-tools` bzw. `#ge-slot-album` und nutzen `editorApi` aus `src/scripts/gestalten/editor.ts`.

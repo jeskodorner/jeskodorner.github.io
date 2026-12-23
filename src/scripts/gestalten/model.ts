@@ -27,6 +27,8 @@ export interface Foto {
   ratio: number;
   /** Video der Mappe: Adresse der Datei (dann ist `bild` ihr Dateiname und `gross` das Standbild) */
   video?: string;
+  /** fast schwarz oder sehr dunkel (die Muster setzen es nicht groß) */
+  dunkel?: boolean;
   /** Nur bei den Karten von Archiv und Film (dort ist `bild` die Kennung: Ordner des Albums bzw. id des Films) */
   titel?: string;
   /** Zeile unter dem Titel (Archiv: Monat und Jahr, Film: Hinweise) */

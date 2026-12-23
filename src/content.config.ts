@@ -83,6 +83,28 @@ const galleryImage = z
   })
   .strict();
 
+/** Datei eines Videos: nur der Name zählt (ein Pfad davor ist erlaubt) */
+const baseFile = (v: unknown) => (typeof v === 'string' ? empty(v.trim().split('/').pop()) : empty(v));
+
+const albumVideo = z
+  .object({
+    /** MP4 in public/videos/ (der Editor /gestalten/ verkleinert Videos und entfernt den Ort, seit 23.12.2026) */
+    datei: z.preprocess(
+      baseFile,
+      z.string().regex(/^[\w.-]+\.mp4$/, { error: 'Video: nur der Dateiname einer MP4 in public/videos/, ohne Leerzeichen.' }),
+    ),
+    /** Standbild in src/assets/videos/ */
+    poster: z.preprocess(baseFile, z.string().regex(/^[\w.-]+\.(jpe?g|png|webp)$/i).optional()),
+    alt: z.preprocess((v) => empty(v) ?? '', z.string().trim()),
+    /** Hat Ton */
+    ton: z.preprocess((v) => empty(v) ?? false, z.boolean()),
+    /** So viele Fotos stehen davor; ohne Angabe am Ende */
+    nach: opt(z.number().int().min(0)),
+    /** Auch im Portfolio als Videokachel */
+    portfolio: z.preprocess((v) => empty(v) ?? false, z.boolean()),
+  })
+  .strict();
+
 const galleries = defineCollection({
   loader: glob({ pattern: '*/index.md', base: './src/content/galleries' }),
   schema: z
@@ -165,6 +187,8 @@ const galleries = defineCollection({
           .strict(),
       ),
       images: z.preprocess(empty, z.array(galleryImage).default([])),
+      /** Videos zwischen den Fotos (seit 23.12.2026) */
+      videos: z.preprocess(empty, z.array(albumVideo).default([])),
     })
     .strict()
     .superRefine((g, ctx) => {

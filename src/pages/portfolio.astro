@@ -64,7 +64,12 @@ const sections = await Promise.all(
       year: yearFor(title, Boolean(it.meta), it.gallery.date),
       line: short(it.beschreibung),
       key: `${it.gallery.slug}-${i + 1}`,
-      video: layout.tiles.some((tile) => tile.video) ? undefined : it.gallery.entry.data.mappeVideo,
+      // Videos, die nicht schon als Kachel im Layout stehen: groß über den Fotos (das Mappenvideo nur, wenn gar keins
+      // als Kachel steht – wie bisher)
+      videos: [
+        ...(layout.tiles.some((tile) => tile.video) ? [] : [it.gallery.entry.data.mappeVideo ?? '']),
+        ...(layout.tiles.some((tile) => tile.video) ? [] : it.gallery.entry.data.videos.filter((v) => v.portfolio).map((v) => v.datei)),
+      ].filter((v, n, all) => v && all.indexOf(v) === n),
     };
   }),
 );
@@ -144,7 +149,7 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, firstSizes(fir
 
   <div class="mappen">
     {
-      sections.map(({ it, i, layout, images, items, title, year, line, key, video }) => (
+      sections.map(({ it, i, layout, images, items, title, year, line, key, videos }) => (
         <section class="mappe" id={`werk-${i + 1}`} aria-labelledby={`werk-t-${i + 1}`} data-themen={it.gallery.themen.join(' ')}>
           <div class="container container--wide">
             <div class="frame">
@@ -160,11 +165,11 @@ const hero = firstImg && first ? await preloadImage(firstImg.src, firstSizes(fir
               </a>
               {line && <p class="mappe-line">{line}</p>}
               {/* Video der Mappe, wenn es nicht als Kachel im Layout steht: groß über den Fotos, in Schleife ohne Ton */}
-              {video && (
+              {videos.map((video) => (
                 <div class="mappe-film">
                   <LoopVideo file={video} alt={`Video „${title}“, ohne Ton, läuft in Schleife`} class="mappe-video" pausable={false} />
                 </div>
-              )}
+              ))}
               <div class="photos">
                 <LayoutGrid layout={layout} items={items} albumKey={key} title={title} eagerFirst={i === 0} maxWidth={MAX_WIDTH} />
               </div>

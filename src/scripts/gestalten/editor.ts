@@ -52,7 +52,10 @@ interface Album {
   mappe: string | null;
   /** Vorrangfotos („Große Fotos“) */
   gross?: string[];
+  slug?: string;
   fotos: Foto[];
+  /** Alle Videos des Albums (auch die, die nicht als Kachel nutzbar sind) */
+  videos?: Foto[];
   layout: unknown;
   /** Automatische Anordnung wie im Portfolio (nur Alben im Portfolio), im Layout-Format */
   auto: unknown;
@@ -120,7 +123,9 @@ let past: Schritt[] = [];
 let future: Schritt[] = [];
 /** Ausgewählte Kacheln (die erste gibt beim Angleichen das Maß vor) */
 let sel: number[] = [];
-let view: 'computer' | 'handy' = 'computer';
+// Schmale Bildschirme zeigen nur die Handy-Ansicht (das freie Layout bleibt am Computer)
+const narrow = matchMedia('(max-width: 899px)');
+let view: 'computer' | 'handy' = narrow.matches ? 'handy' : 'computer';
 let focusMode = false;
 let showGrid = true;
 let picked = new Set<string>();
@@ -310,7 +315,9 @@ function renderAlbums() {
       if (hasLayout(a)) {
         const m = document.createElement('span');
         m.className = 'ge-badge';
-        m.textContent = ' · eigenes Layout';
+        // nur eine Handy-Sortierung gespeichert: das Computer-Layout ist weiter automatisch
+        const own = layoutOf(a) as { kacheln?: unknown[]; handy?: unknown } | null;
+        m.textContent = !a.page && own?.handy && !own.kacheln?.length ? ' · Handy sortiert' : ' · eigenes Layout';
         s.append(m);
       }
       b.append(t, s);
@@ -717,9 +724,8 @@ function renderPhone() {
     return;
   }
   const { items, tiles: list } = phoneData();
-  // Video, das nicht als Kachel im Layout steht: auf der Website groß über den Fotos
-  const video = album!.fotos.find((f) => f.video);
-  if (video && !tiles.some(isVideo)) {
+  // Videos, die nicht als Kachel im Layout stehen: auf der Website groß über den Fotos
+  for (const video of tiles.some(isVideo) ? [] : album!.fotos.filter((f) => f.video)) {
     const v = videoEl(video);
     v.className = 'ge-phone-video';
     phone.append(v);
@@ -1706,6 +1712,7 @@ function setView(v: 'computer' | 'handy') {
   view = v;
   renderAll();
 }
+narrow.addEventListener('change', () => narrow.matches && setView('handy'));
 $('ge-focus-mode').onclick = () => {
   focusMode = !focusMode;
   renderToolbar();
@@ -1734,7 +1741,7 @@ let lastMuster: MusterKey | undefined;
 function musterItems() {
   const locked = new Set(tiles.filter((t) => t.fest).flatMap((t) => (isKreisel(t) ? t.kreisel : [t.bild])));
   const big = new Set(album?.gross ?? []);
-  return (album?.fotos ?? []).filter((f) => picked.has(f.bild) && !locked.has(f.bild)).map((f) => ({ id: f.bild, ratio: f.ratio, prio: big.has(f.bild) }));
+  return (album?.fotos ?? []).filter((f) => picked.has(f.bild) && !locked.has(f.bild)).map((f) => ({ id: f.bild, ratio: f.ratio, prio: big.has(f.bild), dunkel: f.dunkel }));
 }
 const arrange = (key: MusterKey) =>
   avoid(
@@ -1969,8 +1976,14 @@ $('ge-reset').onclick = async () => {
 const albumListeners: (() => void)[] = [];
 export const editorApi = {
   album: () => album && { folder: album.folder, titel: album.titel, portfolio: album.portfolio, fotos: album.fotos },
+  /** Alle Alben dieser Seite (für Namensprüfungen und Vorschaubilder) */
+  albums: () => alben.map((a) => ({ folder: a.folder, titel: a.titel, slug: a.slug ?? a.folder, fotos: a.fotos, videos: a.videos ?? [] })),
   onAlbum: (cb: () => void) => void albumListeners.push(cb),
   /** Neu hochgeladenes Foto (oder Video) in die Fotoleiste aufnehmen */
+  addVideo(folder: string, video: Foto) {
+    const a = alben.find((x) => x.folder === folder);
+    if (a && !a.videos?.some((v) => v.bild === video.bild)) (a.videos ??= []).push(video);
+  },
   addFoto(folder: string, foto: Foto) {
     const a = alben.find((x) => x.folder === folder);
     if (!a || a.fotos.some((f) => f.bild === foto.bild)) return;
@@ -1980,7 +1993,38 @@ export const editorApi = {
     picked.add(foto.bild);
     renderAll();
   },
+  /** Neu angelegtes Album in die Liste aufnehmen und öffnen */
+  addAlbum(neu: { folder: string; titel: string; fotos: Foto[]; videos: Foto[] }) {
+    if (alben.some((a) => a.folder === neu.folder)) return;
+    const a: Album = { ...neu, slug: neu.folder, portfolio: false, mappe: null, layout: null, auto: null };
+    alben.push(a);
+    renderAlbums();
+    void openAlbum(a);
+  },
+  /** Nach den Album-Einstellungen: Titel, Portfolio, Reihenfolge und entfernte Fotos/Videos übernehmen */
+  updateAlbum(folder: string, neu: { titel: string; portfolio: boolean; fotos: Foto[]; videos: Foto[] }) {
+    const a = alben.find((x) => x.folder === folder);
+    if (!a) return;
+    Object.assign(a, neu);
+    if (a !== album) return renderAlbums();
+    const clean = !dirty();
+    fotos = new Map(a.fotos.map((f) => [f.bild, f]));
+    picked = new Set([...picked].filter((b) => fotos.has(b)));
+    for (const f of a.fotos) picked.add(f.bild);
+    tiles = tiles.flatMap<Kachel>((t) => {
+      if (!isKreisel(t)) return fotos.has(t.bild) ? [t] : [];
+      const kreisel = t.kreisel.filter((b) => fotos.has(b));
+      return kreisel.length ? [{ ...t, kreisel }] : [];
+    });
+    sel = [];
+    past = [];
+    future = [];
+    if (clean) baseline = fmt();
+    renderAll();
+  },
   say,
+  ask,
+  openKey,
 };
 
 // ---------- Start ----------

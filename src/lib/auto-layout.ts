@@ -6,7 +6,7 @@
  */
 import type { Gallery, GalleryImage } from './galleries';
 import { mappeImages } from './mappe';
-import { muster, pickMuster, seedOf, type MusterKey } from './muster';
+import { isDark, muster, pickMuster, seedOf, type MusterKey } from './muster';
 import { COLS } from './raster';
 
 const STRIP_FROM = 13;
@@ -47,7 +47,7 @@ export function autoMappen(works: AutoWork[]): { muster: MusterKey; kacheln: Aut
   return works.map((work) => {
     const images = selection(work);
     const big = new Set(work.gross ?? []);
-    const items = images.map((i) => ({ id: i.file, ratio: i.src.width / i.src.height, prio: big.has(i.file) }));
+    const items = images.map((i) => ({ id: i.file, ratio: i.src.width / i.src.height, prio: big.has(i.file), dunkel: isDark(i.color) }));
     const head = items.length >= STRIP_FROM ? items.slice(0, STRIP_HEAD) : items;
     const seed = seedOf(work.gallery.folder);
     const key = pickMuster(head, seed, previous);

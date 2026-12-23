@@ -10,6 +10,7 @@ import type { Gallery } from '../lib/galleries';
 import { photoData } from '../lib/lightbox-data';
 import Picture from './Picture.astro';
 import JustifyNow from './JustifyNow.astro';
+import AlbumVideo from './AlbumVideo.astro';
 
 export interface Props {
   gallery: Gallery;
@@ -25,12 +26,21 @@ const items = await Promise.all(
     return { img, set, ratio, sizes, attrs };
   }),
 );
+// Videos an ihre Stelle zwischen den Fotos: `nach` = so viele Fotos stehen davor (ohne Angabe am Ende)
+type Entry = { item: (typeof items)[number] } | { video: (typeof videos)[number] };
+const videos = gallery.entry.data.videos;
+const at = (v: (typeof videos)[number]) => Math.min(v.nach ?? items.length, items.length);
+const entries: Entry[] = [];
+for (let n = 0; n <= items.length; n++) {
+  entries.push(...videos.filter((v) => at(v) === n).map((video) => ({ video })));
+  if (n < items.length) entries.push({ item: items[n]! });
+}
 ---
 
 <div class="container container--wide">
   <ul
     id="gallery"
-    class:list={['tiles', gallery.sammlung && 'tiles--gross', gallery.images.length <= 2 && 'tiles--few']}
+    class:list={['tiles', gallery.sammlung && 'tiles--gross', entries.length <= 2 && 'tiles--few']}
     role="list"
     data-gallery
     data-justify
@@ -38,26 +48,30 @@ const items = await Promise.all(
     data-title={gallery.title}
   >
     {
-      items.map((it) => (
-        <li class="tile-cell" style={`--r:${it.ratio.toFixed(4)}`}>
-          <a
-            class="ph tile"
-            id={`bild-${it.img.index}`}
-            href={it.set.largest.url}
-            {...it.attrs}
-          >
-            <Picture
-              src={it.img.src}
-              alt={it.img.alt}
-              sizes={it.sizes}
-              color={it.img.color}
-              loading={it.img.index <= 6 ? 'eager' : 'lazy'}
-              fetchpriority={it.img.index === 1 ? 'high' : undefined}
-              maxWidth={1200}
-            />
-          </a>
-        </li>
-      ))
+      entries.map((e) => {
+        if ('video' in e) return <AlbumVideo video={e.video} title={gallery.title} />;
+        const it = e.item;
+        return (
+          <li class="tile-cell" style={`--r:${it.ratio.toFixed(4)}`}>
+            <a
+              class="ph tile"
+              id={`bild-${it.img.index}`}
+              href={it.set.largest.url}
+              {...it.attrs}
+            >
+              <Picture
+                src={it.img.src}
+                alt={it.img.alt}
+                sizes={it.sizes}
+                color={it.img.color}
+                loading={it.img.index <= 6 ? 'eager' : 'lazy'}
+                fetchpriority={it.img.index === 1 ? 'high' : undefined}
+                maxWidth={1200}
+              />
+            </a>
+          </li>
+        );
+      })
     }
   </ul>
   {/* Reihen sofort verteilen, noch vor dem ersten Bild */}

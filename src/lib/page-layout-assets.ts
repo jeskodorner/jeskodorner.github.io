@@ -32,10 +32,10 @@ export const ARCH_CSS = `
 .arch .cards.cards-lay,.film-grid .films.films-lay{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;align-items:start;gap:var(--lgap);width:100%;margin:0}
 .arch-grid .cards-lay .lt,.film-grid .films-lay .lt{grid-column:span var(--ps);grid-row:auto;display:block;margin:0}
 .arch-grid .cards-lay .lt .card{height:auto;grid-template-rows:auto}
-.arch-grid .cards-lay .lt .card-frame{aspect-ratio:var(--ar2,var(--ar))}
+.arch-grid .cards-lay .lt .card-frame{aspect-ratio:var(--ar)}
 .film-grid .films-lay .lt{display:flex}
 .film-grid .films-lay .lt .film-link{flex:none}
-.film-grid .films-lay .lt .frame{flex:none;aspect-ratio:var(--ar2,var(--ar))}
+.film-grid .films-lay .lt .frame{flex:none;aspect-ratio:var(--ar)}
 }
 @media (min-width:700px){
 .arch .cards.cards-lay{grid-auto-rows:calc((100cqi + var(--lgap)) * ${pageRowStep('archiv')} / ${COLS})}
