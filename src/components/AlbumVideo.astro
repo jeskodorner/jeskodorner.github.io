@@ -1,0 +1,103 @@
+---
+/**
+ * Video in der Fotoreihe eines Albums (seit 23.12.2026): Standbild mit Abspielzeichen, das Video lädt erst beim Antippen
+ * (preload="none"). Ohne JavaScript bleiben die Bedienelemente des Browsers. Gehört nicht zur Lightbox und zählt nicht
+ * als Foto.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { videoInfo } from '../lib/video';
+
+export interface Props {
+  video: { datei: string; poster?: string; alt: string; ton: boolean };
+  title: string;
+}
+
+const { video, title } = Astro.props;
+const info = videoInfo(video.datei);
+const stills = import.meta.glob<ImageMetadata>('../assets/videos/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
+const still = video.poster ? stills[`../assets/videos/${video.poster}`] : undefined;
+const poster = still ? (await getImage({ src: still, width: Math.min(1200, still.width), format: 'webp', quality: 78 })).src : undefined;
+const label = video.alt || `Video aus „${title}“`;
+---
+
+<li class="tile-cell" style={`--r:${(info.width / info.height).toFixed(4)}`}>
+  <div class="tile album-video">
+    <video
+      src={poster ? info.src : `${info.src}#t=0.1`}
+      poster={poster}
+      preload={poster ? 'none' : 'metadata'}
+      width={info.width}
+      height={info.height}
+      controls
+      playsinline
+      muted={!video.ton}
+      aria-label={label}></video>
+    <button type="button" class="album-video-play" aria-label={`${label} abspielen`} hidden>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M8 5.5v13l11-6.5z"></path>
+      </svg>
+    </button>
+  </div>
+</li>
+
+<script>
+  function init() {
+    for (const box of document.querySelectorAll<HTMLElement>('.album-video:not([data-ready])')) {
+      box.dataset.ready = '';
+      const video = box.querySelector('video')!;
+      const button = box.querySelector('button')!;
+      video.controls = false;
+      button.hidden = false;
+      button.addEventListener('click', () => void video.play());
+      video.addEventListener('play', () => {
+        button.hidden = true;
+        video.controls = true;
+        video.focus();
+        // nur ein Video gleichzeitig
+        for (const other of document.querySelectorAll<HTMLVideoElement>('.album-video video')) if (other !== video) other.pause();
+      });
+    }
+  }
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  .album-video {
+    position: relative;
+    aspect-ratio: var(--r);
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+  .album-video-play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+  .album-video-play[hidden] {
+    display: none;
+  }
+  .album-video-play svg {
+    box-sizing: content-box;
+    padding: 14px;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+  }
+  .album-video-play:focus-visible {
+    outline: 2px solid var(--orange);
+    outline-offset: -4px;
+  }
+</style>

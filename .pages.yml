@@ -199,6 +199,18 @@ content:
             label: Beschreibung der Mappe (optional)
             type: text
             description: "Steht in der Mappe unter dem Titel. Link: [Text](https://…)"
+      - name: videos
+        label: Videos
+        type: object
+        list: true
+        description: "Videos kommen über die Seite /gestalten/ dazu („Hochladen“): dort werden sie verkleinert, und der Aufnahmeort wird entfernt. Hier nur Angaben ändern."
+        fields:
+          - { name: datei, label: Datei, type: string, required: true }
+          - { name: poster, label: Standbild, type: string }
+          - { name: alt, label: Beschreibung, type: string }
+          - { name: ton, label: Mit Ton, type: boolean }
+          - { name: nach, label: Nach wie vielen Fotos, type: number }
+          - { name: portfolio, label: Im Portfolio als Videokachel, type: boolean }
       - { name: showExif, label: Aufnahmedaten zeigen, type: boolean }
       - name: cover
         label: Titelbild (optional)

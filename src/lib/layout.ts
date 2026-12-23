@@ -144,7 +144,7 @@ function tilesFrom(
       if (!imgs.length) return warn(`Kachel ${n + 1}: kein Foto des Kreisels gefunden – weggelassen.`);
       found.push({ ...pos, kreisel: imgs, fokus });
     } else if (typeof k.video === 'string') {
-      if (k.video !== gallery.entry.data.mappeVideo) return warn(`Kachel ${n + 1}: Video „${k.video}“ gehört nicht (mehr) zum Album – weggelassen.`);
+      if (k.video !== gallery.entry.data.mappeVideo && !gallery.entry.data.videos.some((v) => v.datei === k.video)) return warn(`Kachel ${n + 1}: Video „${k.video}“ gehört nicht (mehr) zum Album – weggelassen.`);
       found.push({ ...pos, video: k.video, fokus });
     } else {
       const image = find(k.bild);
@@ -214,11 +214,8 @@ export interface PageTile {
   fokus?: [number, number];
   /** Handy: 2 = volle Breite, 1 = halbe Breite */
   span: 1 | 2;
-  /**
-   * Steht in den Seiten als `--ps:…`. Trägt hinter der Spaltenzahl das Seitenverhältnis des Bildteils am Handy mit
-   * (`--ar2`, ohne die Beschriftung von 1 bzw. 2 alten Kästchen), weil die Seiten selbst noch in alten Kästchen rechnen.
-   */
-  phone: string;
+  /** Seitenverhältnis des Bildteils als CSS-Angabe „b / h“ in Schritten (ohne die Beschriftung von 1 bzw. 2 alten Kästchen) */
+  ar: string;
 }
 
 /** Layout einer Seite oder undefined (keine Datei, ungültig, nichts übrig) → die Seite bleibt automatisch angeordnet */
@@ -247,7 +244,7 @@ export function getPageLayout(page: PageName, known: (id: string) => boolean): P
     }
     seen.add(id);
     const { exact: _, ...pos } = p;
-    tiles.push({ id, ...pos, bild: page === 'archiv' && typeof k.bild === 'string' ? k.bild : undefined, fokus: focusOf(k.fokus), span: 2, phone: '2' });
+    tiles.push({ id, ...pos, bild: page === 'archiv' && typeof k.bild === 'string' ? k.bild : undefined, fokus: focusOf(k.fokus), span: 2, ar: '' });
   });
   if (!tiles.length) {
     warn('keine gültige Kachel übrig – die Seite bleibt automatisch angeordnet.');
@@ -270,7 +267,7 @@ export function getPageLayout(page: PageName, known: (id: string) => boolean): P
   }
   flush();
   const cap = (page === 'film' ? 2 : 1) * STEP;
-  for (const t of tiles) t.phone = `${t.span};--ar2:${t.b} / ${Math.max(STEP, t.h - cap)}`;
+  for (const t of tiles) t.ar = `${t.b} / ${Math.max(STEP, t.h - cap)}`;
   // y und h in Rasterzeilen (dazu die Zeilenhöhe in page-layout-assets.ts über pageRowStep)
   const step = rowStep(tiles);
   pageSteps[page] = step;

@@ -14,6 +14,7 @@ import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl } from '../lib/mappe';
 import { autoMappen } from '../lib/auto-layout';
 import { videoInfo } from '../lib/video';
+import { isDark } from '../lib/muster';
 import { COLS } from '../lib/raster';
 import type { ImageMetadata } from 'astro';
 import { getFilms, filmPreview, filmTags, filmTeaser } from '../lib/films';
@@ -68,6 +69,7 @@ const alben = await Promise.all(
   ordered.map(async (g) => ({
     folder: g.folder,
     titel: g.title.replace(/\s*\n\s*/g, ' ').trim(),
+    slug: g.slug,
     portfolio: mappeSlugs.has(g.slug),
     mappe: mappeSlugs.has(g.slug) ? mappeUrl(g) : null,
     gross: workOf.get(g.slug)?.gross ?? [],
@@ -77,11 +79,25 @@ const alben = await Promise.all(
           const [thumb, gross] = await Promise.all(
             [480, 1200].map((w) => getImage({ src: img.src, width: Math.min(w, img.src.width), format: 'webp', quality: 78 })),
           );
-          return { bild: img.file, thumb: thumb!.src, gross: gross!.src, ratio: Math.round((img.src.width / img.src.height) * 1000) / 1000 };
+          return {
+            bild: img.file,
+            thumb: thumb!.src,
+            gross: gross!.src,
+            ratio: Math.round((img.src.width / img.src.height) * 1000) / 1000,
+            ...(isDark(img.color) ? { dunkel: true } : {}),
+          };
         }),
       )),
-      ...(await videoOf(g.entry.data.mappeVideo)),
+      // als Kachel nutzbar: das Mappenvideo und Videos mit „im Portfolio als Videokachel“
+      ...(
+        await Promise.all(
+          [g.entry.data.mappeVideo, ...g.entry.data.videos.filter((v) => v.portfolio).map((v) => v.datei)]
+            .filter((v, n, all) => v && all.indexOf(v) === n)
+            .map((v) => videoOf(v)),
+        )
+      ).flat(),
     ],
+    videos: (await Promise.all(g.entry.data.videos.map((v) => videoOf(v.datei)))).flat(),
     layout: layoutOf(g.folder),
     auto: autoOf(g.slug),
   })),
@@ -161,7 +177,6 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
     <BaseHead title="Layout gestalten" description="Layout der Mappen gestalten" noindex noReferrer />
   </head>
   <body class="ge-body ge-locked">
-    <p class="ge-small">Bitte am Computer öffnen – der Layout-Editor braucht einen großen Bildschirm und eine Maus.</p>
 
     <!-- PIN-Sperre (nur Sichtschutz, siehe scripts/gestalten/gate.ts) -->
     <div class="ge-gate" id="ge-gate">
@@ -211,6 +226,7 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
             <button type="button" class="ge-btn" id="ge-focus-mode" aria-pressed="false" title="Foto in der Kachel verschieben (oder Alt-Taste beim Ziehen)">Ausschnitt verschieben</button>
           </div>
           <div class="ge-slot" id="ge-slot-tools"></div>
+          <p class="ge-muted ge-only-narrow">Das freie Computer-Layout gestaltest du am Computer. Hier gehen Handy-Sortierung, Hochladen und Album-Einstellungen.</p>
           <div class="ge-save">
             <button type="button" class="ge-btn ge-btn--quiet" id="ge-reset">Wieder automatisch</button>
             <button type="button" class="ge-btn ge-btn--main" id="ge-save">Speichern</button>
@@ -317,6 +333,8 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
     <script>
       import '../scripts/gestalten/gate';
       import '../scripts/gestalten/editor';
+      import '../scripts/gestalten/album-panel';
+      import '../scripts/gestalten/upload';
     </script>
   </body>
 </html>
@@ -338,22 +356,6 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
   .ge-body * {
     box-sizing: border-box;
   }
-  .ge-small {
-    display: none;
-    padding: 2rem;
-    font-size: 1.1rem;
-  }
-  @media (max-width: 899px) {
-    .ge-small {
-      display: block;
-    }
-    .ge-app,
-    .ge-gate,
-    .ge-body dialog {
-      display: none !important;
-    }
-  }
-
   /* PIN-Sperre: bis das Skript entschieden hat, ist nichts zu sehen (kein Aufblitzen des Editors) */
   .ge-gate {
     display: none;
@@ -1381,5 +1383,282 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
     display: flex;
     gap: 0.5rem;
     margin-top: 1rem;
+  }
+
+  /* Album-Einstellungen und Hochladen */
+  .ge-slot:empty {
+    display: none;
+  }
+  .ge-right .ge-slot {
+    padding: 0.6rem 0.8rem 0;
+  }
+  #ge-slot-tools {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .ge-album-open {
+    width: 100%;
+  }
+  .ge-album-open[hidden] {
+    display: none;
+  }
+  .ge-dialog--wide {
+    width: min(720px, calc(100vw - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+  }
+  .ge-dialog--wide[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .ge-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 0.6rem;
+    padding: 1rem;
+  }
+  .ge-panel h2 {
+    margin: 0;
+  }
+  .ge-panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    overflow: auto;
+    padding-right: 0.25rem;
+  }
+  .ge-panel-body > * {
+    flex: none;
+    margin: 0;
+  }
+  .ge-panel .ge-status:empty {
+    display: none;
+  }
+  .ge-panel .ge-dialog-buttons {
+    margin: 0;
+  }
+  .ge-panel textarea,
+  .ge-panel input[type='text'],
+  .ge-panel input[type='date'],
+  .ge-item-main input[type='text'] {
+    font: inherit;
+    width: 100%;
+    min-width: 0;
+    padding: 0.4rem 0.6rem;
+    color: var(--ink);
+    background: var(--wall-3);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .ge-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  .ge-fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding: 0.4rem 0.75rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .ge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .ge-note-strong {
+    padding: 0.6rem 0.8rem;
+    border: 2px solid var(--orange);
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .ge-cover {
+    position: relative;
+    align-self: flex-start;
+    max-width: 100%;
+    line-height: 0;
+  }
+  .ge-cover[hidden] {
+    display: none;
+  }
+  .ge-cover img {
+    max-width: 100%;
+    max-height: 260px;
+    cursor: crosshair;
+  }
+  .ge-focus-dot {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 3px solid var(--orange);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .ge-focus-dot[hidden] {
+    display: none;
+  }
+  .ge-drop {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    padding: 1.25rem;
+    border: 2px dashed var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .ge-drop.is-over,
+  .ge-drop:focus-within {
+    border-color: var(--orange);
+  }
+  .ge-body .ge-items {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ge-items li {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 0.6rem;
+    align-items: start;
+  }
+  .ge-items li > img,
+  .ge-items li > video,
+  .ge-item-empty {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    background: var(--wall-3);
+  }
+  .ge-item-empty {
+    display: grid;
+    place-items: center;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+  }
+  .ge-item-main {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ge-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* Schmale Bildschirme (seit 23.12.2026): alles untereinander; das freie Computer-Layout bleibt am Computer */
+  .ge-only-narrow {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .ge-body {
+      height: auto;
+      min-height: 100dvh;
+      overflow: visible;
+      overflow-x: hidden;
+    }
+    .ge-app {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      height: auto;
+    }
+    .ge-top {
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .ge-top-note {
+      display: none;
+    }
+    .ge-albums {
+      max-height: 40vh;
+      border-bottom: 1px solid var(--line);
+    }
+    .ge-center,
+    .ge-scroll {
+      min-width: 0;
+      overflow: visible;
+    }
+    .ge-toolbar {
+      flex-wrap: wrap;
+    }
+    .ge-only-narrow {
+      display: block;
+      width: 100%;
+    }
+    #ge-view-computer,
+    .ge-seg,
+    #ge-suggest,
+    #ge-carousel,
+    #ge-grid,
+    #ge-focus-mode,
+    #ge-muster,
+    #ge-stage,
+    #ge-hint,
+    #ge-note,
+    #ge-side,
+    .ge-tray,
+    .ge-sep {
+      display: none !important;
+    }
+    .ge-phone-wrap:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .ge-phone-col,
+    .ge-phone-edit {
+      width: 100%;
+      max-width: 420px;
+      margin-inline: auto;
+    }
+    /* Reihenfolge: Kopf, Alben, Album-Einstellungen, Rest */
+    .ge-top {
+      order: -3;
+    }
+    .ge-albums {
+      order: -2;
+    }
+    .ge-right {
+      order: -1;
+      border: 0;
+    }
+    .ge-btn,
+    .ge-link,
+    .ge-album-item,
+    .ge-check,
+    .ge-search input,
+    .ge-panel input[type='text'],
+    .ge-panel input[type='date'],
+    .ge-item-main input[type='text'] {
+      min-height: 44px;
+    }
+    .ge-btn {
+      min-width: 44px;
+    }
+    .ge-body input,
+    .ge-body textarea {
+      font-size: 16px;
+    }
+    .ge-gate form {
+      grid-template-columns: minmax(0, 14rem);
+      justify-content: center;
+    }
+    .ge-dialog {
+      max-width: calc(100vw - 24px);
+    }
   }
 </style>
