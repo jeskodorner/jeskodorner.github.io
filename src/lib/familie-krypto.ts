@@ -14,6 +14,12 @@ export interface Photo {
   w: number;
   h: number;
   caption?: string;
+  /** Video: verschlüsselte MP4-Datei; thumb und full sind dann das Standbild */
+  video?: string;
+  /** Sekunden */
+  duration?: number;
+  /** Video mit Ton */
+  audio?: boolean;
 }
 export interface Post {
   id: string;
@@ -69,6 +75,9 @@ export async function encrypt(key: CryptoKey, data: Bytes): Promise<Bytes> {
 export async function decrypt(key: CryptoKey, data: Bytes): Promise<Bytes> {
   return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(0, IV_BYTES) }, key, data.slice(IV_BYTES)));
 }
+
+/** Alle Dateien eines Fotos bzw. Videos */
+export const photoFiles = (p: Photo) => [p.thumb, p.full, ...(p.video ? [p.video] : [])];
 
 export const encryptIndex = (key: CryptoKey, index: Index) => encrypt(key, new TextEncoder().encode(JSON.stringify(index)));
 

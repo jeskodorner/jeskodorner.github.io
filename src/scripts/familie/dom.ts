@@ -18,6 +18,18 @@ export function button(label: string, className = 'btn btn--small') {
 export const germanDate = (date: string) =>
   new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
+/** 75 → „1:15“ */
+export const clock = (seconds: number) => {
+  const s = Math.max(1, Math.round(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/** Zeichen auf einem Standbild: Abspielzeichen (nur groß) und Länge */
+export function videoMarks(seconds: number, play = true) {
+  const time = el('span', 'fam-time', clock(seconds));
+  return play ? [el('span', 'fam-play'), time] : [time];
+}
+
 /** Vorschaubilder erst laden, wenn sie in die Nähe des Bildschirms kommen; jede Datei nur einmal */
 export function lazyThumbs(load: (name: string) => Promise<Uint8Array<ArrayBuffer>>) {
   const urls = new Map<string, Promise<string>>();
