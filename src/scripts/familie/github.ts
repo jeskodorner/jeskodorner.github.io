@@ -98,9 +98,14 @@ export async function uploadBlob(token: string, data: Bytes, options: UploadOpti
   return (await json<{ sha: string }>(token, '/git/blobs', { method: 'POST', body, signal: options.signal })).sha;
 }
 
+/**
+ * Immer über /git/blobs lesen: /contents liefert kleine Binärdateien als Text umgewandelt und damit beschädigt,
+ * auch als Base64 (gemessen 23.12.2026: 75 statt 46 Bytes). Von dort kommt deshalb nur die Kennung (sha).
+ */
 async function readBytes(token: string, name: string, ref: string): Promise<Bytes> {
-  const res = await call(token, `/contents/${DIR}/${name}.bin?ref=${ref}`, {}, 'application/vnd.github.raw+json');
-  return new Uint8Array(await res.arrayBuffer());
+  const { sha } = await json<{ sha: string }>(token, `/contents/${DIR}/${name}.bin?ref=${ref}`);
+  const { content } = await json<{ content: string }>(token, `/git/blobs/${sha}`);
+  return Uint8Array.from(atob(content.replace(/\s/g, '')), (c) => c.charCodeAt(0));
 }
 
 /** Ein Bild (entschlüsselt) direkt aus dem Repo – für die Liste beim Hochladen */
