@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "spalten": 120,
+  "kacheln": [
+    { "bild": "dscf5828-cover-bild.jpg", "x": 1, "y": 1, "b": 50, "h": 70 },
+    { "bild": "dscf5853.jpg", "x": 51, "y": 1, "b": 70, "h": 45 },
+    { "bild": "dscf5926-test.jpg", "x": 51, "y": 46, "b": 70, "h": 51 },
+    { "bild": "dscf5813.jpg", "x": 1, "y": 71, "b": 25, "h": 26 },
+    { "bild": "dscf5823.jpg", "x": 26, "y": 71, "b": 25, "h": 26 }
+  ]
+}
