@@ -402,3 +402,38 @@ html:has(.pswp--open) {
     top: 12px;
   }
 }
+
+/* Bildunterschrift immer sichtbar unter dem Foto (Familienbereich); die Höhe misst lightbox.ts */
+.pswp__jd-caption {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  translate: -50% 0;
+  box-sizing: border-box;
+  width: min(42rem, 100vw - 2rem);
+  max-height: 30vh;
+  overflow-y: auto;
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: center;
+  text-wrap: pretty;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  transition: opacity 0.15s;
+}
+.pswp__jd-caption[hidden] {
+  display: none;
+}
+.pswp__jd-caption.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-height: 519px) and (orientation: landscape) {
+  .pswp__jd-caption {
+    width: calc(100vw - 9rem);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+}

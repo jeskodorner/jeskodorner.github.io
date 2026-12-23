@@ -181,7 +181,7 @@ export const de = {
   },
   /** Privater Familienbereich /familie/ (nur über den geheimen Link) */
   familie: {
-    title: 'Familie',
+    title: 'Familien Blog',
     locked: 'Diese Seite öffnet sich nur mit dem vollständigen Link.',
     loading: 'Lädt …',
     loadFailed: 'Das Laden hat nicht geklappt. Bitte Internet prüfen und die Seite neu laden.',

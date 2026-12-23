@@ -45,6 +45,9 @@ const isShort = (v: { x: number; y: number }) => v.y < SHORT_H && v.x >= v.y;
 /** Breite der Detail-Spalte im Querformat (wie in lightbox.css: min(300px, 42vw)) */
 const shortPanelW = (vx: number) => Math.min(300, vx * 0.42);
 
+/** Abstand zwischen Foto und Bildunterschrift */
+const CAPTION_GAP = 14;
+
 const ARROW = {
   prev: '<svg class="jd-step-icn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>',
   next: '<svg class="jd-step-icn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
@@ -87,6 +90,8 @@ export interface LightboxOptions {
   loadImage?: (link: HTMLElement) => Promise<string>;
   /** Eigener Download (z. B. Original entschlüsseln) statt eines data-original-Links */
   download?: (link: HTMLElement) => Promise<void> | void;
+  /** Bildunterschrift immer sichtbar unter dem Foto statt hinter dem „i“ (Familienbereich, seit 23.12.2026) */
+  captions?: boolean;
   /** Überblenden statt aus dem Vorschaubild zoomen (wenn die Links unsichtbar sind, z. B. im Portfolio) */
   fade?: boolean;
 }
@@ -103,7 +108,7 @@ export function initLightbox(opts: LightboxOptions = {}) {
 
   // Gibt es überhaupt etwas zu zeigen (Bildunterschrift oder Aufnahmedaten)? Sonst kein „i“-Knopf und kein Feld –
   // nur Albumname und „Bild 1 von 9“ lohnen kein eigenes Feld (seit 23.11.2026, Jeskos Wunsch)
-  const hasDetails = [...galleryEl.querySelectorAll<HTMLElement>('a.ph')].some((a) => {
+  const hasDetails = !opts.captions && [...galleryEl.querySelectorAll<HTMLElement>('a.ph')].some((a) => {
     if (a.dataset.caption) return true;
     try {
       return Array.isArray(JSON.parse(a.dataset.details || '[]')) && JSON.parse(a.dataset.details || '[]').length > 0;
@@ -124,6 +129,23 @@ export function initLightbox(opts: LightboxOptions = {}) {
   let lastIndex: number | undefined; // zuletzt angesehenes Foto (Fokus nach dem Schließen)
   let panel: HTMLElement | undefined;
   let infoBtn: HTMLElement | undefined;
+
+  /** Platz für die Bildunterschrift unter dem Foto (captions): Höhe mit einem unsichtbaren Doppel messen */
+  const captionHeights = new Map<string, number>();
+  const captionHeight = (text: string | undefined) => {
+    if (!opts.captions || !text) return 0;
+    const id = `${window.innerWidth}x${window.innerHeight} ${text}`;
+    let h = captionHeights.get(id);
+    if (h === undefined) {
+      const probe = el('div', 'pswp__jd-caption', text);
+      probe.style.visibility = 'hidden';
+      document.body.append(probe);
+      h = probe.offsetHeight + CAPTION_GAP;
+      probe.remove();
+      captionHeights.set(id, h);
+    }
+    return h;
+  };
 
   /** Weißer Rand ums Foto; Leiste, Pfeil-Zeile und offene Details bekommen ihren eigenen Platz */
   const paddingFor = (viewport: { x: number; y: number }) => {
@@ -175,7 +197,10 @@ export function initLightbox(opts: LightboxOptions = {}) {
     errorMsg: de.lightbox.error,
     // Keine sichtbare Nummerierung („2 / 4“) – seit 11.12.2026, Jeskos Wunsch (wie im Portfolio)
     counter: false,
-    paddingFn: paddingFor,
+    paddingFn: (viewport, itemData) => {
+      const pad = paddingFor(viewport);
+      return { ...pad, bottom: pad.bottom + captionHeight((itemData.element as HTMLElement | undefined)?.dataset.caption) };
+    },
   });
 
   /** Inhalt des Detail-Felds für das aktuelle Foto */
@@ -284,6 +309,8 @@ export function initLightbox(opts: LightboxOptions = {}) {
           const z = s.zoomLevels.initial;
           const pad = paddingFor(pswp.viewportSize);
           const vw = pswp.viewportSize.x;
+          // ohne den Platz der Bildunterschrift: So bleiben die Pfeile bei jedem Foto an derselben Stelle
+          const areaH = pswp.viewportSize.y - pad.top - pad.bottom;
           const btn = prevBtn?.offsetWidth || 48;
           let prevX: number;
           let nextX: number;
@@ -292,12 +319,12 @@ export function initLightbox(opts: LightboxOptions = {}) {
             // Handy: unten im Streifen unter dem Foto, links und rechts
             prevX = 16;
             nextX = vw - btn - 16;
-            topY = pad.top + s.panAreaSize.y + Math.round((76 - btn) / 2) + 4;
+            topY = pad.top + areaH + Math.round((76 - btn) / 2) + 4;
           } else {
             // mittig im freien Streifen links bzw. rechts der Fotofläche
             prevX = Math.max(8, Math.round((pad.left - btn) / 2));
             nextX = Math.min(vw - btn - 8, Math.round(vw - pad.right + (Math.min(pad.right, 96) - btn) / 2));
-            topY = Math.round(pad.top + s.panAreaSize.y / 2 - btn / 2);
+            topY = Math.round(pad.top + areaH / 2 - btn / 2);
           }
           const topPx = `${topY}px`;
           row.classList.add('is-sides');
@@ -312,6 +339,35 @@ export function initLightbox(opts: LightboxOptions = {}) {
           }
           // Beim Hineinzoomen ausblenden, die Pfeile würden sonst auf dem Foto liegen
           row.classList.toggle('is-hidden', s.currZoomLevel > z * 1.01);
+        };
+        pswp.on('change', place);
+        pswp.on('zoomPanUpdate', place);
+        pswp.on('resize', place);
+      },
+    });
+
+    // Bildunterschrift direkt unter dem Foto
+    if (opts.captions) ui.registerElement({
+      name: 'jd-caption',
+      isButton: false,
+      appendTo: 'root',
+      html: '',
+      onInit: (box, pswp) => {
+        box.setAttribute('aria-live', 'polite');
+        const place = () => {
+          const s = pswp.currSlide;
+          const text = (s?.data.element as HTMLElement | undefined)?.dataset.caption ?? '';
+          if (box.textContent !== text) {
+            box.textContent = text;
+            box.scrollTop = 0;
+          }
+          box.hidden = !text;
+          if (!s || !text || !s.panAreaSize) return;
+          const z = s.zoomLevels.initial;
+          const photoH = Math.min(s.height * z, s.panAreaSize.y);
+          box.style.top = `${Math.round(paddingFor(pswp.viewportSize).top + (s.panAreaSize.y + photoH) / 2 + CAPTION_GAP)}px`;
+          // hineingezoomt läge sie auf dem Foto
+          box.classList.toggle('is-hidden', s.currZoomLevel > z * 1.01);
         };
         pswp.on('change', place);
         pswp.on('zoomPanUpdate', place);

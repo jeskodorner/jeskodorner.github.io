@@ -81,6 +81,7 @@ export function showPosts(target: HTMLElement, key: CryptoKey, index: Index) {
     const lightbox = initLightbox({
       gallery: list,
       share: false,
+      captions: true,
       loadImage: (link) => {
         const name = post.photos[Number(link.dataset.index)]!.full;
         let p = large.get(name);
