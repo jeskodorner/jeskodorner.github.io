@@ -123,9 +123,10 @@
   --max-text: 64ch;
   --header-h: 4.25rem;
 
-  /* Kantig (seit 23.12.2026, Jeskos Wunsch; vorher 6 und 10 px, Git-Tag alte-version-vor-aufraeumen-dez) */
-  --radius: 0; /* Flächen und Eingabefelder */
-  --radius-pill: 0; /* Knöpfe und Etiketten */
+  /* Fast kantig, nur ganz leicht gerundet (seit 23.12.2026, Jeskos Wunsch; vorher 6 und 10 px, Git-Tag
+     alte-version-vor-aufraeumen-dez). Fotos bleiben kantig. */
+  --radius: 3px; /* Flächen und Eingabefelder */
+  --radius-pill: 3px; /* Knöpfe und Etiketten */
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   /* Kurze Rückmeldungen (Pfeil, Haken, Unterstrich): kräftig abbremsend, ohne Nachfedern. Bis 23.11.2026 federte die
      Kurve über das Ziel hinaus (0.3, 1.6, 0.5, 1) – das wirkte verspielt neben den ruhigen Fotos. */

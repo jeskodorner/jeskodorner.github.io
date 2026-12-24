@@ -596,7 +596,7 @@ Beim Scrollen wird nur noch der Header kompakt (reines CSS). Sonst bewegen sich 
 Überblendung auf der Startseite und der Seitenwechsel. Mit „Bewegung reduzieren“ im System bleibt alles ruhig.
 
 **Seit 23.12.2026 weg:** Einblenden und Aufsteigen beim Scrollen, Parallax, Vergrößern beim Überfahren, weiches Mausrad-Scrollen,
-Zoom des Startfotos, Schatten hinter Fotos und runde Ecken (alter Stand: Git-Tag `alte-version-vor-aufraeumen-dez`).
+Zoom des Startfotos, Schatten hinter Fotos; Knöpfe und Felder sind nur noch ganz leicht gerundet, 3 px (alter Stand: Git-Tag `alte-version-vor-aufraeumen-dez`).
 
 ## 8. Optionale Funktionen
 
