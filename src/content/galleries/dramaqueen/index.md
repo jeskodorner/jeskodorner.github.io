@@ -26,6 +26,7 @@ images:
       Person mit bunt bedrucktem Oberteil blickt vor Betonwand nach oben,
       dahinter weitere Personen
     hero: false
+    focus: -2.3;4
   - file: /alben/dramaqueen/images/dscf7235.jpg
     alt: Person im verzierten Oberteil geht an einer Laderampe entlang
     hero: false
