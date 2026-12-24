@@ -147,6 +147,11 @@ export function initLightbox(opts: LightboxOptions = {}) {
     return h;
   };
 
+  /** Handy mit Touch: geblättert wird nur per Wischen, ohne sichtbare Pfeile (seit 23.12.2026, Jeskos Wunsch).
+      Ein schmales Fenster am Computer behält sie – mit der Maus wischt niemand. */
+  const touch = window.matchMedia('(hover: none) and (pointer: coarse)');
+  const swipeOnly = (viewport: { x: number; y: number }) => touch.matches && (viewport.x < 600 || isShort(viewport));
+
   /** Weißer Rand ums Foto; Leiste, Pfeil-Zeile und offene Details bekommen ihren eigenen Platz */
   const paddingFor = (viewport: { x: number; y: number }) => {
     if (isShort(viewport)) {
@@ -162,10 +167,9 @@ export function initLightbox(opts: LightboxOptions = {}) {
       // offene Details: rechts daneben, der Pfeil-Streifen bleibt zwischen Foto und Details
       return { top, bottom: 40, left: side, right: open ? PANEL_W + side : side };
     }
-    // Handy: Pfeile unten in einem eigenen Streifen unter dem Foto (seit 07.12.2026; an den Seiten lagen sie über dem
-    // Foto). Tablet: links und rechts wie am Laptop.
+    // Handy: nur Wischen, keine Pfeile. Schmales Fenster mit Maus: Pfeile in einem eigenen Streifen unter dem Foto. Tablet: links und rechts wie am Laptop.
     if (viewport.x < 600) {
-      const bar = arrows ? 76 : 0;
+      const bar = arrows && !swipeOnly(viewport) ? 76 : 0;
       return { top, bottom: (open ? sheetH + 16 : 24) + bar, left: 16, right: 16 };
     }
     const side = arrows ? 80 : 32;
@@ -297,6 +301,16 @@ export function initLightbox(opts: LightboxOptions = {}) {
         const place = () => {
           const s = pswp.currSlide;
           if (!s || !s.width || !s.panAreaSize) return;
+          // Am Handy unsichtbar, aber für Vorlese-Programme bedienbar (dort ist Wischen anders belegt)
+          const swipe = swipeOnly(pswp.viewportSize);
+          row.classList.toggle('is-swipe', swipe);
+          if (swipe) {
+            row.classList.remove('is-sides', 'is-hidden');
+            row.removeAttribute('style');
+            prevBtn?.removeAttribute('style');
+            nextBtn?.removeAttribute('style');
+            return;
+          }
           // Handy quer: Pfeile stehen fest unten in den Ecken (CSS)
           if (isShort(pswp.viewportSize)) {
             row.removeAttribute('style');

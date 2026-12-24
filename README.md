@@ -920,8 +920,7 @@ Orange nie als Schriftfarbe auf White Chocolate (2,5 : 1), nur als Fläche oder 
 - **Menü und Großansicht bis ganz unten:** Beide sind oben und unten an den Bildschirmrand geheftet (nicht auf eine
   gemessene Höhe gesetzt) und haben darunter einen Streifen in ihrer Farbe. Klappen Safari oder Firefox am Handy
   ihre Leisten ein, scheint unten nie die Seite durch. Hinter der Großansicht lässt sich die Seite nicht scrollen.
-- **Großansicht am Handy quer:** Das Foto bekommt fast die ganze Höhe; Knöpfe als Spalte rechts, Pfeile unten in
-  den Ecken, Details als Spalte rechts (`isShort` in `src/scripts/lightbox.ts`, Media-Query am Ende von
+- **Großansicht am Handy quer:** Das Foto bekommt fast die ganze Höhe; Knöpfe als Spalte rechts, Details als Spalte rechts (`isShort` in `src/scripts/lightbox.ts`, Media-Query am Ende von
   `src/styles/lightbox.css`).
 - **Rückmeldung:** Knöpfe geben beim Drücken kurz nach; „Link kopieren“ wird für zwei Sekunden zum Haken.
 - **Leicht abgerundet** (seit 22.11.2026): Knöpfe, Menü-Knopf, Knöpfe der Großansicht und am Video haben 10 px
@@ -1048,7 +1047,8 @@ Tag `alte-version-vor-design-review`). Geändert:
   Schrift für ausreichenden Kontrast war kurz drin, sah Jesko aber zu klobig aus (zurückgenommen am selben Tag).
 - **Portfolio:** Titel an einer gemeinsamen Linie, Fotos rechtsbündig in der linken Spalte.
 - **Alben am Handy:** Reihen ~170 statt 104 px hoch.
-- **Großansicht:** am Handy Pfeile 44 px ohne Beschriftung, Details starten geschlossen; der „i“-Knopf erscheint nur,
+- **Großansicht:** am Handy nur Wischen, keine sichtbaren Pfeile (seit 23.12.2026; `swipeOnly` in
+  `src/scripts/lightbox.ts`), Details starten geschlossen; der „i“-Knopf erscheint nur,
   wenn ein Foto des Albums eine Bildunterschrift oder Aufnahmedaten hat (nur Albumname und „Bild 1 von 9“ lohnten
   kein Feld); nach dem Schließen steht der Fokus auf dem zuletzt angesehenen Foto.
 - **Startseite:** Diashow wechselt alle 5 statt 7 Sekunden, hält an, solange die Maus auf dem Foto ist oder es den Tastaturfokus hat; es lädt nur das
