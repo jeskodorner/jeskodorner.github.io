@@ -1,8 +1,8 @@
 ---
 lead: Fotografie mit bewegter Perspektive.
 ---
-Ich bin Jesko Dorner und fotografiere, seit ich ungefähr 13 bin. Am Anfang standen die Kleinigkeiten meines Alltags, und die Neugierde von damals ist geblieben. Heute ziehen mich vor allem spontane Momente zwischen Menschen an: wie sie miteinander umgehen und was hinter ihrer Fassade zum Vorschein kommt.
+Ich bin Jesko Dorner und fotografiere, seitdem ich ungefähr 13 Jahre alt bin. Zu Beginn habe ich probiert, die Momente in meinem Alltag festzuhalten. Mit der Zeit habe ich immer mehr Gefallen daran gefunden, Menschen zu fotografieren, und das braucht Übung. Heute interessieren mich vor allem die spontanen Momente zwischen ihnen: wie sie miteinander interagieren und welche Position sie vor der Kamera einnehmen.
 
-Die Kamera begleitet mich ins Theater, ans Filmset, zu Porträts und durch den Alltag. Beim Film übernehme ich am liebsten die Kamera, habe über die Jahre aber auch Regie geführt und Drehbücher geschrieben.
+Die Kamera ist bei mir immer dabei, ob bei Theaterstücken, an Filmsets, bei Porträts oder mitten im Alltag. Beim Film übernehme ich am liebsten die Kamera, habe aber auch schon Regie geführt und Drehbücher geschrieben.
 
-Sport und Bewegung gehören fest zu meinem Leben. Etwas von dieser Beweglichkeit steckt in allem, was ich mache, auch in meinen Bildern.
+Ich treibe viel Sport und bin gern in Bewegung, und das nehme ich in meine Bilder mit. Aus meiner Liebe zum Joggen ist „Innehalten“ entstanden, der erste Film, bei dem ich Regie geführt habe.
