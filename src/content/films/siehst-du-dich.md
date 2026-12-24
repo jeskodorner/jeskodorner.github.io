@@ -9,4 +9,4 @@ posterAlt: Collage von verschiednen ausschnitten aus dem Film, dunkele Stimmung
 bts:
   - ./images/img-2888.jpg
 ---
-Bei diesem Kurzfilm unter der Regie von Ole Reinhard ([reinspieler.de](https://reinspieler.de)) war ich 2023 zum ersten Mal als erste Kamera an einem echten Filmset. Das Set war klein, gelernt habe ich dort umso mehr.
+Unter Regie von Ole Reinhard ([reinspieler.de](http://reinspieler.de)) war ich das erste Mal bei einem echten kleinen Filmset als erste Kamera dabei. Viel gelernt!
