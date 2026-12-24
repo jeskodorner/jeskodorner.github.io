@@ -298,9 +298,14 @@
     ]
   },
   "schule-ist-zuende": {
-    "slug": "schule-ist-zuende",
+    "slug": "schule-ist-zu-ende",
     "visibility": "public",
-    "frueher": []
+    "frueher": [
+      {
+        "slug": "schule-ist-zuende",
+        "visibility": "public"
+      }
+    ]
   },
   "schulstreik-05-03": {
     "slug": "schulstreik-wehrpflicht-05-03-2026",

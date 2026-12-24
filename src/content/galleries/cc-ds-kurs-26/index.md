@@ -36,32 +36,32 @@ showExif: true
 cover: /alben/cc-ds-kurs-26/images/cc-jeskodorner-29.jpg
 images:
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-0.jpg
-    alt: Junge Menschen auf Büne in einer Reihe, lila Licht
+    alt: Junge Menschen auf Bühne in einer Reihe, lila Licht
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-1.jpg
     alt: Zwei Menschen die ihr Kostüm anziehen
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-2.jpg
-    alt: Junge Menschen auf Büne in einer Reihe, lila Licht
+    alt: Junge Menschen auf Bühne in einer Reihe, lila Licht
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-3.jpg
-    alt: Drei junge Menschen auf Büne in einer Reihe, lila Licht
+    alt: Drei junge Menschen auf Bühne in einer Reihe, lila Licht
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-4.jpg
-    alt: Zwei junge Menschen auf Büne mit glitzernden Kleidern
+    alt: Zwei junge Menschen auf Bühne mit glitzernden Kleidern
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-5.jpg
-    alt: Zwei junge Menschen auf Büne mit glitzernden Kleidern, halten Hände
+    alt: Zwei junge Menschen auf Bühne mit glitzernden Kleidern, halten Hände
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-6.jpg
-    alt: Zwei junge Menschen auf Büne
+    alt: Zwei junge Menschen auf Bühne
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-7.jpg
-    alt: Zwei junge Menschen auf Büne, mit einer Eidechse
+    alt: Zwei junge Menschen auf Bühne, mit einer Eidechse
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-8.jpg
     alt: >-
-      Zwei junge Menschen auf Büne mit glitzernden Kleidern, halten Hände, im
+      Zwei junge Menschen auf Bühne mit glitzernden Kleidern, halten Hände, im
       Hintergrund person in Overal
     hero: false
   - file: /alben/cc-ds-kurs-26/images/cc-jeskodorner-9.jpg

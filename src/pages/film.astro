@@ -29,7 +29,6 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
 <BaseLayout title={t.film.title} textFonts={[400, 500]} description={t.film.intro} image={cardImage('film', first?.alt)}>
   <section class="container container--wide head">
     <h1 class="display display-1">{t.film.title}</h1>
-    <p class="lead muted">{t.film.intro}</p>
   </section>
 
   <section class="container container--wide">
@@ -183,14 +182,12 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
     overflow: hidden;
     aspect-ratio: var(--r);
     background: var(--wall-3);
-    box-shadow: var(--hang-shadow);
   }
   .frame :global(.frame-img) {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.9s var(--ease);
   }
   .frame-fill {
     display: block;
@@ -225,9 +222,6 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
     color: var(--accent);
   }
   @media (hover: hover) {
-    .film-link:hover :global(.frame-img) {
-      transform: scale(var(--hover-zoom));
-    }
     .film-link:hover .film-title {
       text-decoration: underline;
       text-decoration-color: var(--hover-line);

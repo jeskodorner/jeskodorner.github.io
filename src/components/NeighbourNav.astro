@@ -141,13 +141,6 @@ const { prev, next, prevLabel, nextLabel, label, lw, ratio } = Astro.props;
     object-fit: cover;
     width: auto;
     height: var(--nb-h);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.08),
-      0 8px 20px -8px rgb(0 0 0 / 0.32);
-    transition: translate 0.4s var(--ease);
-  }
-  .nb:hover :global(.nb-img) {
-    translate: 0 -3px;
   }
   .nb:hover .display {
     text-decoration: underline;

@@ -4,7 +4,7 @@ slug: marseille-2026
 date: 2026-07-17
 location: Marseille
 description: >-
-  Sommerurlaub in Marsille. 9 Tage, 35°C, Essen, Meer und gute Laune. Viel mit Spiegelungen experimentiert.
+  Sommerurlaub in Marseille. 9 Tage, 35°C, Essen, Meer und gute Laune. Viel mit Spiegelungen experimentiert.
 visibility: public
 themen:
   - reisen
@@ -16,7 +16,7 @@ showExif: true
 cover: /alben/snapshots-marseille-2026/images/p1090091.jpg
 images:
   - file: /alben/snapshots-marseille-2026/images/p1090091.jpg
-    alt: Silhouette vor Grafitti
+    alt: Silhouette vor Graffiti
     caption: Test Bildunterschrift
     hero: false
   - file: /alben/snapshots-marseille-2026/images/p1090113.jpg

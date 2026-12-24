@@ -9,4 +9,4 @@ posterAlt: >-
   Hintergrund
 ---
 Ein kollektives Kurzfilmprojekt. Vier Kurzfilme, zwei Wochen und viele tolle Menschen.  
-Die Idee dahinter: wir alle können ungemein viel und wollen noch mehr lernen. Hier kann jeder die Rolle am Set übernehemen, die man gerne lernen möchte. Alle helfen allen.
+Die Idee dahinter: wir alle können ungemein viel und wollen noch mehr lernen. Hier kann jeder die Rolle am Set übernehmen, die man gerne lernen möchte. Alle helfen allen.

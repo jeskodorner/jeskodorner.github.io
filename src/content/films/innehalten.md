@@ -11,5 +11,5 @@ stillAlt: Titelbild mit gelbem Schriftzug „Innehalten“ auf grauem Hintergrun
 order: 2
 color: green
 ---
-Mein Beitrag zu Kopfkino im Dauerlauf. Ich das erste mal in der Rolle des Regieseurs gemeinsam mit kräftiger unterstützung von \[Yael Bulik\]([https://www.instagram.com/yalkalu/](https://www.instagram.com/yalkalu/)). Ein Projekt, wo ich meine liebe zum Joggen mit meiner Leidenschaft Filme zu machen kombinieren konnte.  
+Mein Beitrag zu Kopfkino im Dauerlauf. Ich das erste Mal in der Rolle des Regisseurs gemeinsam mit kräftiger Unterstützung von \[Yael Bulik\]([https://www.instagram.com/yalkalu/](https://www.instagram.com/yalkalu/)). Ein Projekt, wo ich meine Liebe zum Joggen mit meiner Leidenschaft Filme zu machen kombinieren konnte.  
  "Was ist eigentlich das Besondere am Laufen?"

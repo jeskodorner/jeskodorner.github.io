@@ -31,9 +31,6 @@ html:has(.pswp--open) {
   font-family: var(--font-sans);
   color: var(--ink);
 }
-.pswp__img {
-  box-shadow: var(--hang-shadow);
-}
 /* ---------- Leiste oben: alles aus einem Guss ----------
    Zahl in derselben Schrift wie „Vorheriges/Nächstes Bild“, alle Knöpfe 44px rund mit 1,5px Rand
    und gleichen Linien-Symbolen. Nur „Schließen“ ist gefüllt. Höhe 64px (wie BAR_H in scripts/lightbox.ts). */
@@ -201,7 +198,6 @@ html:has(.pswp--open) {
 .pswp__jd-nav.is-sides .jd-step-circle {
   width: 48px;
   height: 48px;
-  box-shadow: 0 4px 14px -6px rgb(0 0 0 / 0.35);
 }
 .pswp__jd-nav.is-sides .jd-step-icn {
   width: 22px;

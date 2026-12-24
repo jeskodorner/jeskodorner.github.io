@@ -47,9 +47,7 @@ const jsonLd = {
 
   <section class="container container--wide intro">
     <div class="portrait">
-      {/* Ohne Einblenden (reveal): Das Porträt steht oben auf der Seite und war beim Laden schon halb im Bild – es blieb
-          dann blass, bis man scrollte. Die leichte Bewegung beim Scrollen bleibt. */}
-      <ParallaxImage src={portrait} alt={portraitAlt} sizes={PORTRAIT_SIZES} ratio="4 / 5" loading="eager" fetchpriority="high" soft reveal={false} />
+      <ParallaxImage src={portrait} alt={portraitAlt} sizes={PORTRAIT_SIZES} ratio="4 / 5" loading="eager" fetchpriority="high" />
     </div>
     <div class="text">
       {data?.lead && <p class="lead" set:html={inlineMd(data.lead)} />}
@@ -80,7 +78,7 @@ const jsonLd = {
         <h2 id="st-h" class="display display-3">{t.about.stations}</h2>
         <ol role="list">
           {stations.map((s) => (
-            <li class="rise">
+            <li>
               <span class="display yr">{s.year}</span>
               <span class="st-title">{s.title}</span>
               {s.text && <span class="muted">{s.text}</span>}
@@ -125,7 +123,6 @@ const jsonLd = {
   }
   .portrait :global(.px) {
     width: 100%;
-    box-shadow: var(--hang-shadow);
   }
   .text {
     display: grid;

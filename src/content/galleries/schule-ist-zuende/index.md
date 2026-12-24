@@ -1,6 +1,6 @@
 ---
-title: Schule ist zuende
-slug: schule-ist-zuende
+title: Schule ist zu Ende
+slug: schule-ist-zu-ende
 date: 2026-04-18
 datumZeigen: false
 description: ""

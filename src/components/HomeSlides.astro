@@ -3,8 +3,7 @@
  * Fotofläche der Startseite (Richtung „Bild neben Name“): immer EIN Foto, ganz und scharf, darunter die
  * Bildunterschrift in einer Zeile: „Albumname – Monat Jahr“ (bis 20.11.2026 zweizeilig mit „Mappe ansehen →“). Die Fotos kommen aus dem Portfolio (Liste „showroom“ in
  * src/content/pages/startseite.md) in dieser Reihenfolge und wechseln alle 5 Sekunden (bis 23.11.2026: 7): Das neue Foto blendet weich
- * über dem alten ein (das alte bleibt darunter stehen, bis das neue ganz da ist – keine leere Fläche dazwischen) und
- * setzt sich dabei langsam aus einer leichten Vergrößerung. Alle Fotos füllen dieselbe Fläche (Laptop 4:3, Handy ein
+ * über dem alten ein (das alte bleibt darunter stehen, bis das neue ganz da ist – keine leere Fläche dazwischen). Alle Fotos füllen dieselbe Fläche (Laptop 4:3, Handy ein
  * Streifen), zugeschnitten auf ihren Bildschwerpunkt – so gibt es keinen Formatwechsel; ganz zu sehen sind sie in
  * der Mappe.
  * Die Stelle wird gemerkt (sessionStorage, nur in diesem Tab): Kommt man aus einer Mappe zurück, geht es mit dem Foto
@@ -203,7 +202,7 @@ const first = slides[0];
     min-height: 0;
     overflow: hidden;
   }
-  /* Überblendung: weich (langsam an, langsam aus), 1,8 s; das neue Foto setzt sich dabei aus 4 % Vergrößerung */
+  /* Überblendung: weich (langsam an, langsam aus), 1,8 s */
   .hs :global(.hs-layer) {
     position: absolute;
     inset: 0;
@@ -224,12 +223,6 @@ const first = slides[0];
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: scale(1.04);
-    transition: transform 0s 1.9s; /* unsichtbar zurücksetzen, sobald das Foto ausgeblendet ist */
-  }
-  .hs :global(.hs-layer.is-on .hs-img) {
-    transform: none;
-    transition: transform 6s cubic-bezier(0.2, 0.6, 0.2, 1);
   }
   /* Bildunterschrift, immer gleich aufgebaut (auch bei langen Albumnamen): oben der Albumname in der Titelschrift
      kursiv (eine Zeile, notfalls mit …), darunter Monat · „Mappe ansehen →“. So bleibt die

@@ -1,7 +1,6 @@
 ---
 /**
- * Bild in einem Rahmen mit Parallax (Bild bewegt sich beim Scrollen langsamer)
- * und optionalem Öffnen des Rahmens beim Hereinscrollen. Reines CSS, siehe styles/motion.css.
+ * Bild, zugeschnitten auf einen Rahmen (styles/motion.css). Die Parallax-Bewegung ist seit 23.12.2026 weg.
  * Mit `href` wird der Rahmen zum Link (z. B. auf die Bildseite / Lightbox).
  */
 import type { ImageMetadata } from 'astro';
@@ -18,10 +17,6 @@ export interface Props {
   href?: string;
   /** Seitenverhältnis des Rahmens, z. B. "4 / 5". Standard: das des Bildes */
   ratio?: string;
-  /** Schwächere Bewegung (für kleinere Bilder) */
-  soft?: boolean;
-  /** Rahmen öffnet sich beim Hereinscrollen */
-  reveal?: boolean;
   class?: string;
   style?: string;
   /** Wichtigster Bildbereich bei Zuschnitt, z. B. "50% 30%" */
@@ -40,8 +35,6 @@ const {
   fetchpriority,
   href,
   ratio,
-  soft = false,
-  reveal = true,
   class: className,
   style = '',
   focus,
@@ -54,7 +47,7 @@ const aspect = ratio ?? `${src.width} / ${src.height}`;
 
 <Tag
   href={href}
-  class:list={['px', { 'px--soft': soft, 'px--reveal': reveal }, className]}
+  class:list={['px', className]}
   style={`aspect-ratio:${aspect};${color ? `background-color:${color};` : ''}${focus ? `--focus:${focus};` : ''}${style}`}
   {...attrs}
 >

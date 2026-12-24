@@ -85,7 +85,6 @@ const hero = c0
 <BaseLayout title={t.galleries.title} textFonts={[500]} description={t.galleries.intro} image={og} preload={hero}>
   <section class="container container--wide head">
     <h1 class="display display-1">{t.galleries.title}</h1>
-    <p class="lead muted rise">{t.galleries.intro}</p>
   </section>
 
   {galleries.length === 0 && <p class="container">{t.galleries.empty}</p>}
@@ -635,7 +634,6 @@ const hero = c0
     width: 100%;
     height: auto;
     aspect-ratio: var(--r);
-    transition: transform 0.9s var(--ease);
   }
   .card-title {
     font-family: var(--font-display);
@@ -663,9 +661,6 @@ const hero = c0
     font-size: max(0.68rem, calc(var(--ctf) * 0.45));
   }
   @media (hover: hover) {
-    .card:hover :global(img) {
-      transform: scale(var(--hover-zoom));
-    }
     .card:hover .card-title {
       text-decoration: underline;
       text-decoration-color: var(--hover-line);

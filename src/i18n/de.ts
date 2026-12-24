@@ -44,15 +44,16 @@ export const de = {
     contactText: 'Für Fotoaufträge, Kameraarbeit und Filmprojekte. Schreib mir kurz, worum es geht, wann und wo.',
   },
   selected: {
+    // intro bei Portfolio, Archiv und Film: seit 23.12.2026 nicht mehr auf der Seite, nur Text für Google und Link-Vorschau
     title: 'Portfolio',
-    intro: 'Eine kleine, bewusst kuratierte Auswahl mit den Fotos, die mir am meisten bedeuten.',
+    intro: 'Ausgewählte Fotos von Jesko Dorner.',
     count: (n: number) => (n === 1 ? '1 Arbeit' : `${n} Arbeiten`),
     toGallery: 'Archiv ansehen',
     write: 'Schreib mir',
   },
   galleries: {
     title: 'Archiv',
-    intro: 'Mein offenes Fotoarchiv: Fotoserien, Reisen, Aufträge und alles dazwischen.',
+    intro: 'Alle Fotoalben von Jesko Dorner: Portraits, Events, Reisen und Street.',
     images: (n: number) => (n === 1 ? '1 Bild' : `${n} Bilder`),
     prev: 'Vorheriges Album',
     next: 'Nächstes Album',
@@ -138,7 +139,7 @@ export const de = {
   },
   film: {
     title: 'Film',
-    intro: 'Kurzfilme, Trailer und Videos. Das, was in den letzten Jahren so entstanden ist.',
+    intro: 'Kurzfilme, Trailer und Videos von Jesko Dorner.',
     watch: 'Ansehen',
     more: 'Mehr ansehen',
     trailer: 'Trailer',

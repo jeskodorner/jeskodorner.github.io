@@ -123,20 +123,13 @@
   --max-text: 64ch;
   --header-h: 4.25rem;
 
-  /* Leicht abgerundet (seit 22.11.2026): nicht mehr ganz rund wie vorher (Pillen und Kreise, Git-Tag
-     alte-version-runde-knoepfe), aber auch nicht kantig (kurz am selben Tag ausprobiert). Gilt für alle Knöpfe, den
-     Menü-Knopf, die Knöpfe der Großansicht und am Video; Kästen und Eingabefelder etwas weniger. Der Name
-     --radius-pill ist geblieben, damit nichts umbenannt werden musste. */
-  --radius: 6px; /* Flächen und Eingabefelder */
-  --radius-pill: 10px; /* Knöpfe und Etiketten */
+  /* Kantig (seit 23.12.2026, Jeskos Wunsch; vorher 6 und 10 px, Git-Tag alte-version-vor-aufraeumen-dez) */
+  --radius: 0; /* Flächen und Eingabefelder */
+  --radius-pill: 0; /* Knöpfe und Etiketten */
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   /* Kurze Rückmeldungen (Pfeil, Haken, Unterstrich): kräftig abbremsend, ohne Nachfedern. Bis 23.11.2026 federte die
      Kurve über das Ziel hinaus (0.3, 1.6, 0.5, 1) – das wirkte verspielt neben den ruhigen Fotos. */
   --pop: cubic-bezier(0.23, 1, 0.32, 1);
-  /* Fotos beim Überfahren: überall gleich stark vergrößert, im Rahmen (Album, Galerie, Portfolio) */
-  --hover-zoom: 1.03;
-  /* Schatten eines gehängten Bildes an der Wand */
-  --hang-shadow: 0 0 0 1px rgb(241 235 225 / 0.07), 0 14px 34px -12px rgb(0 0 0 / 0.7), 0 40px 80px -30px rgb(0 0 0 / 0.6);
 
   /* Flächen, die früher fest hell waren, laufen über Tokens (die hellen Testpaletten setzen sie unten zurück) */
   --ph: #262421; /* Platzhalterfläche hinter Fotos, solange sie laden */
@@ -195,7 +188,6 @@ html[data-pal='warm'] {
   --glass-edge: rgb(255 255 255 / 0.6);
   --glass-edge-2: rgb(255 255 255 / 0.22);
   --glass-shadow-rgb: 70 50 30;
-  --hang-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 12px 30px -10px rgb(0 0 0 / 0.28), 0 40px 80px -30px rgb(0 0 0 / 0.25);
   /* Korn (backdrop.css): auf hellem Grund multiplizierend */
   --grain-blend: multiply;
   --grain-op: 0.14;

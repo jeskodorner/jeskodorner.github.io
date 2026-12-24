@@ -592,16 +592,11 @@ haben keine Vor/Zurück-Navigation zu anderen Galerien und werden nicht von der 
 
 ## 7. Bewegung beim Scrollen
 
-Alle Effekte sind reines CSS, ohne JavaScript, und laufen flüssig:
+Beim Scrollen wird nur noch der Header kompakt (reines CSS). Sonst bewegen sich die Schrift beim Überfahren, die
+Überblendung auf der Startseite und der Seitenwechsel. Mit „Bewegung reduzieren“ im System bleibt alles ruhig.
 
-- **Parallax:** Beschnittene Fotos (Film, Porträt) gleiten in ihrem Rahmen etwas langsamer als die Seite. Galerie-Fotos bewegen sich nicht, damit nichts beschnitten wird.
-- **Weitere Effekte:** Texte steigen auf, und der Header wird kompakt. (Den Fortschrittsbalken oben in den Alben gibt es nicht mehr.)
-
-**Browser:** Chrome, Edge, Brave und Safari (ab Version 26) zeigen die Scroll-Bewegung. Firefox hatte diese Technik
-nach meinem Stand noch nicht standardmäßig aktiviert. Dort erscheint die Seite vollständig, nur ohne Scroll-Bewegung.
-Wer im System „Bewegung reduzieren“ eingestellt hat, bekommt bewusst eine ruhige Seite.
-
-Die Stärke der Effekte steht in `src/styles/motion.css`, z. B. `--px-scale` und `--px-from`/`--px-to` für Parallax.
+**Seit 23.12.2026 weg:** Einblenden und Aufsteigen beim Scrollen, Parallax, Vergrößern beim Überfahren, weiches Mausrad-Scrollen,
+Zoom des Startfotos, Schatten hinter Fotos und runde Ecken (alter Stand: Git-Tag `alte-version-vor-aufraeumen-dez`).
 
 ## 8. Optionale Funktionen
 
@@ -889,7 +884,7 @@ Orange nie als Schriftfarbe auf White Chocolate (2,5 : 1), nur als Fläche oder 
   Kleine Textlinks (Logo, Menüpunkte, Fußzeile, Kontakt) bekommen mit der Klasse `tap` eine unsichtbare Fläche um
   den Link; die Schrift bleibt gleich. Wo solche Links untereinander stehen, ist der Abstand so groß, dass sich
   die Flächen nicht überlappen (Fußzeile am Handy, Kontakt).
-- **Fotos beim Überfahren:** überall gleich, 3 % größer im Rahmen (Token `--hover-zoom`): Album, Galerie, Portfolio.
+- **Fotos beim Überfahren:** bleiben ruhig (seit 23.12.2026), nur der Titel wird unterstrichen und schmilzt weiter.
 - **Knöpfe sagen, was passiert:** Verb und Ding („Portfolio ansehen“, „Archiv ansehen“, „Album anfordern“,
   „Schreib mir“), keine Auslassungspunkte. Am Ende von Portfolio und Über mich steht dasselbe Paar (Klasse
   `btn-row`): „Schreib mir“ gefüllt, daneben der Weg weiter mit Pfeil; am Handy beide untereinander in voller Breite.
@@ -1014,18 +1009,6 @@ Mit Lizenz:
 4. Optional in `src/components/BaseHead.astro` die Preload-Zeile auf die neue Datei umstellen.
 
 ---
-
-### Portfolio „Bühne“ (seit 06.12.2026)
-
-Das Portfolio zeigt jede Mappe auf einem eigenen Bildschirm (`src/components/PortfolioStage.astro`). Die Seite rastet
-immer auf einem Foto ein (Scroll-Snap „mandatory“); Mausrad, Trackpad und Pfeiltasten (↓ → weiter, ↑ ← zurück)
-gehen genau ein Foto weiter, am Handy wischt man. Jedes Foto steht mittig, Titel und Monat direkt darunter an seiner
-linken Kante (wechselnde Seiten waren kurz drin, wirkten unruhig). Jede Szene ist so hoch wie der Bildschirm ohne
-Browserleiste (`lvh`), damit am Handy nichts springt, wenn sich die Leiste ein- und ausblendet; die Kopfleiste
-schrumpft auf dieser Seite nicht. Keine Einblend-Animationen (kurz
-ausprobiert, wirkten wie Präsentations-Effekte). Vorher die Hängung (`Hanging.astro`, Tag
-`alte-version-portfolio-haengung`). Weitere ausprobierte Varianten liegen unter `/vorschau-portfolio/` (wischen,
-stapel, projektion; nicht verlinkt, nicht in Suchmaschinen).
 
 ### Einzelfotos als eigene Alben (seit 23.12.2026)
 

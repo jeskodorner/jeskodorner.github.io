@@ -6,7 +6,7 @@ datumZeigen: true
 location: Dänemark
 description: >-
   Dänemark im Februar, viel Schwarzweiß. Den Urlaub gut genutzt um mal wieder
-  etwas freude am mit Fotos experimentieren zu finden.
+  etwas Freude am Experimentieren mit Fotos zu finden.
 themen:
   - reisen
 visibility: public

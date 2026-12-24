@@ -69,7 +69,6 @@
   height: 64px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
   background: color-mix(in srgb, var(--wall) 72%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
