@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "spalten": 120,
+  "kacheln": [
+    { "bild": "dscf7192.jpg", "x": 1, "y": 1, "b": 80, "h": 61 },
+    { "bild": "dscf6951.jpg", "x": 81, "y": 1, "b": 40, "h": 30 },
+    { "bild": "dscf7235.jpg", "x": 81, "y": 31, "b": 40, "h": 31 }
+  ]
+}
