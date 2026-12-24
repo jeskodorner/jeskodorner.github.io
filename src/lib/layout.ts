@@ -20,6 +20,7 @@
  */
 import type { Gallery, GalleryImage } from './galleries';
 import type { AutoTile } from './auto-layout';
+import { anordnen, handyAnordnung, leseArchiv } from './archiv-auto';
 import { COLS, STEP, factorOf, parsePhone, phonePlaces, scalePos, type PhoneEntry, type PhoneItem, type PhonePlace } from './raster';
 
 /** Größte Höhe (Schritte) einer Kachel – nur Schutz vor Tippfehlern */
@@ -195,26 +196,25 @@ export function firstSizes(layout: MappeLayout): string {
 
 // ---------- Übersichtsseiten Archiv und Film (seit 16.12.2026) ----------
 // Dateien src/data/layouts/_archiv.json und _film.json (Unterstrich = Seite, kein Album; ein Album-Ordner heißt nie so).
-// Eine Kachel ist eine ganze Karte (Bild + Beschriftung). Archiv: { "album": <Ordner>, x, y, b, h, "bild"?, "fokus"? },
-// Film: { "film": <id>, x, y, b, h, "fokus"? }. Robustheit wie bei den Mappen: nie ein Abbruch des Baus.
+// Eine Kachel ist eine ganze Karte (Bild + Beschriftung). Film: { "film": <id>, x, y, b, h, "fokus"? }, feste Plätze.
+// Archiv (seit 24.12.2026): die Automatik ordnet immer alle Alben an, die Datei enthält nur Jeskos eigene Einstellungen
+// (archiv-auto.ts). Robustheit wie bei den Mappen: nie ein Abbruch des Baus.
 
-export type PageName = 'archiv' | 'film';
+export type PageName = 'film';
 
 export interface PageTile {
-  /** Ordner des Albums (Archiv) bzw. id des Films */
+  /** id des Films */
   id: string;
   /** x, b in Schritten; y, h in Rasterzeilen (pageRowStep Schritte) */
   x: number;
   y: number;
   b: number;
   h: number;
-  /** Archiv: anderes Titelbild des Albums (Dateiname) */
-  bild?: string;
   /** Ausschnitt in Prozent; undefined = Standard der Karte */
   fokus?: [number, number];
   /** Handy: 2 = volle Breite, 1 = halbe Breite */
   span: 1 | 2;
-  /** Seitenverhältnis des Bildteils als CSS-Angabe „b / h“ in Schritten (ohne die Beschriftung von 1 bzw. 2 alten Kästchen) */
+  /** Seitenverhältnis des Bildteils als CSS-Angabe „b / h“ in Schritten (ohne die Beschriftung von 2 alten Kästchen) */
   ar: string;
 }
 
@@ -229,7 +229,7 @@ export function getPageLayout(page: PageName, known: (id: string) => boolean): P
     warn('keine Liste „kacheln“ – die Seite bleibt automatisch angeordnet.');
     return undefined;
   }
-  const key = page === 'archiv' ? 'album' : 'film';
+  const key = page;
   const tiles: PageTile[] = [];
   const seen = new Set<string>();
   list.forEach((raw, n) => {
@@ -244,7 +244,7 @@ export function getPageLayout(page: PageName, known: (id: string) => boolean): P
     }
     seen.add(id);
     const { exact: _, ...pos } = p;
-    tiles.push({ id, ...pos, bild: page === 'archiv' && typeof k.bild === 'string' ? k.bild : undefined, fokus: focusOf(k.fokus), span: 2, ar: '' });
+    tiles.push({ id, ...pos, fokus: focusOf(k.fokus), span: 2, ar: '' });
   });
   if (!tiles.length) {
     warn('keine gültige Kachel übrig – die Seite bleibt automatisch angeordnet.');
@@ -266,7 +266,7 @@ export function getPageLayout(page: PageName, known: (id: string) => boolean): P
     } else run.push(t);
   }
   flush();
-  const cap = (page === 'film' ? 2 : 1) * STEP;
+  const cap = 2 * STEP;
   for (const t of tiles) t.ar = `${t.b} / ${Math.max(STEP, t.h - cap)}`;
   // y und h in Rasterzeilen (dazu die Zeilenhöhe in page-layout-assets.ts über pageRowStep)
   const step = rowStep(tiles);
@@ -287,3 +287,36 @@ export function pageRowStep(page: PageName): number {
 
 /** Bildbreite (vw) für `sizes` einer Seiten-Kachel: Computer b/12 der Inhaltsbreite, Handy volle oder halbe Breite */
 export const pageTileSizes = (t: PageTile) => `(max-width: 699.98px) ${t.span === 2 ? 92 : 45}vw, ${round((t.b / COLS) * CONTENT_VW)}vw`;
+
+export interface ArchivTile<T> {
+  item: T;
+  /** Titelbild (eigenes aus der Datei oder das des Albums) und Ausschnitt */
+  img: GalleryImage;
+  pos: string;
+  x: number;
+  y: number;
+  b: number;
+  h: number;
+  /** Handy: Reihenfolge, Anteil an der Zeile, Seitenverhältnis */
+  phone: { order: number; anteil: number; ar: number };
+  sizes: string;
+}
+/** Archiv: alle Alben (in ihrer Reihenfolge) um die eigenen Einstellungen aus _archiv.json herum angeordnet */
+export function getArchivLayout<T extends Gallery>(galleries: T[]): ArchivTile<T>[] {
+  const own = leseArchiv(read('_archiv', (msg) => console.warn(`[layout] _archiv.json: ${msg}`), 'alles bleibt automatisch angeordnet'));
+  const cards = new Map(
+    galleries.map((g) => {
+      const e = own.get(g.folder);
+      const img = (e?.bild && g.images.find((im) => im.file.toLowerCase() === e.bild!.trim().toLowerCase())) || g.cover;
+      const pos = e?.fokus ? `${e.fokus[0]}% ${e.fokus[1]}%` : img === g.cover ? g.cover.focus : '50% 50%';
+      return [g.folder, { item: g, img, pos, id: g.folder, ratio: img.src.width / img.src.height, gross: g.featured }] as const;
+    }),
+  );
+  const places = anordnen([...cards.values()], [...own].flatMap(([id, e]) => (e.platz ? [{ id, ...e.platz }] : [])));
+  const phone = new Map(handyAnordnung(places.map((p) => cards.get(p.id)!)).map((p, order) => [p.id, { ...p, order }]));
+  return places.map(({ id, ...p }) => {
+    const { item, img, pos } = cards.get(id)!;
+    const ph = phone.get(id)!;
+    return { item, img, pos, ...p, phone: ph, sizes: `(max-width: 699.98px) ${round(ph.anteil * 92)}vw, ${round((p.b / COLS) * CONTENT_VW)}vw` };
+  });
+}

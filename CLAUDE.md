@@ -41,6 +41,8 @@ Mit Jesko einfach auf Deutsch reden, Ergebnis zuerst.
   `node scripts/slug-history.mjs` → `src/content/alte-adressen.json` → alte Adressen leiten automatisch weiter.
 - **„Nur per Link“-Alben** (`visibility: unlisted`, Adresse `/g/…`) brauchen einen Zufallsteil im Slug
   (z. B. `hochzeit-x7k2p9`), sonst bricht der Build ab; fehlt er nach dem CMS, ergänzt ihn `scripts/fix-cms.mjs` beim Bauen. Ihre geheime Adresse darf nirgends öffentlich auftauchen.
+- **Archiv-Seite**: immer automatisch (`src/lib/archiv-auto.ts`, Website und Editor gleich); `_archiv.json` enthält nur Jeskos
+  eigene Karten (`automatik: true`), am Handy gelten echte Fotoformate statt der Laptop-Größen.
 - **Film-Adresse** = Dateiname in `src/content/films/`; `src/data/layouts/_film.json` verweist darauf.
 - **Archiv-Themen**: `src/lib/themen.ts`, Enum in `src/content.config.ts`, Auswahl in `.pages.yml` –
   `portraits-mode`, `events-auftraege`, `reisen`, `street`. Alle drei Stellen gleich halten.

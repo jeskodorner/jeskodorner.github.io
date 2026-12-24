@@ -28,9 +28,10 @@ test('alle gespeicherten Layouts: umrechnen, speichern, erneut lesen ändert nic
   const dir = new URL('../src/data/layouts/', import.meta.url);
   let id = 1;
   for (const file of fs.readdirSync(dir)) {
+    if (file === '_archiv.json') continue; // eigene Automatik, siehe archiv.test.ts
     const raw = JSON.parse(fs.readFileSync(new URL(file, dir), 'utf8'));
-    const page = file === '_archiv.json' ? 'archiv' : file === '_film.json' ? 'film' : undefined;
-    const names: string[] = raw.kacheln.flatMap((k: any) => k.kreisel ?? [k.album ?? k.film ?? k.bild ?? k.video]);
+    const page = file === '_film.json' ? 'film' : undefined;
+    const names: string[] = raw.kacheln.flatMap((k: any) => k.kreisel ?? [k.film ?? k.bild ?? k.video]);
     const fotos: Foto[] = [...new Set(names)].map((bild) => ({ bild, thumb: '', gross: '', ratio: 1 }));
     const read = (r: unknown) =>
       page ? sanitizePage(r, page, new Set(names), () => id++).kacheln : sanitize(r, fotos, () => id++).kacheln;

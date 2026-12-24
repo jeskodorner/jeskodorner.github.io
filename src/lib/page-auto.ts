@@ -1,9 +1,9 @@
 /**
- * Startpunkt für den Layout-Editor (/gestalten/) bei Archiv und Film: die jetzige automatische Anordnung der Seite
+ * Startpunkt für den Layout-Editor (/gestalten/) bei der Seite Film (Archiv: archiv-auto.ts): die jetzige automatische Anordnung der Seite
  * (gleich hohe, randvolle Reihen, scripts/justify-layout.js) auf das 12er-Raster umgerechnet (Format: lib/layout.ts).
  * Die Seiten rechnen die Reihen erst im Browser aus; hier eine Näherung für einen Computer-Bildschirm von 1440 px:
  * Reihen mit Zielhöhe füllen, Breiten nach Seitenverhältnis auf ganze Spalten verteilen (größter Rest, mindestens 2),
- * Höhe = Bildhöhe der Reihe in Zellen + Platz für die Beschriftung. Ganzbreite Karten (Archiv) stehen allein.
+ * Höhe = Bildhöhe der Reihe in Zellen + Platz für die Beschriftung.
  */
 
 import { OLD_COLS as COLS } from './raster';
@@ -14,29 +14,12 @@ export interface PageCard {
   id: string;
   /** Seitenverhältnis des Vorschaubilds */
   ratio: number;
-  /** Ganzbreite Karte allein in ihrer Reihe (Archiv) */
-  wide?: boolean;
 }
 
 export interface RowGroup {
   cards: PageCard[];
   /** Zielhöhe einer Reihe in Pixeln (bei 1440 px) */
   row: number;
-}
-
-/** Archiv: Rhythmus der ganzbreiten Querformate, genau wie in pages/galerien/index.astro (7, 5, 9, 6, 8 Karten dazwischen) */
-export function wideIds(rest: { id: string; ratio: number }[]): Set<string> {
-  const GAPS = [7, 5, 9, 6, 8];
-  const out = new Set<string>();
-  let last = -1;
-  for (let k = 0; ; k++) {
-    let j = last + GAPS[k % GAPS.length]! + 1;
-    while (j < rest.length - 1 && rest[j]!.ratio < 1.25) j++;
-    if (j >= rest.length - 1) break;
-    out.add(rest[j]!.id);
-    last = j;
-  }
-  return out;
 }
 
 /** Ganze Zahlen (Summe `total`, je mindestens `min`) im Verhältnis `weights` – größter Rest */
@@ -71,11 +54,6 @@ function rows(cards: PageCard[], row: number): PageCard[][] {
     sum = 0;
   };
   for (const c of cards) {
-    if (c.wide) {
-      flush();
-      out.push([c]);
-      continue;
-    }
     cur.push(c);
     sum += c.ratio;
     if (cur.length >= 6 || W / sum <= row) {
@@ -97,8 +75,8 @@ function rows(cards: PageCard[], row: number): PageCard[][] {
 }
 
 /** Die Näherung rechnet grob in 12er-Kästchen (Datei ohne "spalten", wird beim Lesen umgerechnet) */
-/** Kacheln (nach Seitenart `key`: Archiv „album“, Film „film“); `cap` = Platz der Beschriftung in Zellen */
-export function pageAutoLayout(groups: RowGroup[], key: 'album' | 'film', cap: number) {
+/** Kacheln der Filme; `cap` = Platz der Beschriftung in Zellen */
+export function pageAutoLayout(groups: RowGroup[], key: 'film', cap: number) {
   const kacheln: Record<string, unknown>[] = [];
   let y = 1;
   for (const g of groups) {
@@ -107,7 +85,7 @@ export function pageAutoLayout(groups: RowGroup[], key: 'album' | 'film', cap: n
       if (r.length === 1) {
         const c = r[0]!;
         const h = Math.min(9, Math.max(3, Math.round(COLS / c.ratio))) + cap;
-        const b = c.wide ? COLS : Math.min(COLS, Math.max(4, Math.round(c.ratio * (h - cap))));
+        const b = Math.min(COLS, Math.max(4, Math.round(c.ratio * (h - cap))));
         kacheln.push({ [key]: c.id, x: 1, y, b, h });
         y += h;
         continue;

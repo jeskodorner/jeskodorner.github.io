@@ -17,6 +17,7 @@ import {
   fitSize,
   fits,
   format,
+  formatArchiv,
   formatPage,
   isKreisel,
   isVideo,
@@ -27,7 +28,10 @@ import {
   ratioValue,
   resize,
   sanitize,
+  ordneArchiv,
+  sanitizeArchiv,
   sanitizePage,
+  sortTiles,
   snapLines,
   snapTo,
   startSize,
@@ -41,6 +45,7 @@ import {
   type PageKind,
   type Stand,
 } from './model';
+import { handyAnordnung } from '../../lib/archiv-auto';
 import { MUSTER, avoid, muster, type MusterKey } from '../../lib/muster';
 import { GAP_RATIO, MIN_SIZE, OLD_COLS, entryFor, heightFor, phoneOrder, phonePlaces, widthFor, type PhoneEntry, type Pos } from '../../lib/raster';
 import { clearToken, failText, getToken, readFile, removeFile, setToken, writeFile } from './github';
@@ -73,6 +78,7 @@ interface SeitenKarte {
   gross?: string;
   ratio: number;
   focus: [number, number];
+  vorn?: boolean;
 }
 interface Seite {
   key: PageKind;
@@ -99,7 +105,7 @@ const seiten: Album[] = (data.seiten ?? []).map((sp) => ({
   fotos: sp.cards.map((c) => {
     // Archiv: Vorschaubild = Titelbild des Albums (aus den Fotos des Albums), Film: eigenes Vorschaubild
     const f = sp.key === 'archiv' ? alben.find((a) => a.folder === c.id)?.fotos.find((x) => x.bild === c.cover) : undefined;
-    return { bild: c.id, thumb: f?.thumb ?? c.thumb ?? '', gross: f?.gross ?? c.gross ?? '', ratio: c.ratio, titel: c.titel, sub: c.sub, text: c.text, cover: c.cover, focus: c.focus };
+    return { bild: c.id, thumb: f?.thumb ?? c.thumb ?? '', gross: f?.gross ?? c.gross ?? '', ratio: c.ratio, titel: c.titel, sub: c.sub, text: c.text, cover: c.cover, focus: c.focus, vorn: c.vorn };
   }),
 }));
 /** Karte, die Seite und Layout gemeinsam haben: Abstand der Beschriftung in Zellen (Archiv 1, Film 2) */
@@ -138,14 +144,25 @@ const checked = new Set<string>();
 let autoText: string | null = null;
 /** Die gespeicherte Datei enthält nur die Handy-Sortierung */
 let phoneOnly = false;
-const computerIsAuto = () => autoText !== null && format(tiles) === autoText;
+const computerIsAuto = () => autoText !== null && format(tiles) === autoText && !(isArchiv() && tiles.some((t) => (t as BildKachel).eigen));
 /** Inhalt der Datei, wie er jetzt gespeichert würde: ohne eigenes Computer-Layout nur die Handy-Sortierung */
 const fmt = () => {
-  if (album?.page) return formatPage(tiles, album.page);
+  if (album?.page) return pageText(tiles, album.page);
   return format(computerIsAuto() && (handy || phoneOnly) ? [] : tiles, handy);
 };
+/** Archiv: Automatik mit eigenen Größen – jede Änderung ordnet die übrigen Karten sofort neu */
+const isArchiv = () => album?.page === 'archiv';
+const pageText = (t: Kachel[], page: PageKind) => (page === 'archiv' ? formatArchiv(t) : formatPage(t, page));
+/** Format des Titelbilds einer Archiv-Karte (eigenes oder das des Albums) */
+const archivRatio = (a: Album) => {
+  const by = new Map(a.fotos.map((f) => [f.bild, f.ratio]));
+  return (t: BildKachel) => (t.titelbild && alben.find((x) => x.folder === t.bild)?.fotos.find((x) => x.bild === t.titelbild)?.ratio) || (by.get(t.bild) ?? 1.5);
+};
+const ordne = (a: Album, t: Kachel[], vorrang: number[] = []) => ordneArchiv(t, a.fotos, archivRatio(a), vorrang);
 const read = (a: Album, raw: unknown): Stand =>
-  a.page ? { ...sanitizePage(raw, a.page, new Set(a.fotos.map((f) => f.bild)), nextId), handy: null } : sanitize(raw, a.fotos, nextId);
+  a.page === 'archiv'
+    ? { kacheln: ordne(a, sanitizeArchiv(raw, a.fotos.map((f) => f.bild), nextId)), handy: null, warnings: [] }
+    : a.page ? { ...sanitizePage(raw, a.page, new Set(a.fotos.map((f) => f.bild)), nextId), handy: null } : sanitize(raw, a.fotos, nextId);
 
 // ---------- Gemerkter Stand ----------
 // Nach dem Speichern dauert es einige Minuten, bis die Website neu gebaut ist. Solange steckt in dieser Seite noch der alte
@@ -258,7 +275,7 @@ function ask(text: string, okLabel = 'OK'): Promise<boolean> {
 // ---------- Verlauf ----------
 const dirty = () => Boolean(album) && fmt() !== baseline;
 const snapshot = (): Schritt => ({ tiles: clone(tiles), handy: handy?.map((e) => ({ ...e })) ?? null });
-const state = (s: Schritt) => JSON.stringify([format(s.tiles), s.handy, s.tiles.map((t) => [t.fest, t.verhaeltnis, (t as BildKachel).titelbild])]);
+const state = (s: Schritt) => JSON.stringify([format(s.tiles), s.handy, s.tiles.map((t) => [t.fest, t.verhaeltnis, (t as BildKachel).titelbild, (t as BildKachel).eigen])]);
 
 /** Änderung übernehmen: `before` ist der Stand vor der Änderung */
 function pushHistory(before: Schritt) {
@@ -270,6 +287,7 @@ function pushHistory(before: Schritt) {
 function change(fn: () => void) {
   const before = snapshot();
   fn();
+  if (isArchiv()) tiles = ordne(album!, tiles, sel);
   pushHistory(before);
   renderAll();
 }
@@ -372,7 +390,7 @@ const retry = new Set<string>();
 /** Layout in einheitlicher Schreibweise, zum Vergleichen */
 const textOf = (a: Album, raw: unknown) => {
   const st = raw == null ? undefined : read(a, raw);
-  return a.page ? formatPage(st?.kacheln ?? [], a.page) : format(st?.kacheln ?? [], st?.handy ?? null);
+  return a.page ? pageText(st?.kacheln ?? [], a.page) : format(st?.kacheln ?? [], st?.handy ?? null);
 };
 async function refreshFromGithub(a: Album) {
   const token = getToken();
@@ -452,7 +470,8 @@ function renderToolbar() {
   const edit = Boolean(album) && view === 'computer';
   $<HTMLButtonElement>('ge-undo').disabled = !album || !past.length;
   $<HTMLButtonElement>('ge-redo').disabled = !album || !future.length;
-  $<HTMLButtonElement>('ge-suggest').disabled = !edit;
+  // Archiv: die Automatik ist das Muster
+  $<HTMLButtonElement>('ge-suggest').disabled = !edit || isArchiv();
   $<HTMLButtonElement>('ge-carousel').disabled = !edit || Boolean(album?.page);
   $<HTMLButtonElement>('ge-focus-mode').disabled = !edit;
   $<HTMLButtonElement>('ge-grid').disabled = !edit;
@@ -483,7 +502,10 @@ function renderNote() {
     if (cls) p.className = cls;
     note.append(p);
   };
-  if (computerIsAuto() && !dirty() && !handy) {
+  if (isArchiv()) {
+    const n = tiles.filter((t) => (t as BildKachel).eigen).length;
+    line(`Die Automatik ordnet alle Alben an. Was du größer ziehst oder verschiebst, bleibt so (orange Ecke), der Rest baut sich darum.${n ? ` Eigene Karten: ${n}.` : ''}`, 'is-auto');
+  } else if (computerIsAuto() && !dirty() && !handy) {
     line('Automatische Anordnung – so sieht es gerade auf der Website aus. Sobald du etwas änderst und speicherst, wird es dein eigenes Layout.', 'is-auto');
   }
   if (computerIsAuto() && handy) line('Eigene Handy-Sortierung; am Computer bleibt das Album automatisch angeordnet.', 'is-auto');
@@ -508,8 +530,8 @@ function tileFoto(t: BildKachel): { src: string; thumb: string; ratio: number } 
 const srcOf = (t: BildKachel) => (album?.page ? tileFoto(t).src : (fotos.get(t.bild)?.gross ?? ''));
 /** Ausschnitt, den die Kachel gerade zeigt: eigener, sonst der Standard der Karte (Archiv: Ausschnitt des Titelbilds) */
 const fokusOf = (t: BildKachel): [number, number] => t.fokus ?? (album?.page && !t.titelbild ? fotos.get(t.bild)?.focus : undefined) ?? [50, 50];
-/** Höhe der Beschriftung in Pixeln (Archiv ≈ 1 Zelle, Film ≈ 2 Zellen) – nur Näherung der Website */
-const capPx = () => (album?.page ? Math.max(capCells(album) * cell, album.page === 'film' ? 92 : 38) : 0);
+/** Höhe der Beschriftung in Pixeln (Archiv ≈ ½ Zelle, Film ≈ 2 Zellen) – nur Näherung der Website */
+const capPx = () => (isArchiv() ? Math.max(34, cell * 0.5) : album?.page ? Math.max(capCells(album) * cell, album.page === 'film' ? 92 : 38) : 0);
 
 // ---------- Arbeitsfläche ----------
 const bad = () => overlapping(tiles);
@@ -531,6 +553,8 @@ function tileEl(t: Kachel, badSet: Set<number>): HTMLDivElement {
   el.dataset.id = String(t.id);
   if (sel.includes(t.id)) el.classList.add('is-selected');
   if (t.fest) el.classList.add('is-locked');
+  const eigen = !isKreisel(t) && Boolean(t.eigen);
+  el.classList.toggle('is-own', eigen);
   if (badSet.has(t.id)) el.classList.add('is-bad');
   place(el, t);
   if (isKreisel(t)) {
@@ -599,7 +623,11 @@ function tileEl(t: Kachel, badSet: Set<number>): HTMLDivElement {
   del.title = 'Entfernen (Entf)';
   del.setAttribute('aria-label', 'Kachel entfernen');
   del.textContent = '×';
-  el.append(del);
+  if (isArchiv()) {
+    del.title = 'Größe und Platz wieder automatisch (Entf)';
+    del.setAttribute('aria-label', 'Größe und Platz wieder automatisch');
+  }
+  if (!isArchiv() || eigen) el.append(del);
   if (t.fest) {
     const lock = document.createElement('span');
     lock.className = 'ge-lock-tag';
@@ -697,7 +725,9 @@ function renderPhone() {
   const page = Boolean(album!.page);
   $('ge-phone-edit').hidden = page;
   $('ge-phone-note').textContent = page
-    ? 'So sieht es am Handy aus (nur ansehen): breite Karten allein, schmale paarweise.'
+    ? isArchiv()
+      ? 'So sieht es am Handy aus (nur ansehen): Querformate allein, Hochformate zu zweit, alle im eigenen Format. Die Größen vom Computer gelten hier nicht.'
+      : 'So sieht es am Handy aus (nur ansehen): breite Karten allein, schmale paarweise.'
     : handy
       ? 'Deine eigene Handy-Sortierung. Am Computer ändert sich dadurch nichts.'
       : 'Automatisch sortiert. Sobald du hier etwas änderst, wird es deine eigene Handy-Sortierung.';
@@ -708,6 +738,19 @@ function renderPhone() {
     d.append(phonePic(t));
     return d;
   };
+  if (isArchiv()) {
+    const karten = sortTiles(tiles).filter((t): t is BildKachel => !isKreisel(t));
+    for (const p of handyAnordnung(karten.map((t) => ({ id: t.bild, ratio: tileFoto(t).ratio })))) {
+      const box = document.createElement('div');
+      box.style.gridColumn = `span ${p.anteil === 1 ? 2 : 1}`;
+      const cap = document.createElement('p');
+      cap.className = 'ge-phone-cap';
+      cap.textContent = fotos.get(p.id)?.titel ?? '';
+      box.append(tileDiv(karten.find((t) => t.bild === p.id)!, p.ar), cap);
+      phone.append(box);
+    }
+    return;
+  }
   if (page) {
     for (const row of mobileRows(tiles)) {
       for (const t of row) {
@@ -923,18 +966,26 @@ function renderSide() {
     side.append(el('h2', 'Alle gewählten'));
     const locked = selection().every((k) => k.fest);
     side.append(btn(locked ? 'Sperre lösen' : 'Sperren', () => change(() => selection().forEach((k) => (k.fest = !locked || undefined)))));
-    side.append(btn('Entfernen', removeSelection));
+    side.append(btn(isArchiv() ? 'Wieder automatisch' : 'Entfernen', removeSelection));
     return;
   }
   if (!t) {
     side.append(el('h2', 'So geht’s'));
     const ul = el('ul');
-    for (const s of album?.page
+    for (const s of isArchiv()
+      ? [
+          'Alle Alben liegen automatisch in vollen Reihen, neue kommen von selbst dazu.',
+          'Größer oder kleiner: Karte an einer Ecke oder Kante ziehen. Die übrigen rücken sofort nach.',
+          'Verschieben: Karte anfassen und an die neue Stelle ziehen. Der Rest füllt wieder auf.',
+          'Wieder automatisch: × auf der Karte oder Entf. ⌘Z nimmt den letzten Schritt zurück.',
+          'Anderes Titelbild: Karte anklicken, dann rechts ein Foto des Albums wählen.',
+          'Ausschnitt ändern: Alt-Taste gedrückt halten und ziehen, oder oben „Ausschnitt verschieben“ einschalten.',
+        ]
+      : album?.page
       ? [
           'Eine Karte aus der Leiste unten auf die Fläche ziehen (oder anklicken – dann kommt sie an den ersten freien Platz). Nicht platzierte Karten sind markiert; sie stehen auf der Website automatisch oberhalb des Layouts.',
           'Kachel anfassen und verschieben; an den Ecken und Kanten die Größe ändern. Unter dem Bild steht die Beschriftung der Karte, sie gehört dazu.',
           'Tauschen: Kachel auf eine andere Kachel ziehen – beim Darüberschweben siehst du schon, wie es nach dem Tausch aussieht.',
-          ...(album.page === 'archiv' ? ['Anderes Titelbild: Kachel anklicken, dann rechts ein Foto des Albums wählen.'] : []),
           'Ausschnitt ändern: Alt-Taste gedrückt halten und ziehen, oder oben „Ausschnitt verschieben“ einschalten.',
           'Pfeiltasten: 1 Schritt verschieben, mit Umschalt 10. Mit Alt: Größe ändern.',
           'Entfernen: Kachel anklicken und Entf drücken. ⌘Z nimmt den letzten Schritt zurück.',
@@ -1086,8 +1137,8 @@ function renderSide() {
     // Breite behalten, Höhe anpassen; ist darunter kein Platz, die Breite verkleinern
     for (let b = t.b; b >= MIN_SIZE; b--) {
       const p = { id: t.id, x: t.x, y: t.y, b, h: Math.max(MIN_SIZE, heightFor(b, ratio)) };
-      if (fits(tiles, [p])) {
-        return change(() => Object.assign(t, p, { verhaeltnis: select.value }));
+      if (isArchiv() || fits(tiles, [p])) {
+        return change(() => Object.assign(t, p, { verhaeltnis: select.value }, isArchiv() ? { eigen: true } : {}));
       }
     }
     say('Dafür ist hier kein Platz.', 'err');
@@ -1096,14 +1147,39 @@ function renderSide() {
   shape.append(select);
   side.append(shape);
   side.append(btn(t.fest ? 'Sperre lösen' : 'Sperren', () => change(() => (t.fest = !t.fest || undefined))));
-  if (!t.fest) side.append(btn('Entfernen', removeSelection));
+  if (!t.fest && !isArchiv()) side.append(btn('Entfernen', removeSelection));
+  if (!t.fest && !isKreisel(t) && t.eigen) side.append(btn('Wieder automatisch', removeSelection));
 }
 
 /** Verhältnis des Fotos (Karte: Bildteil) */
 const originalRatio = (t: Kachel) => (isKreisel(t) ? 1.5 : album?.page ? tileFoto(t).ratio : (fotos.get(t.bild)?.ratio ?? 1));
 
+/** Archiv: Karten von Hand setzen (an den Rand begrenzt); den Rest ordnet `change` neu */
+function setzeEigene(moved: (Pos & { id: number })[], list = tiles) {
+  for (const m of moved) {
+    const b = clamp(m.b, MIN_SIZE, COLS);
+    Object.assign(list.find((t) => t.id === m.id)!, { x: clamp(m.x, 1, COLS + 1 - b), y: Math.max(1, m.y), b, h: Math.max(MIN_SIZE, m.h), eigen: true });
+  }
+}
+/** Archiv: beim Ziehen schon zeigen, wie die übrigen Karten nachrücken */
+function vorschau(moved: (Pos & { id: number })[]) {
+  const probe = clone(tiles);
+  setzeEigene(moved, probe);
+  const ids = moved.map((m) => m.id);
+  const neu = ordne(album!, probe, ids);
+  for (const t of neu) {
+    const d = ids.includes(t.id) ? null : tileDom(t.id);
+    if (d) place(d, t);
+  }
+  return neu.filter((t) => ids.includes(t.id));
+}
+
 /** Neue Lagen übernehmen, wenn sie passen */
 function apply(moved: (Pos & { id: number })[]) {
+  if (isArchiv()) {
+    change(() => setzeEigene(moved));
+    return true;
+  }
   if (!fits(tiles, moved)) {
     say('Dort ist kein Platz – nichts geändert.', 'err');
     renderAll();
@@ -1157,6 +1233,12 @@ function startKreiselDrag(e: PointerEvent, k: KreiselKachel, from: number, li: H
 function removeIds(ids: number[]) {
   const gone = new Set(tiles.filter((t) => ids.includes(t.id) && !t.fest).map((t) => t.id));
   if (!gone.size) return say('Gesperrte Kacheln bleiben – erst die Sperre lösen.');
+  if (isArchiv()) {
+    // Alben verschwinden nie aus dem Archiv: die Karte geht zurück an die Automatik
+    return change(() => {
+      for (const t of tiles) if (gone.has(t.id)) Object.assign(t, { eigen: undefined, verhaeltnis: undefined });
+    });
+  }
   change(() => {
     tiles = tiles.filter((t) => !gone.has(t.id));
     sel = sel.filter((id) => !gone.has(id));
@@ -1335,7 +1417,7 @@ function startMove(e: PointerEvent, t: Kachel) {
   const lines = snapLines(tiles.filter((k) => !group.includes(k)));
   const at = () => group.map((k) => ({ id: k.id, x: k.x + dx, y: k.y + dy, b: k.b, h: k.h }));
   // Einzelne Foto-Kachel: steht der Zeiger über einer anderen Kachel, wird getauscht (Foto-Kachel) bzw. abgelegt (Kreisel)
-  const tb = group.length === 1 && !isKreisel(t) && !t.video ? t : undefined;
+  const tb = group.length === 1 && !isKreisel(t) && !t.video && !isArchiv() ? t : undefined;
   let hover: Kachel | undefined;
   const setHover = (k: Kachel | undefined) => {
     if (k && (k.fest || isVideo(k))) k = undefined;
@@ -1396,9 +1478,10 @@ function startMove(e: PointerEvent, t: Kachel) {
         }
       }
       guides(gx, gy);
-      ok = fits(tiles, at());
+      const ziel = isArchiv() ? vorschau(at()) : at();
+      ok = isArchiv() || fits(tiles, ziel);
       stage.querySelectorAll('.ge-ghost').forEach((g) => g.remove());
-      for (const m of at()) {
+      for (const m of ziel) {
         const g = document.createElement('div');
         g.className = `ge-ghost${ok ? '' : ' is-bad'}`;
         place(g, m);
@@ -1484,7 +1567,8 @@ function startResize(e: PointerEvent, t: Kachel, el: HTMLElement, handle: Handle
       if (gx !== undefined && gx !== target.x && gx !== target.x + target.b) gx = undefined;
       if (gy !== undefined && gy !== target.y && gy !== target.y + target.h) gy = undefined;
       guides(gx, gy);
-      ok = fits(tiles, [{ id: t.id, ...target }]);
+      ok = isArchiv() || fits(tiles, [{ id: t.id, ...target }]);
+      if (isArchiv()) vorschau([{ id: t.id, ...target }]);
       place(el, target);
       el.classList.toggle('is-bad', !ok);
       setStageRows(rowsFor(target.y + target.h - 1));
@@ -1493,7 +1577,7 @@ function startResize(e: PointerEvent, t: Kachel, el: HTMLElement, handle: Handle
       guides();
       if (!cancelled && (['x', 'y', 'b', 'h'] as const).some((k) => target[k] !== start[k])) {
         if (ok) {
-          change(() => Object.assign(t, target));
+          apply([{ id: t.id, ...target }]);
           return;
         }
         say('So groß geht es nicht – dort liegt schon eine andere Kachel.', 'err');
@@ -1612,6 +1696,7 @@ trayEl.addEventListener('pointerdown', (e) => {
       const over = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
       const tileOver = over?.closest<HTMLElement>('.ge-tile');
       const tk = tileOver ? tiles.find((k) => k.id === Number(tileOver.dataset.id)) : undefined;
+      if (isArchiv()) return; // alle Karten liegen schon auf der Fläche
       if (tileOver && tk && !tk.fest && !isVideo(tk) && !(foto.video && !isKreisel(tk))) {
         // Kreisel: Foto hineinlegen; Foto-Kachel: deren Foto ersetzen (Vorschau sofort)
         dropTile = tileOver;
@@ -1752,7 +1837,7 @@ const arrange = (key: MusterKey) =>
 
 function renderMuster() {
   const box = $('ge-muster');
-  box.hidden = !musterOpen || !album || view !== 'computer';
+  box.hidden = !musterOpen || !album || isArchiv() || view !== 'computer';
   if (box.hidden) return;
   const list = $('ge-muster-list');
   list.textContent = '';
@@ -1951,7 +2036,7 @@ async function save() {
     baseline = text;
     const st = read(a, JSON.parse(text));
     phoneOnly = !st.kacheln.length;
-    if (!phoneOnly) autoText = null;
+    if (!phoneOnly && !isArchiv()) autoText = null;
   }
   say('Gespeichert. In etwa 3–5 Minuten ist es auf der Website zu sehen.', 'ok', true);
   renderAll();

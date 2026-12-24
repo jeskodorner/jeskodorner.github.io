@@ -215,7 +215,7 @@ Die Formulare stehen in `.pages.yml`. Jede Speicherung ist ein Commit auf `main`
   jedes Vorschaubild in seinem eigenen Format in gleich hohen Reihen (vorher alles auf 16:9 beschnitten), darunter
   kurz „Trailer · Film auf Anfrage · Fotos vom Dreh“.
 - **Groß im Archiv zeigen** (Haken im Album, seit 06.12.2026): Das Album steht in der Archiv-Übersicht vorne in
-  einer eigenen Reihe mit großen Titelbildern (höchstens 2/3 der Bildschirmhöhe), danach alle übrigen.
+  einer höheren Reihe, danach alle übrigen. Einzelne Karten vergrößert man unter /gestalten/ → Archiv.
 - **Hintergründe** (seit 06.12.2026, `src/styles/backdrop.css`): weiche Flecken in Erdtönen auf White Chocolate, mit
   feinem Korn und Parallax beim Scrollen. 1 „Dunst“ für Galerie, Alben und Rechtliches; 2 „Acid“ für Film und Kontakt;
   3 „Glut“ für Portfolio, Mappen und Über mich (Zuordnung in BaseLayout.astro). Ausprobieren: `?bg=1|2|3`, `?bg=0`.
@@ -394,8 +394,11 @@ Unterhalb des Kopfbereichs kannst du optional einen längeren Text in Markdown s
   Die Nummer entspricht der Position in der Liste. Beim Umsortieren ändern sich die Nummern.
 - Ohne JavaScript öffnet ein Klick das Foto selbst in groß.
 
-**Seite „Archiv“ (`/galerien/`)** zeigt alle Galerien wie in Lightroom in gleich hohen, randvollen Reihen mit
-Titelbild, darunter Name und Monat. Es gibt nur diese eine Ansicht.
+**Seite „Archiv“ (`/galerien/`)** zeigt alle Alben nach Datum in randvollen Reihen, darunter Name und Monat. Seit
+24.12.2026 arbeitet dabei **immer die Automatik** (`src/lib/archiv-auto.ts`): Karten, die unter /gestalten/ von Hand größer
+gezogen oder verschoben wurden, behalten Größe und Platz, alle anderen füllen lückenlos darum herum auf. Neue Alben ordnen
+sich von selbst ein. **Am Handy** steht jedes Querformat allein in seinem eigenen Format, Hochformate stehen zu zweit
+nebeneinander (ein Hochformat rückt dafür höchstens ein paar Plätze vor); die Größen vom Computer gelten dort nicht.
 
 **Titelbild eines Albums** (Galerie-Übersicht, Band oben auf der Albumseite, Vorschau beim Teilen): Ist das Album im
 Portfolio, ist es seit 22.11.2026 **automatisch das Foto aus dem Portfolio** (Feld `bild` in `startseite.md`) – es
@@ -1159,6 +1162,9 @@ Archiv und Film. Jedes Speichern ist ein Commit auf `main` (`src/data/layouts/<A
   Entf entfernt, Esc hebt die Auswahl auf, ⌘Z / ⇧⌘Z rückgängig und wiederholen.
 - **Rechts:** Platz, Breite, Höhe als Zahlen; Seitenverhältnis (Original, 1:1, 4:5, 5:4, 3:2, 2:3, 16:9, 9:16, Frei),
   es bleibt beim Vergrößern erhalten. „Sperren“: die Kachel bleibt liegen, auch wenn ein Muster angewendet wird.
+- **Seite Archiv:** alle Alben liegen automatisch. Karte größer ziehen oder verschieben: sie bleibt so (orange Ecke), die
+  übrigen rücken schon beim Ziehen nach. × oder Entf: wieder automatisch. Oben und unten rastet die Karte an der nächsten
+  Reihe ein. „Muster“ gibt es hier nicht.
 - **Mehrere Kacheln:** Umschalt-Klick; gemeinsam ziehen, ausrichten, gleiche Breite/Höhe.
 - **Muster** (lib/muster.ts): Magazin, Versetzt, Diagonale, Collage, Mosaik, Groß & Reihe; „Andere Variante“. Nimmt die
   angehakten Fotos, „Große Fotos“ werden groß. Alben ohne eigenes Layout bekommen auf der Website automatisch eines
@@ -1194,6 +1200,10 @@ Archiv und Film. Jedes Speichern ist ein Commit auf `main` (`src/data/layouts/<A
   ],
   "handy": [ { "bild": "a.jpg", "breite": "ganz" }, { "video": "film.mp4", "breite": "halb", "aus": true } ] }
 ```
+
+`_archiv.json` enthält mit `"automatik": true` nur die Abweichungen: `{ "album": "…", "x", "y", "b", "h" }` für eigene Karten,
+dazu `bild` (anderes Titelbild) und `fokus`. Aus der alten Datei ohne `automatik` (feste Plätze aller Alben) gelten nur
+`bild` und `fokus`; beim nächsten Speichern im Editor wird sie umgeschrieben.
 
 Dateien ohne `spalten` sind alte 12er-Layouts und werden beim Lesen mit Faktor 10 umgerechnet (sehen gleich aus).
 `kacheln: []` mit `handy` = nur die Handy-Sortierung ist eigen. Fotos, die es nicht mehr gibt, fallen weg, neue kommen

@@ -7,10 +7,11 @@ import { cardImage } from '../../lib/og';
 import { preloadImage } from '../../lib/images';
 import { cardSizes } from '../../lib/sizes';
 import { useTranslations, formatMonth } from '../../i18n';
-import { tidyTitle, titleHtml } from '../../lib/text';
+import { titleHtml } from '../../lib/text';
 import { galleryCardLw } from '../../lib/titlewidths';
 import { THEMEN } from '../../lib/themen';
-import { getPageLayout, pageTileSizes } from '../../lib/layout';
+import { getArchivLayout } from '../../lib/layout';
+import { handyAnordnung } from '../../lib/archiv-auto';
 import { ARCH_CSS, ARCH_SCRIPT } from '../../lib/page-layout-assets';
 
 const t = useTranslations();
@@ -24,62 +25,29 @@ const rest = all.filter((g) => !g.featured);
 const galleries = [...featured, ...rest];
 // Kurz nach Jahren gegliedert ausprobiert (11.12.2026) – Jesko fand es überflüssig. Sammelalben (Einzelfotos) stehen
 // ohnehin am Ende (sortiert in lib/galleries.ts).
-// Rhythmus (seit 12.12.2026): hin und wieder ein Album über die ganze Breite, allein in seiner Reihe. Nur Querformate
-// (r ≥ 1,25), in festen, ungleichen Abständen (immer gleich bei jedem Build): 7, 5, 9, 6, 8 Kacheln dazwischen, dann
-// wieder von vorn. Ist das Zielalbum kein Querformat, rückt es zum nächsten Querformat weiter. Nie das erste oder letzte.
-const WIDE_GAPS = [7, 5, 9, 6, 8];
-const WIDE_MIN_R = 1.25;
-const wide = new Set<string>();
-{
-  let last = -1;
-  for (let k = 0; ; k++) {
-    let j = last + WIDE_GAPS[k % WIDE_GAPS.length] + 1;
-    const ratio = (x: number) => rest[x].cover.src.width / rest[x].cover.src.height;
-    while (j < rest.length - 1 && ratio(j) < WIDE_MIN_R) j++;
-    if (j >= rest.length - 1) break;
-    wide.add(rest[j].id);
-    last = j;
-  }
-}
 // Filter nach Thema (seit 12.12.2026): nur Themen, zu denen es mindestens ein öffentliches Album gibt
 const themen = THEMEN.filter((th) => all.some((g) => g.themen.includes(th.slug)));
 const groups = [
   { list: featured, big: true },
   { list: rest, big: false },
 ].filter((gr) => gr.list.length);
-// Eigenes Layout (src/data/layouts/_archiv.json, Editor /gestalten/, seit 16.12.2026): „Alle“ zeigt es, ein gewähltes Thema
-// die automatische Anordnung (siehe unten). Nicht im Layout stehende Alben (z. B. neu hochgeladen) stehen automatisch
-// wie bisher in einem Block oberhalb des Layouts. Ohne Datei bleibt alles wie gehabt.
-const byFolder = new Map(all.map((g) => [g.folder, g]));
-const pageTiles = getPageLayout('archiv', (id) => byFolder.has(id));
-const placedIds = new Set((pageTiles ?? []).map((tl) => tl.id));
-const unplaced = pageTiles ? galleries.filter((g) => !placedIds.has(g.folder)) : [];
-// Nur Alben, die neuer sind als alle im Layout, stehen darüber; ältere (z. B. die aufgeteilten „Einzelfotos“) hängen
-// hinten an, damit das gestaltete Layout oben bleibt (seit 23.12.2026).
-const newestPlaced = Math.max(0, ...[...placedIds].map((id) => byFolder.get(id)!.date.getTime()));
-const grouped = (list: typeof galleries) =>
-  [
-    { list: list.filter((g) => g.featured), big: true },
-    { list: list.filter((g) => !g.featured), big: false },
-  ].filter((gr) => gr.list.length);
-const above = unplaced.filter((g) => g.date.getTime() > newestPlaced);
-const aboveGroups = grouped(above);
-const belowGroups = grouped(unplaced.filter((g) => !above.includes(g)));
-/** Titelbild und Ausschnitt einer Layout-Kachel: eigenes Titelbild des Albums, sonst das normale */
-const tileCover = (tl: NonNullable<typeof pageTiles>[number]) => {
-  const g = byFolder.get(tl.id)!;
-  const want = tl.bild?.trim().toLowerCase();
-  const img = (want && g.images.find((im) => im.file.toLowerCase() === want)) || g.cover;
-  const pos = tl.fokus ? `${tl.fokus[0]}% ${tl.fokus[1]}%` : img === g.cover ? g.cover.focus : '50% 50%';
-  return { g, img, pos };
-};
+// „Alle“ (seit 24.12.2026): die Automatik legt alle Alben in randvolle Reihen, um die Karten herum, die Jesko unter
+// /gestalten/ selbst größer gezogen oder verschoben hat (src/data/layouts/_archiv.json, lib/archiv-auto.ts). Ein gewähltes
+// Thema zeigt die gefilterten gleich hohen Reihen (siehe unten).
+const tiles = getArchivLayout(galleries);
+// Handy mit gewähltem Thema: dieselbe Ordnung wie in „Alle“ (Querformat allein, Hochformate zu zweit), je Thema gerechnet.
+// !important, weil justify-layout.js die Breiten der Laptop-Reihen direkt an die Karten schreibt.
+const themenCss = `@media (max-width:699.98px){[data-arch-auto][data-t] .cards{column-gap:var(--hg);--hg:clamp(0.75rem,0.5rem + 0.6vw,1rem)}[data-arch-auto][data-t] .card-frame img{object-fit:cover}${themen
+  .map((th) => {
+    const list = galleries.filter((g) => g.themen.includes(th.slug));
+    return handyAnordnung(list.map((g) => ({ id: g.slug, ratio: g.cover.src.width / g.cover.src.height })))
+      .map((p, i) => `[data-t="${th.slug}"] [data-aid="album-${p.id}"]{order:${i};flex:0 0 ${p.anteil === 1 ? '100%' : `calc((100% - var(--hg)) * ${p.anteil.toFixed(4)})`}!important;--r:${p.ar.toFixed(4)}!important}`)
+      .join('');
+  })
+  .join('')}}`;
 const og = cardImage('galerie', galleries[0]?.cover.alt);
 // erstes Titelbild schon im Kopf ankündigen (gleiche Größenangabe und Höchstbreite wie in der Kachel)
-// (mit eigenem Layout: das erste Bild, das oben steht – ein nicht platziertes Album, sonst die erste Kachel)
-const c0 = pageTiles && !above.length ? tileCover(pageTiles[0]!).img.src : (pageTiles ? above[0] : galleries[0])?.cover.src;
-const hero = c0
-  ? await preloadImage(c0, pageTiles && !above.length ? pageTileSizes(pageTiles[0]!) : cardSizes(c0.width / c0.height), 1200)
-  : undefined;
+const hero = tiles[0] ? await preloadImage(tiles[0].img.src, tiles[0].sizes, 1800) : undefined;
 ---
 
 <BaseLayout title={t.galleries.title} textFonts={[500]} description={t.galleries.intro} image={og} preload={hero}>
@@ -135,7 +103,7 @@ const hero = c0
               themen
                 .map((th) => {
                   const on = `body:has([data-nojs="${th.slug}"]:checked)`;
-                  return `${on} .card-item:not([data-themen~="${th.slug}"]),${on} .cards:not(:has([data-themen~="${th.slug}"])),${on} [data-arch-grid],${on} [data-arch-unplaced]{display:none}${on} [data-arch-auto][hidden]{display:block!important}`;
+                  return `${on} .card-item:not([data-themen~="${th.slug}"]),${on} .cards:not(:has([data-themen~="${th.slug}"])),${on} [data-arch-grid]{display:none}${on} [data-arch-auto][hidden]{display:block!important}`;
                 })
                 .join('')}
           />
@@ -146,129 +114,76 @@ const hero = c0
 
   <!-- Alle Galerien wie in Lightroom in gleich hohen, randvollen Reihen; ein Klick öffnet das Album -->
   <div class="container container--wide" style={`--lw: ${lw}`}>
-    {
-      !pageTiles && groups.map(({ list, big }) => (
-        <ul class:list={['cards', { 'cards--big': big }]} role="list" data-justify>
-          {list.map((g) => {
-            const i = galleries.indexOf(g);
-            const r = g.cover.src.width / g.cover.src.height;
-            const isWide = !big && wide.has(g.id);
-            return (
-              <li
-                class:list={['card-item', `c-${g.color}`]}
-                id={`album-${g.slug}`}
-                style={`--r:${r.toFixed(4)}`}
-                data-wide={isWide ? '' : undefined}
-                data-wide-orig={isWide ? '' : undefined}
-                data-themen={g.themen.join(' ')}
-              >
-                <a class="card" href={g.url} data-index={i + 1}>
-                  <span class="card-frame">
-                    <Picture
-                      src={g.cover.src}
-                      alt={g.cover.alt}
-                      sizes={isWide ? '(min-width: 700px) 92vw, 100vw' : big ? `(min-width: 700px) ${Math.round(r * 560)}px, 100vw` : cardSizes(r)}
-                      style={isWide ? `object-position:${g.cover.focus}` : undefined}
-                      color={g.cover.color}
-                      loading={i < 4 ? 'eager' : 'lazy'}
-                      fetchpriority={i === 0 ? 'high' : undefined}
-                      maxWidth={isWide ? 2000 : big ? 1800 : 1200}
-                    />
-                  </span>
-                  <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
-                  {/* Unter dem Titel nur Monat und Jahr; geschütztes Leerzeichen: nie zwischen Monat und Jahr umbrechen */}
-                  {g.showDate && <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      ))
-    }
-    {
-      pageTiles && (() => {
-        // Karte in der automatischen Anordnung (wie oben); `aid` = Sprungziel #album-… (nur am sichtbaren Exemplar als id)
-        const card = (g: (typeof galleries)[number], big: boolean, withId: boolean) => {
-          const i = galleries.indexOf(g);
-          const r = g.cover.src.width / g.cover.src.height;
-          return (
+    <div class="arch" data-arch>
+      <style is:inline set:html={ARCH_CSS + themenCss} />
+      <div class="arch-grid" data-arch-grid>
+        <ul class="cards cards-lay" role="list">
+          {tiles.map(({ item: g, img, pos, phone, sizes, ...p }, n) => (
             <li
-              class:list={['card-item', `c-${g.color}`]}
-              id={withId ? `album-${g.slug}` : undefined}
+              class:list={['card-item', 'lt', `c-${g.color}`]}
+              id={`album-${g.slug}`}
               data-aid={`album-${g.slug}`}
-              style={`--r:${r.toFixed(4)}`}
-              data-themen={g.themen.join(' ')}
+              data-voll={phone.anteil === 1 ? '' : undefined}
+              style={`--gc:${p.x} / span ${p.b};--gr:${p.y} / span ${p.h};--pw:${phone.anteil.toFixed(4)};--ar:${phone.ar.toFixed(4)};--po:${phone.order}`}
             >
-              <a class="card" href={g.url} data-index={i + 1}>
+              <a class="card" href={g.url} data-index={galleries.indexOf(g) + 1}>
                 <span class="card-frame">
                   <Picture
-                    src={g.cover.src}
-                    alt={g.cover.alt}
-                    sizes={big ? `(min-width: 700px) ${Math.round(r * 560)}px, 100vw` : cardSizes(r)}
-                    color={g.cover.color}
-                    loading={withId && above.indexOf(g) >= 0 && above.indexOf(g) < 4 ? 'eager' : 'lazy'}
-                    fetchpriority={withId && g === above[0] ? 'high' : undefined}
-                    maxWidth={big ? 1800 : 1200}
+                    src={img.src}
+                    alt={img.alt}
+                    sizes={sizes}
+                    color={img.color}
+                    lqip={img.lqip}
+                    style={`object-position:${pos};`}
+                    loading={n < 3 ? 'eager' : 'lazy'}
+                    fetchpriority={n === 0 ? 'high' : undefined}
+                    maxWidth={1800}
                   />
                 </span>
                 <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
-                {g.showDate && <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>}
+                {/* Unter dem Titel nur Monat und Jahr; geschütztes Leerzeichen: nie zwischen Monat und Jahr umbrechen */}
+                {/* Ohne Datum bleibt die Zeile am Computer leer stehen, damit die Bilder einer Reihe gleich hoch enden */}
+                <span class:list={['label', 'card-meta', { 'is-leer': !g.showDate }]}>{g.showDate ? formatMonth(g.date).replace(' ', '\u00A0') : '\u00A0'}</span>
               </a>
             </li>
-          );
-        };
-        const lists = (gs: typeof groups, withId: boolean) =>
-          gs.map(({ list, big }) => (
-            <ul class:list={['cards', { 'cards--big': big }]} role="list" data-justify>
-              {list.map((g) => card(g, big, withId))}
-            </ul>
-          ));
-        return (
-          <div class="arch" data-arch>
-            <style is:inline set:html={ARCH_CSS} />
-            {/* „Alle“: erst die nicht platzierten Alben wie bisher, dann das eigene Layout */}
-            {aboveGroups.length > 0 && <div data-arch-unplaced>{lists(aboveGroups, true)}</div>}
-            <div class="arch-grid" data-arch-grid>
-              <ul class="cards cards-lay" role="list">
-                {pageTiles.map((tl, n) => {
-                  const { g, img, pos } = tileCover(tl);
-                  const eager = !above.length && n < 3;
-                  return (
-                    <li
-                      class:list={['card-item', 'lt', `c-${g.color}`]}
-                      id={`album-${g.slug}`}
-                      data-aid={`album-${g.slug}`}
-                      style={`--gc:${tl.x} / span ${tl.b};--gr:${tl.y} / span ${tl.h};--ps:${tl.span};--ar:${tl.ar}`}
-                    >
-                      <a class="card" href={g.url} data-index={galleries.indexOf(g) + 1}>
-                        <span class="card-frame">
-                          <Picture
-                            src={img.src}
-                            alt={img.alt}
-                            sizes={pageTileSizes(tl)}
-                            color={img.color}
-                            lqip={img.lqip}
-                            style={`object-position:${pos};`}
-                            loading={eager ? 'eager' : 'lazy'}
-                            fetchpriority={eager && n === 0 ? 'high' : undefined}
-                            maxWidth={1800}
-                          />
-                        </span>
-                        <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
-                        {g.showDate && <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-            {belowGroups.length > 0 && <div data-arch-unplaced>{lists(belowGroups, true)}</div>}
-            {/* Mit gewähltem Thema: alle Alben in der automatischen Anordnung (wie bisher), gefiltert */}
-            <div data-arch-auto hidden>{lists(groups, false)}</div>
-          </div>
-        );
-      })()
-    }
+          ))}
+        </ul>
+      </div>
+      {/* Mit gewähltem Thema: gleich hohe Reihen wie in Lightroom, gefiltert (data-aid = Sprungziel, nur am sichtbaren
+          Exemplar einer Karte als id) */}
+      <div data-arch-auto hidden>
+        {groups.map(({ list, big }) => (
+          <ul class:list={['cards', { 'cards--big': big }]} role="list" data-justify>
+            {list.map((g) => {
+              const r = g.cover.src.width / g.cover.src.height;
+              return (
+                <li
+                  class:list={['card-item', `c-${g.color}`]}
+                  data-aid={`album-${g.slug}`}
+                  style={`--r:${r.toFixed(4)}`}
+                  data-themen={g.themen.join(' ')}
+                >
+                  <a class="card" href={g.url} data-index={galleries.indexOf(g) + 1}>
+                    <span class="card-frame">
+                      <Picture
+                        src={g.cover.src}
+                        alt={g.cover.alt}
+                        sizes={big ? `(min-width: 700px) ${Math.round(r * 560)}px, 100vw` : cardSizes(r)}
+                        color={g.cover.color}
+                        loading="lazy"
+                        maxWidth={big ? 1800 : 1200}
+                      />
+                    </span>
+                    <span class="card-title" style={`view-transition-name: gt-${g.slug}`} set:html={titleHtml(g.title)} />
+                    {g.showDate && <span class="label card-meta">{formatMonth(g.date).replace(' ', '\u00A0')}</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
+    </div>
     {/* Filter aus der Adresse (?thema=…) sofort anwenden, noch vor dem Verteilen und vor dem ersten Bild */}
     <script is:inline>
       (function () {
@@ -312,17 +227,6 @@ const hero = c0
               if (show) visible.push(items[i]);
             }
             list.hidden = visible.length === 0;
-            // Ganzbreite Karten: ungefiltert wie gebaut. Gefiltert nur, wenn davor und danach mindestens zwei Karten
-            // stehen und seit der letzten ganzbreiten zwei dazwischen lagen (sonst blieben einzelne Karten allein
-            // in einer Reihe übrig)
-            var lastWide = -10;
-            for (var v = 0; v < visible.length; v++) {
-              var orig = visible[v].hasAttribute('data-wide-orig');
-              var wide = orig && (!slug || (v >= 2 && v <= visible.length - 3 && v - lastWide >= 3));
-              if (wide) visible[v].setAttribute('data-wide', '');
-              else visible[v].removeAttribute('data-wide');
-              if (wide) lastWide = v;
-            }
             if (relayout && visible.length && window.jdLayout) window.jdLayout(list);
           }
         }
@@ -336,8 +240,8 @@ const hero = c0
         apply(new URLSearchParams(location.search).get('thema') || '', false);
       })();
     </script>
-    {/* Mit eigenem Layout: zwischen „Alle“ (Layout) und gewähltem Thema (automatisch) umschalten */}
-    {pageTiles && <script is:inline set:html={ARCH_SCRIPT} />}
+    {/* Zwischen „Alle“ (Raster) und gewähltem Thema (gefilterte Reihen) umschalten */}
+    <script is:inline set:html={ARCH_SCRIPT} />
     {/* Reihen sofort verteilen, noch vor dem ersten Bild */}
     <JustifyNow />
   </div>
@@ -588,15 +492,6 @@ const hero = c0
     --row-max: min(66svh, 620px);
     --min-w: clamp(200px, 60vw, 320px);
     margin-bottom: clamp(1.75rem, 3vw, 3rem);
-  }
-  /* Breites Album: eine ganze Reihe für sich (justify-layout.js behandelt es als Zeilenumbruch). Foto im Originalformat,
-     nur in der Höhe begrenzt (zugeschnitten am Fokuspunkt des Titelbilds); Titel und Datum wie bei den anderen Kacheln */
-  .card-item[data-wide] {
-    flex: 0 0 100%;
-  }
-  .card-item[data-wide] .card-frame :global(img) {
-    max-height: min(78svh, 900px);
-    object-fit: cover;
   }
   /* Filter: ausgeblendete Karten und leere Reihen (display:flex der Liste würde `hidden` sonst überstimmen) */
   .cards[hidden],

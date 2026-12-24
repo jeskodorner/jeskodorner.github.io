@@ -18,7 +18,7 @@ import { isDark } from '../lib/muster';
 import { COLS } from '../lib/raster';
 import type { ImageMetadata } from 'astro';
 import { getFilms, filmPreview, filmTags, filmTeaser } from '../lib/films';
-import { pageAutoLayout, wideIds } from '../lib/page-auto';
+import { pageAutoLayout } from '../lib/page-auto';
 import { formatMonth } from '../i18n';
 
 const works = await getSelectedWorks();
@@ -113,14 +113,14 @@ const plain = (t: string) => t.replace(/\s*\n\s*/g, ' ').trim();
 const archRatio = (g: (typeof galleries)[number]) => g.cover.src.width / g.cover.src.height;
 const archFeatured = galleries.filter((g) => g.featured);
 const archRest = galleries.filter((g) => !g.featured);
-const archWide = wideIds(archRest.map((g) => ({ id: g.folder, ratio: archRatio(g) })));
 const archCard = (g: (typeof galleries)[number]) => ({
   id: g.folder,
   titel: plain(g.title),
   sub: g.showDate ? formatMonth(g.date) : '',
   cover: g.cover.file,
   focus: parseFocus(g.cover.focus),
-  ratio: Math.round(archRatio(g) * 1000) / 1000,
+  ratio: archRatio(g),
+  vorn: g.featured || undefined,
 });
 const films = await getFilms();
 const filmCards = await Promise.all(
@@ -149,14 +149,8 @@ const seiten = [
     url: '/galerien/',
     cards: [...archFeatured, ...archRest].map(archCard),
     layout: layoutOf('_archiv'),
-    auto: pageAutoLayout(
-      [
-        { cards: archFeatured.map((g) => ({ id: g.folder, ratio: archRatio(g) })), row: 492 },
-        { cards: archRest.map((g) => ({ id: g.folder, ratio: archRatio(g), wide: archWide.has(g.folder) })), row: 367 },
-      ],
-      'album',
-      1,
-    ),
+    // Die Anordnung rechnet der Editor selbst (lib/archiv-auto.ts), genau wie die Website
+    auto: { automatik: true, kacheln: [] },
   },
   {
     key: 'film',
@@ -832,6 +826,18 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
   }
   .ge-tile.is-locked.is-selected {
     outline-color: var(--orange);
+  }
+  /* Archiv: von Hand gesetzte Karte (Rest ordnet die Automatik) */
+  .ge-tile.is-own::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    border: 9px solid var(--orange);
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    pointer-events: none;
   }
   .ge-lock-tag {
     position: absolute;

@@ -17,6 +17,7 @@ import {
   type PhoneItem,
   type Pos,
 } from '../../lib/raster.ts';
+import { anordnen, leseArchiv } from '../../lib/archiv-auto.ts';
 
 export { COLS, MIN_SIZE, STEP, overlap };
 
@@ -37,6 +38,8 @@ export interface Foto {
   text?: string;
   /** Archiv: Dateiname des normalen Titelbilds */
   cover?: string;
+  /** Archiv: „Groß im Archiv zeigen“ */
+  vorn?: boolean;
   /** Standard-Ausschnitt der Karte in Prozent */
   focus?: [number, number];
 }
@@ -58,6 +61,8 @@ export interface BildKachel extends Basis {
   fokus?: [number, number];
   /** Archiv: anderes Titelbild des Albums (Dateiname) statt des normalen */
   titelbild?: string;
+  /** Archiv: Platz und Größe von Hand gesetzt; ohne ordnet die Automatik die Karte an */
+  eigen?: boolean;
 }
 export interface KreiselKachel extends Basis {
   kreisel: string[];
@@ -225,7 +230,7 @@ export function align(sel: Kachel[], mode: Align): (Pos & { id: number })[] {
 
 export const sortTiles = <T extends Pos>(tiles: T[]) => [...tiles].sort((a, b) => a.y - b.y || a.x - b.x);
 
-/** Handy-Regel der Seiten Archiv/Film: Reihenfolge y, x; breite Karten (halbe Breite und mehr) allein, schmale paarweise */
+/** Handy-Regel der Seite Film (Archiv: handyAnordnung): Reihenfolge y, x; breite Karten (halbe Breite und mehr) allein, schmale paarweise */
 export function mobileRows(tiles: Kachel[]): Kachel[][] {
   const s = sortTiles(tiles);
   const rows: Kachel[][] = [];
@@ -329,12 +334,57 @@ export function format(tiles: Kachel[], handy: PhoneEntry[] | null = null): stri
   return `{\n  "version": 2,\n  "spalten": ${COLS},\n  "kacheln": ${list(rows)}${phone}\n}\n`;
 }
 
-/** Layout einer Übersichtsseite (Archiv: "album", Film: "film") prüfen und bereinigen; unbekannte und doppelte Karten fallen weg */
-export function sanitizePage(raw: unknown, page: PageKind, valid: Set<string>, nextId: () => number): { kacheln: Kachel[]; warnings: string[] } {
+// ---------- Archiv: Automatik um die eigenen Karten herum ----------
+/**
+ * Alle Karten neu anordnen: eigene (und gesperrte) behalten Platz und Größe, der Rest füllt auf. `vorrang` = gerade
+ * bewegte Karten; liegt eine andere eigene Karte im Weg, weicht sie aus. `ratio` = Format des gezeigten Titelbilds.
+ */
+export function ordneArchiv(tiles: Kachel[], reihenfolge: { bild: string; vorn?: boolean }[], ratio: (t: BildKachel) => number, vorrang: number[] = []): Kachel[] {
+  const karten = tiles.filter((t): t is BildKachel => !isKreisel(t));
+  const by = new Map(karten.map((t) => [t.bild, t]));
+  const eigen = karten.filter((t) => t.eigen || t.fest).sort((a, b) => Number(vorrang.includes(b.id)) - Number(vorrang.includes(a.id)) || Number(b.fest ?? false) - Number(a.fest ?? false));
+  const plaetze = anordnen(
+    reihenfolge.flatMap(({ bild: id, vorn }) => (by.has(id) ? [{ id, ratio: ratio(by.get(id)!), gross: vorn }] : [])),
+    eigen.map((t) => ({ id: t.bild, x: t.x, y: t.y, b: t.b, h: t.h })),
+  );
+  return plaetze.map(({ id, ...p }) => ({ ...by.get(id)!, ...p }));
+}
+
+/** Datei des Archivs lesen: immer alle Alben als Karten; Plätze (noch ohne Automatik) nur bei den eigenen */
+export function sanitizeArchiv(raw: unknown, alben: string[], nextId: () => number): Kachel[] {
+  const own = leseArchiv(raw);
+  const extras = new Map(((raw as { kacheln?: Record<string, unknown>[] } | null)?.kacheln ?? []).map((k) => [k?.album, k]));
+  return alben.map((bild): BildKachel => {
+    const e = own.get(bild);
+    return {
+      id: nextId(),
+      bild,
+      ...(e?.platz ?? { x: 1, y: 1, b: 1, h: 1 }),
+      ...(e?.platz ? { eigen: true, ...editorOnly(extras.get(bild)!) } : {}),
+      fokus: e?.fokus,
+      titelbild: e?.bild,
+    };
+  });
+}
+
+/** Speicherformat des Archivs: nur was von der Automatik abweicht */
+export function formatArchiv(tiles: Kachel[]): string {
+  const rows = sortTiles(tiles).flatMap((t) => {
+    if (isKreisel(t) || !(t.eigen || t.fest || t.titelbild || t.fokus)) return [];
+    const pos = t.eigen || t.fest ? `, "x": ${t.x}, "y": ${t.y}, "b": ${t.b}, "h": ${t.h}` : '';
+    const bild = t.titelbild ? `, "bild": ${JSON.stringify(t.titelbild)}` : '';
+    const fokus = t.fokus ? `, "fokus": [${Math.round(t.fokus[0])}, ${Math.round(t.fokus[1])}]` : '';
+    return [`    { "album": ${JSON.stringify(t.bild)}${pos}${bild}${fokus}${pos ? extra(t) : ''} }`];
+  });
+  return `{\n  "version": 2,\n  "spalten": ${COLS},\n  "automatik": true,\n  "kacheln": ${list(rows)}\n}\n`;
+}
+
+/** Layout der Seite Film ("film") prüfen und bereinigen; unbekannte und doppelte Karten fallen weg */
+export function sanitizePage(raw: unknown, page: 'film', valid: Set<string>, nextId: () => number): { kacheln: Kachel[]; warnings: string[] } {
   const warnings: string[] = [];
   const list = (raw as { kacheln?: unknown } | null)?.kacheln;
   if (!Array.isArray(list)) return { kacheln: [], warnings };
-  const key = page === 'archiv' ? 'album' : 'film';
+  const key = page;
   const factor = factorOf(raw);
   const out: BildKachel[] = [];
   for (const r of list as Record<string, unknown>[]) {
@@ -357,21 +407,19 @@ export function sanitizePage(raw: unknown, page: PageKind, valid: Set<string>, n
       ...pos,
       ...editorOnly(r),
       fokus,
-      titelbild: page === 'archiv' && typeof r.bild === 'string' ? r.bild : undefined,
     });
   }
   return { kacheln: out, warnings };
 }
 
-/** Speicherformat einer Übersichtsseite (siehe layout-spec, Erweiterung 16.12.2026) */
-export function formatPage(tiles: Kachel[], page: PageKind): string {
-  const key = page === 'archiv' ? 'album' : 'film';
+/** Speicherformat der Seite Film */
+export function formatPage(tiles: Kachel[], page: 'film'): string {
+  const key = page;
   const rows = sortTiles(tiles)
     .filter((t): t is BildKachel => !isKreisel(t))
     .map((t) => {
-      const bild = page === 'archiv' && t.titelbild ? `, "bild": ${JSON.stringify(t.titelbild)}` : '';
       const fokus = t.fokus ? `, "fokus": [${Math.round(t.fokus[0])}, ${Math.round(t.fokus[1])}]` : '';
-      return `    { "${key}": ${JSON.stringify(t.bild)}, "x": ${t.x}, "y": ${t.y}, "b": ${t.b}, "h": ${t.h}${bild}${fokus}${extra(t)} }`;
+      return `    { "${key}": ${JSON.stringify(t.bild)}, "x": ${t.x}, "y": ${t.y}, "b": ${t.b}, "h": ${t.h}${fokus}${extra(t)} }`;
     });
   return `{\n  "version": 2,\n  "spalten": ${COLS},\n  "kacheln": ${list(rows)}\n}\n`;
 }
