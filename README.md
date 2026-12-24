@@ -1047,7 +1047,7 @@ Tag `alte-version-vor-design-review`). Geändert:
   Schrift für ausreichenden Kontrast war kurz drin, sah Jesko aber zu klobig aus (zurückgenommen am selben Tag).
 - **Portfolio:** Titel an einer gemeinsamen Linie, Fotos rechtsbündig in der linken Spalte.
 - **Alben am Handy:** Reihen ~170 statt 104 px hoch.
-- **Großansicht:** am Handy nur Wischen, keine sichtbaren Pfeile (seit 23.12.2026; `swipeOnly` in
+- **Großansicht:** am Handy nur Wischen, keine sichtbaren Pfeile und keine Lupe (seit 23.12.2026; `swipeOnly` in
   `src/scripts/lightbox.ts`), Details starten geschlossen; der „i“-Knopf erscheint nur,
   wenn ein Foto des Albums eine Bildunterschrift oder Aufnahmedaten hat (nur Albumname und „Bild 1 von 9“ lohnten
   kein Feld); nach dem Schließen steht der Fokus auf dem zuletzt angesehenen Foto.

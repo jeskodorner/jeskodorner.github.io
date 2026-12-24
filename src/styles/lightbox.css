@@ -93,6 +93,14 @@ html:has(.pswp--open) {
   stroke: currentColor;
   color: var(--ink);
 }
+/* Handy mit Touch: keine Lupe, gezoomt wird mit zwei Fingern oder Doppeltippen (seit 23.12.2026, Jeskos Wunsch).
+   Gleiche Bedingung wie swipeOnly() in scripts/lightbox.ts. */
+@media (hover: none) and (pointer: coarse) and (max-width: 599.98px),
+  (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 519.98px) {
+  .pswp .pswp__top-bar .pswp__button--zoom {
+    display: none;
+  }
+}
 /* Ladeanzeige (dreht sich, während ein großes Foto lädt): gefüllte Form, links neben den Knöpfen */
 .pswp__top-bar .pswp__preloader {
   display: grid;
