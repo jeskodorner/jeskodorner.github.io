@@ -11,6 +11,6 @@ stillAlt: "Junge Frau in einem Zimmer mit Kleiderstange, Fahrrad und Pflanzen"
 color: green
 order: 1
 ---
-Ein Projekt aus meinem Kunst-LK zum Thema Malerei, zur Arbeit des Malers Noah Davis. Ich habe mich damit auseinandergesetzt, wie Jugendliche ihre Freizeit verbringen und wie sie sich verhalten, wenn sie sich ausruhen und entspannen.
+Dieses Video entstand in meinem Kunst-LK zum Thema Malerei, als Auseinandersetzung mit der Arbeit des Malers Noah Davis. Es beobachtet Jugendliche in ihrer Freizeit, in den Momenten, in denen sie zur Ruhe kommen.
 
-Ich glaube, dass man in diesen Momenten am verletzlichsten ist. Wer sich einfach gerade ausruhen muss und keine Kapazität mehr für andere Dinge hat, zeigt eine besondere Seite von sich. Das wollte ich als Zeitzeuge betrachten und so den Zeitgeist festhalten.
+Wer sich ausruhen muss und für nichts anderes mehr Kapazität hat, ist verletzlich und zeigt eine besondere Seite von sich. Diese Seite wollte ich als Zeitzeuge festhalten, als ein Stück Zeitgeist.

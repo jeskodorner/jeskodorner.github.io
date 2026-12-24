@@ -11,4 +11,4 @@ stillAlt: "Lachender junger Mann auf dem Fahrrad unter blauem Himmel"
 color: orange
 order: 3
 ---
-Eigentlich ein Vlog. Wir sind mit dem Fahrrad in die Stadt gefahren, um für Pasta Bolognese für die Familie einzukaufen. Dabei sind wir in den Sturm geraten und waren dann noch schwimmen. Am Schluss wird tatsächlich noch die Pasta gekocht. Ein kleines spaßiges Video mit dem Handy, das Ganze mit Musik hinterlegt.
+Ein Vlog, gefilmt mit dem Handy. Der Plan: mit dem Fahrrad in die Stadt, einkaufen und für die Familie Pasta Bolognese kochen. Unterwegs geraten wir in einen Sturm und gehen noch schwimmen, bevor am Schluss tatsächlich die Pasta gekocht wird. Ein kleines, spaßiges Video, mit Musik hinterlegt.

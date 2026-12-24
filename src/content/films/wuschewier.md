@@ -11,4 +11,4 @@ stillAlt: "Zwei junge Männer mit Helmen an einem Moped auf einem Feldweg in der
 color: orange
 order: 5
 ---
-Im Frühjahr sind wir zu dritt aufs Land gefahren und haben eine Simson S50 wieder frisch gemacht für den Sommer. Ich habe das Ganze nebenher mit Clips begleitet, und daraus ist dann dieses Video entstanden.
+Im Frühjahr sind wir zu dritt aufs Land gefahren, um eine Simson S50 für den Sommer wieder frisch zu machen. Nebenher habe ich die Arbeit mit der Kamera begleitet. Aus den einzelnen Clips ist dieses Video geworden.

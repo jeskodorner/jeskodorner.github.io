@@ -11,4 +11,4 @@ stillAlt: "Junger Mann pflückt Orangen von einem Baum"
 color: orange
 order: 4
 ---
-Ich war mit meinem Bruder auf einem Feld, wo wir bei der Orangenernte geholfen haben. Ich hatte Lust, mal etwas mit dem Color Grading zu experimentieren, und das ist das Resultat.
+Mit meinem Bruder habe ich auf einem Feld bei der Orangenernte geholfen, und die Kamera war dabei. Aus den Aufnahmen wurde ein Experiment mit Farbe: Hier konnte ich mich im Color Grading ausprobieren.

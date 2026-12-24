@@ -8,5 +8,6 @@ posterAlt: >-
   vier Fotos aus den Filmen mit ihren Titeln danebenstehend, auf rotem
   Hintergrund
 ---
-Ein kollektives Kurzfilmprojekt. Vier Kurzfilme, zwei Wochen und viele tolle Menschen.  
-Die Idee dahinter: wir alle können ungemein viel und wollen noch mehr lernen. Hier kann jeder die Rolle am Set übernehmen, die man gerne lernen möchte. Alle helfen allen.
+Vier Kurzfilme, zwei Wochen und viele tolle Menschen: „Kopfkino im Dauerlauf“ ist ein kollektives Filmprojekt. Entstanden sind „Ein Bild von mir oder ein Bild für mich?“, „One Hit Wonder“, „Innehalten“ und „Später Sein“.
+
+Dahinter steht die Idee, dass wir alle ungemein viel können und noch mehr lernen wollen. Am Set übernimmt deshalb jeder die Rolle, die er oder sie gerne lernen möchte, und alle helfen allen.
