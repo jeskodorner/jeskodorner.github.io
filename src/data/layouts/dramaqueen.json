@@ -2,8 +2,8 @@
   "version": 2,
   "spalten": 120,
   "kacheln": [
-    { "bild": "dscf7192.jpg", "x": 1, "y": 1, "b": 80, "h": 61 },
-    { "bild": "dscf6951.jpg", "x": 81, "y": 1, "b": 40, "h": 30 },
-    { "bild": "dscf7235.jpg", "x": 81, "y": 31, "b": 40, "h": 31 }
+    { "bild": "dscf7192.jpg", "x": 1, "y": 1, "b": 50, "h": 40 },
+    { "bild": "dscf7235.jpg", "x": 51, "y": 7, "b": 39, "h": 28 },
+    { "bild": "dscf6951.jpg", "x": 90, "y": 9, "b": 31, "h": 24 }
   ]
 }
