@@ -6,7 +6,7 @@ slug: spanien-juni-2023
 date: 2023-06-25
 # location: "Ort"
 # Kurzbeschreibung (1–2 Sätze) – erscheint auf der Kachel und in Link-Vorschauen
-description: ""
+description: Mit dem Auto von Berlin nach Spanien, Juni 2023.
 # Farbe: pink | blue | lime | orange | violet (ohne Angabe: automatisch reihum)
 # color: green
 # public = in der Übersicht · unlisted = nur per Direktlink, noindex

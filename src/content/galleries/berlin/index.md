@@ -4,7 +4,7 @@ slug: berlin
 date: 2025-02-25
 datumZeigen: false
 location: Berlin
-description: ""
+description: Fotos von Berlin aus den letzten Jahren.
 visibility: public
 themen:
   - street

@@ -1,9 +1,9 @@
 ---
-title: Spanien
-slug: spanien
+title: Spanien Februar 2025
+slug: spanien-februar-2025
 date: 2025-02-03
 location: Spanien
-description: "Wie eine zweite Heimat für mich."
+description: "Wie eine zweite Heimat für mich. Radurlaub auf Mallorca und Fotos am Strand mit Georg."
 visibility: public
 themen:
   - reisen

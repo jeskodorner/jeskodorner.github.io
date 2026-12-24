@@ -3,7 +3,7 @@ title: Silvester 2020
 slug: silvester-2020
 date: 2020-12-31
 datumZeigen: true
-description: "[Was] mit [Wem] in [Ort], [Zeitraum]"
+description: Silvesterabend mit meinem Bruder Mateo, 2020.
 themen:
   - street
 visibility: public

@@ -362,7 +362,7 @@
     ]
   },
   "snapshots-spanien": {
-    "slug": "spanien",
+    "slug": "spanien-februar-2025",
     "visibility": "public",
     "frueher": [
       {
@@ -371,6 +371,10 @@
       },
       {
         "slug": "spanien-strand",
+        "visibility": "public"
+      },
+      {
+        "slug": "spanien",
         "visibility": "public"
       }
     ]

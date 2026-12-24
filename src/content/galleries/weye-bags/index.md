@@ -2,7 +2,10 @@
 title: WEYE Bags
 slug: weye-bags
 date: 2024-10-03
-description: ""
+description: >-
+  Produktfotos für [WEYE Bags](https://www.instagram.com/weye.bags/) mit Hilda
+  Kuhn als Model. Regie: [Yael Bulik](https://www.instagram.com/yalkalu/) und
+  Anouk Segebart.
 visibility: public
 themen:
   - portraits-mode
