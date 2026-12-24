@@ -11,3 +11,6 @@ stillAlt: "Fröhlicher Hund mit offenem Maul schaut nach oben in die Kamera"
 color: green
 order: 0
 ---
+Protectora el Cau ist ein Tierheim in Vinaròs, Spanien, wo ich ein dreimonatiges Praktikum gemacht habe. Anders als in vielen anderen Tierheimen in Spanien dürfen die Hunde dort so lange leben, wie sie eben alt werden, und sie werden sehr gut behandelt.
+
+Von den älteren Hunden werden leider nur selten welche adoptiert. Viele leben deshalb für eine lange Zeit dort, und dafür braucht es Geld. Zum Schluss habe ich in einem halben Tag noch ein kleines Video gedreht. Es zeigt, was dort so los ist, und soll dem Tierheim etwas mehr Reichweite bringen.

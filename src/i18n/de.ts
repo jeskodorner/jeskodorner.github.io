@@ -175,8 +175,7 @@ export const de = {
       'Platzhaltertext – muss vor der Veröffentlichung rechtlich geprüft und vervollständigt werden. Dies ist keine Rechtsberatung.',
   },
   notFound: {
-    title: 'Seite nicht gefunden',
-    text: 'Diese Seite gibt es nicht – oder nicht mehr. Vielleicht hat sich ein Tippfehler in den Link geschlichen.',
+    title: 'Diese Seite gibt es nicht',
     home: 'Zur Startseite',
     galleries: 'Zum Archiv',
   },

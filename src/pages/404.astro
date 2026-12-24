@@ -4,11 +4,10 @@ import { useTranslations } from '../i18n';
 const t = useTranslations().notFound;
 ---
 
-<BaseLayout title={t.title} description={t.text} noindex>
+<BaseLayout title={t.title} description={`${t.title}.`} noindex>
   <section class="container container--wide head nf">
     {/* bis 20.11.2026 „Unterbelichtet.“ */}
     <h1 class="display display-1">{t.title}.</h1>
-    <p class="lead">{t.text}</p>
     <p class="actions">
       <a class="btn btn--solid" href="/">{t.home}</a>
       <a class="btn" href="/galerien/">{t.galleries}</a>
@@ -21,13 +20,6 @@ const t = useTranslations().notFound;
     display: grid;
     gap: 1.75rem;
     justify-items: start;
-  }
-  /* Unterzeile: am Handy/Tablet schmal; am Computer (ab 1024 px) volle Breite – bricht nur um, wenn sie nicht in eine
-     Zeile passt (Jesko 15.12.2026) */
-  @media (max-width: 1023.98px) {
-    .lead {
-      max-width: 40ch;
-    }
   }
   .actions {
     display: flex;
