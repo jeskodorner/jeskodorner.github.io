@@ -14,14 +14,26 @@ export interface Props {
 }
 
 const { video, title } = Astro.props;
-const info = videoInfo(video.datei);
+// Clip von Vimeo (seit 25.12.2026): `datei` ist dann nur die Nummer; der Player lädt erst beim Antippen
+const vimeo = /^\d+$/.test(video.datei) ? video.datei : undefined;
 const stills = import.meta.glob<ImageMetadata>('../assets/videos/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
 const still = video.poster ? stills[`../assets/videos/${video.poster}`] : undefined;
+const info = vimeo ? { width: still?.width ?? 16, height: still?.height ?? 9, src: '' } : videoInfo(video.datei);
 const poster = still ? (await getImage({ src: still, width: Math.min(1200, still.width), format: 'webp', quality: 78 })).src : undefined;
 const label = video.alt || `Video aus „${title}“`;
 ---
 
 <li class="tile-cell" style={`--r:${(info.width / info.height).toFixed(4)}`}>
+  {vimeo ? (
+  <div class="tile album-video" data-vimeo={`https://player.vimeo.com/video/${vimeo}?autoplay=1&dnt=1&title=0&byline=0&portrait=0${video.ton ? '' : '&muted=1'}`} data-label={label}>
+    {poster && <img src={poster} alt="" width={info.width} height={info.height} loading="lazy" decoding="async" />}
+    <a class="album-video-play" href={`https://vimeo.com/${vimeo}`} target="_blank" rel="noopener noreferrer" aria-label={`${label} abspielen (lädt Vimeo)`}>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+        <path d="M8 5.5v13l11-6.5z"></path>
+      </svg>
+    </a>
+  </div>
+  ) : (
   <div class="tile album-video">
     <video
       src={poster ? info.src : `${info.src}#t=0.1`}
@@ -39,12 +51,37 @@ const label = video.alt || `Video aus „${title}“`;
       </svg>
     </button>
   </div>
+  )}
 </li>
 
 <script>
+  /** Alle anderen anhalten: eigene Videos pausieren, Vimeo-Player wieder durch ihr Standbild ersetzen */
+  function stopOthers(box: HTMLElement) {
+    for (const other of document.querySelectorAll<HTMLElement>('.album-video')) {
+      if (other === box) continue;
+      other.querySelector('video')?.pause();
+      other.querySelector('iframe')?.remove();
+    }
+  }
   function init() {
     for (const box of document.querySelectorAll<HTMLElement>('.album-video:not([data-ready])')) {
       box.dataset.ready = '';
+      if (box.dataset.vimeo) {
+        box.querySelector('a')!.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return; // neuer Tab gewünscht → normaler Link
+          e.preventDefault();
+          stopOthers(box);
+          const frame = document.createElement('iframe');
+          frame.src = box.dataset.vimeo!;
+          frame.title = box.dataset.label ?? 'Video';
+          frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+          frame.allowFullscreen = true;
+          frame.referrerPolicy = 'strict-origin-when-cross-origin';
+          box.append(frame);
+          frame.focus();
+        });
+        continue;
+      }
       const video = box.querySelector('video')!;
       const button = box.querySelector('button')!;
       video.controls = false;
@@ -55,7 +92,7 @@ const label = video.alt || `Video aus „${title}“`;
         video.controls = true;
         video.focus();
         // nur ein Video gleichzeitig
-        for (const other of document.querySelectorAll<HTMLVideoElement>('.album-video video')) if (other !== video) other.pause();
+        stopOthers(box);
       });
     }
   }
@@ -68,6 +105,15 @@ const label = video.alt || `Video aus „${title}“`;
     position: relative;
     aspect-ratio: var(--r);
   }
+  .album-video :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+  }
+  img,
   video {
     display: block;
     width: 100%;

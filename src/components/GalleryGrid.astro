@@ -41,7 +41,7 @@ for (let n = 0; n <= items.length; n++) {
 <div class="container container--wide">
   <ul
     id="gallery"
-    class:list={['tiles', gallery.sammlung && 'tiles--gross', entries.length <= 2 && 'tiles--few']}
+    class:list={['tiles', (gallery.sammlung || gallery.beiFilm) && 'tiles--gross', entries.length <= 2 && 'tiles--few']}
     role="list"
     data-gallery
     data-justify

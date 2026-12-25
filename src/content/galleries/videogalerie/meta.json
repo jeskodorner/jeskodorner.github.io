@@ -1,0 +1,10 @@
+{
+  "images": {
+    "titelbild.jpg": {
+      "width": 1920,
+      "height": 1080,
+      "color": "#2b271a",
+      "lqip": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAADQBACdASoYAA4APt1cpkyopSOiMAgBEBuJYgCxDCfIBhf4tiJuKwnH2LiousnlqAD+9XQGiraCDsE55WL6kc5TICYba+EfDk3trCR/4fVGl+E/ttNg2q2gn51Ar7LYtF+WkcLMWkj+6cwwo40eD1+fUUnbNJGdtv+9RfnkYD6qBPO8qCY6PbeKcJ4c95/iGo0dO1ukBQDbVb7lRqFvOeX5i+b6XoAtN8AAAA=="
+    }
+  }
+}

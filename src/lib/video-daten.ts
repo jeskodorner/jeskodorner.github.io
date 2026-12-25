@@ -4,8 +4,10 @@
  * abgelesen am 25.12.2026. Ein neuer Film ohne Eintrag hier funktioniert normal, nur ohne diese Angabe.
  */
 export const VIDEO_DATEN: Record<string, { hochgeladen: string; dauer: string }> = {
-  '61yE6MHDz-o': { hochgeladen: '2025-11-02T09:25:50-08:00', dauer: 'PT4M1S' }, // Innehalten
-  'BGQW-PVmkUM': { hochgeladen: '2026-03-13T13:06:49-07:00', dauer: 'PT1M57S' }, // Kunst KEL – Malerei
+  '1257943542': { hochgeladen: '2026-12-25', dauer: 'PT4M1S' }, // Innehalten (Vimeo)
+  '1257943162': { hochgeladen: '2026-12-25', dauer: 'PT1M57S' }, // Kunst KEL – Malerei (Vimeo)
+  '1257943107': { hochgeladen: '2026-12-25', dauer: 'PT14M57S' }, // siehst du dich? (Vimeo)
+  '1257943353': { hochgeladen: '2026-12-25', dauer: 'PT1M59S' }, // Vielleicht (Vimeo)
   L_KqwPinNzI: { hochgeladen: '2025-06-15T08:17:36-07:00', dauer: 'PT58S' }, // Orangenpflücken
   'Qm-xUZpwJ7M': { hochgeladen: '2024-10-29T11:44:03-07:00', dauer: 'PT2M36S' }, // Lass ma Pasta kochn
   a0CtVG4E8EE: { hochgeladen: '2024-07-31T04:07:42-07:00', dauer: 'PT3M31S' }, // Wuschewier 2024

@@ -2,8 +2,7 @@
 title: Innehalten
 year: 2025
 format: Kurzfilm
-youtube: https://youtu.be/61yE6MHDz-o
-youtubeArt: film
+vimeo: https://vimeo.com/1257943542
 anfrage: false
 poster: ./images/screenshot-2026-12-17-at-17-14-05-web.jpg
 posterAlt: Mensch in der Mitte eines Raumes. Schwarz Weiß

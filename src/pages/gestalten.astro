@@ -39,8 +39,14 @@ function autoOf(slug: string) {
 
 // Video der Mappe mit Standbild (wie LoopVideo: gleicher Name in src/assets/videos/)
 const stills = import.meta.glob<ImageMetadata>('../assets/videos/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
-async function videoOf(file: string | undefined) {
+async function videoOf(file: string | undefined, bild?: string) {
   if (!file) return [];
+  // Clip von Vimeo: im Editor nur sein Standbild
+  if (/^\d+$/.test(file)) {
+    const still = bild ? stills[`../assets/videos/${bild}`] : undefined;
+    const src = still ? (await getImage({ src: still, width: Math.min(1200, still.width), format: 'webp', quality: 78 })).src : '';
+    return [{ bild: file, video: '', thumb: src, gross: src, ratio: still ? Math.round((still.width / still.height) * 1000) / 1000 : 1.778 }];
+  }
   try {
     const v = videoInfo(file);
     const base = file.replace(/\.mp4$/i, '');
@@ -98,7 +104,7 @@ const alben = await Promise.all(
         )
       ).flat(),
     ],
-    videos: (await Promise.all(g.entry.data.videos.map((v) => videoOf(v.datei)))).flat(),
+    videos: (await Promise.all(g.entry.data.videos.map((v) => videoOf(v.datei, v.poster)))).flat(),
     layout: layoutOf(g.folder),
     auto: autoOf(g.slug),
   })),

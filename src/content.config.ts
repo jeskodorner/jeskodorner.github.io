@@ -84,14 +84,14 @@ const galleryImage = z
   .strict();
 
 /** Datei eines Videos: nur der Name zählt (ein Pfad davor ist erlaubt) */
-const baseFile = (v: unknown) => (typeof v === 'string' ? empty(v.trim().split('/').pop()) : empty(v));
+const baseFile = (v: unknown) => (typeof v === 'string' ? empty(v.trim().replace(/\?.*$/, '').split('/').pop()) : empty(v));
 
 const albumVideo = z
   .object({
-    /** MP4 in public/videos/ (der Editor /gestalten/ verkleinert Videos und entfernt den Ort, seit 23.12.2026) */
+    /** Vimeo-Link (wird zur Nummer, seit 25.12.2026; braucht `poster`) oder MP4 in public/videos/ (der Editor /gestalten/ verkleinert Videos und entfernt den Ort, seit 23.12.2026) */
     datei: z.preprocess(
       baseFile,
-      z.string().regex(/^[\w.-]+\.mp4$/, { error: 'Video: nur der Dateiname einer MP4 in public/videos/, ohne Leerzeichen.' }),
+      z.string().regex(/^([\w.-]+\.mp4|\d{6,})$/, { error: 'Video: Dateiname einer MP4 in public/videos/ (ohne Leerzeichen) oder ein Link wie https://vimeo.com/123456789.' }),
     ),
     /** Standbild in src/assets/videos/ */
     poster: z.preprocess(baseFile, z.string().regex(/^[\w.-]+\.(jpe?g|png|webp)$/i).optional()),
@@ -103,7 +103,9 @@ const albumVideo = z
     /** Auch im Portfolio als Videokachel */
     portfolio: z.preprocess((v) => empty(v) ?? false, z.boolean()),
   })
-  .strict();
+  .strict()
+  // Als Kachel im Portfolio laufen nur eigene MP4s
+  .transform((v) => (/^\d+$/.test(v.datei) ? { ...v, portfolio: false } : v));
 
 const galleries = defineCollection({
   loader: glob({ pattern: '*/index.md', base: './src/content/galleries' }),

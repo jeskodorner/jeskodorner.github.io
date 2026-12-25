@@ -147,7 +147,7 @@ const jsonLd =
             ) : d.youtube ? (
               <YouTube id={d.youtube} title={isTrailer ? `${d.title} (${t.film.trailer})` : d.title} still={d.still} stillAlt={filmAlt(film, 'still')} color={d.color} eager sizes={playerSizes} />
             ) : d.vimeo ? (
-              <YouTube anbieter="vimeo" id={d.vimeo} title={d.title} still={d.still} stillAlt={filmAlt(film, 'still')} color={d.color} eager sizes={playerSizes} />
+              <YouTube anbieter="vimeo" id={d.vimeo} title={d.title} still={d.still ?? d.poster} stillAlt={filmAlt(film, d.still ? 'still' : 'poster')} color={d.color} eager sizes={playerSizes} />
             ) : (
               <>
                 {posterOnly && d.poster && (

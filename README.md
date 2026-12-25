@@ -428,6 +428,9 @@ videos:
 eigenen Layout) statt im Archiv und Portfolio. Anlegen: /gestalten/ → „Neues Album“ → Haken „Videogalerie“. Ohne Foto wird das
 Standbild des ersten Clips zum Titelbild; auf der Albumseite selbst stehen nur die Clips.
 
+**Clips von Vimeo** (seit 25.12.2026): `datei:` darf statt der MP4 ein Link sein (`https://vimeo.com/123456789`), dazu gehört ein
+Standbild als `poster` in `src/assets/videos/`. Der Player lädt erst beim Antippen.
+
 Auf der Album-Seite stehen sie in der Fotoreihe (Standbild, lädt erst beim Antippen); sie zählen nicht als Foto und sind
 nicht Teil der Großansicht.
 
