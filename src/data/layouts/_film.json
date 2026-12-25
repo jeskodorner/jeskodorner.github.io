@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "spalten": 120,
+  "kacheln": [
+    { "film": "kunst-kel-malerei", "x": 1, "y": 1, "b": 44, "h": 45 },
+    { "film": "innehalten", "x": 45, "y": 1, "b": 76, "h": 73 },
+    { "film": "kopfkino-im-dauerlauf", "x": 1, "y": 46, "b": 44, "h": 48 },
+    { "film": "peaceful-orange-picking", "x": 61, "y": 74, "b": 60, "h": 54 },
+    { "film": "wuschewier", "x": 1, "y": 94, "b": 60, "h": 54 },
+    { "film": "protectora-el-cau", "x": 61, "y": 128, "b": 60, "h": 55 },
+    { "film": "lass-ma-pasta-kochn", "x": 1, "y": 148, "b": 60, "h": 55 },
+    { "film": "siehst-du-dich", "x": 68, "y": 183, "b": 53, "h": 97 },
+    { "film": "schaufel-werbung", "x": 1, "y": 203, "b": 67, "h": 59 },
+    { "film": "vielleicht", "x": 1, "y": 262, "b": 67, "h": 58 }
+  ]
+}
