@@ -46,7 +46,7 @@ const first = slides[0];
         {slides.map((s, i) => (
           <Picture
             src={s.w.image.src}
-            alt=""
+            alt={s.w.image.alt}
             sizes={HOME_SIZES}
             maxWidth={HOME_MAX_WIDTH}
             color={s.w.image.color}

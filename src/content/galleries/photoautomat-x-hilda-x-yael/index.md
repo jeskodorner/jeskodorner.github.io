@@ -28,40 +28,40 @@ portfolio:
 showExif: true
 images:
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6699.jpg
-    alt: Photoautomat Berlin, Foto 1 – Hochformat, Berlin, September 2026
+    alt: "Hilda Kuhn von hinten in grauem Oberteil und Punkterock vor einem Photoautomaten in Berlin"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6701.jpg
-    alt: Photoautomat Berlin, Foto 2 – Hochformat, Berlin, September 2026
+    alt: "Porträt von Hilda Kuhn in grauem Oberteil mit gestreiftem Gürtel vor dem Photoautomaten"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6703.jpg
-    alt: Photoautomat Berlin, Foto 3 – Hochformat, Berlin, September 2026
+    alt: "Hilda Kuhn mit Haaren im Gesicht vor dem dunklen Vorhang des Photoautomaten"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6705.jpg
-    alt: Photoautomat Berlin, Foto 4 – Hochformat, Berlin, September 2026
+    alt: "Hilda Kuhn in Punkterock lehnt am Eingang des Photoautomaten in Berlin"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6708.jpg
-    alt: Photoautomat Berlin, Foto 5 – Querformat, Berlin, September 2026
+    alt: "Graues Kleid mit gestreiftem Gürtel im Anschnitt neben der Metallwand des Photoautomaten"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6712.jpg
-    alt: Photoautomat Berlin, Foto 6 – Hochformat, Berlin, September 2026
+    alt: "Hilda Kuhn in grauem Kleid im Eingang des Photoautomaten, Haare im Gesicht"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6726.jpg
-    alt: Photoautomat Berlin, Foto 7 – Querformat, Berlin, September 2026
+    alt: "Hilda Kuhn blickt mit wehenden Haaren zur Seite, neben ihr die Metallwand des Photoautomaten"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6733.jpg
-    alt: Photoautomat Berlin, Foto 8 – Hochformat, Berlin, September 2026
+    alt: "Hilda Kuhn in rückenfreiem grauem Oberteil von hinten unter dem Schriftzug Photoautomat"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6736.jpg
-    alt: Photoautomat Berlin, Foto 9 – Hochformat, Berlin, September 2026
+    alt: "Hilda Kuhn in grauem Kleid, die Haare vor dem Gesicht, vor dem Photoautomaten"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6738.jpg
-    alt: Photoautomat Berlin, Foto 10 – Hochformat, Berlin, September 2026
+    alt: "Hilda Kuhn blickt über die Schulter, graues Kleid mit offenem Rücken, vor dem Photoautomaten"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6750.jpg
-    alt: Photoautomat Berlin, Foto 11 – Hochformat, Berlin, September 2026
+    alt: "Hilda Kuhn in rückenfreiem grauem Oberteil auf einem Gehweg mit Kopfsteinpflaster in Berlin"
     hero: false
   - file: /alben/photoautomat-x-hilda-x-yael/images/dscf6769.jpg
-    alt: Photoautomat Berlin, Foto 12 – Hochformat, Berlin, September 2026
+    alt: "Zwei junge Frauen in Punkterock und Blumenhose warten vor einem Photoautomaten in Berlin"
     hero: false
 albumRequest: false
 gross: false

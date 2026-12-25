@@ -4,7 +4,7 @@ slug: nonostar-festival-2025
 date: 2025-08-22
 datumZeigen: true
 description: >-
-  Nonostar-Festival 2025 mit im [Deltahaus
+  Nonostar-Festival 2025 im [Deltahaus
   Rosow](https://www.instagram.com/deltahaus_rosow/), August 2025.
 themen:
   - events-auftraege

@@ -46,7 +46,7 @@ export const de = {
   selected: {
     // intro bei Portfolio, Archiv und Film: seit 23.12.2026 nicht mehr auf der Seite, nur Text für Google und Link-Vorschau
     title: 'Portfolio',
-    intro: 'Ausgewählte Fotos von Jesko Dorner.',
+    intro: 'Ausgewählte Arbeiten von Jesko Dorner, Fotograf aus Berlin: Porträts, Mode, Theater, Produktfotos und Reisen.',
     count: (n: number) => (n === 1 ? '1 Arbeit' : `${n} Arbeiten`),
     toGallery: 'Archiv ansehen',
     write: 'Schreib mir',

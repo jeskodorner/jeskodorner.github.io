@@ -39,6 +39,10 @@ const nbRatio = await galleryNeighbourRatio();
 const h1Lw = await pageTitleLw();
 const og = cardImage(`album/${gallery.slug}`, gallery.cover.alt);
 const absUrl = new URL(gallery.url, Astro.site ?? site.url).href;
+// Ohne eigenen Text: Beschreibung für Google und Link-Vorschau aus der Bildbeschreibung (nicht auf der Seite zu sehen)
+const metaText =
+  gallery.description ||
+  (gallery.isUnlisted ? undefined : `${gallery.cover.alt.replace(/[.\s]+$/, '')}. Foto von ${site.name}, Fotograf aus Berlin.`);
 const hasBody = Boolean(noPlaceholder(gallery.entry.body).trim());
 const { Content } = hasBody ? await render(gallery.entry) : { Content: null };
 const { rendered } = gallery.entry;
@@ -51,7 +55,7 @@ const jsonLd = gallery.isUnlisted
       '@context': 'https://schema.org',
       '@type': 'ImageGallery',
       name: gallery.title,
-      description: gallery.description || undefined,
+      description: metaText,
       url: absUrl,
       dateCreated: gallery.date.toISOString().slice(0, 10),
       ...(gallery.location ? { locationCreated: { '@type': 'Place', name: gallery.location } } : {}),
@@ -78,7 +82,7 @@ const jsonLd = gallery.isUnlisted
 
 <BaseLayout
   textFonts={gallery.description || hasBody ? [400] : []} title={gallery.title}
-  description={gallery.description || undefined}
+  description={metaText}
   image={og}
   noindex={gallery.isUnlisted}
   noReferrer={gallery.isUnlisted}

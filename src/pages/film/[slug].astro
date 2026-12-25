@@ -23,6 +23,8 @@ import { filmNeighbourLw, filmNeighbourRatio, pageTitleLw } from '../../lib/titl
 import { cardImage } from '../../lib/og';
 import { getFilms, filmTeaser, filmUrl, filmPreview, filmAlt, type Film } from '../../lib/films';
 import { videoInfo } from '../../lib/video';
+import { VIDEO_DATEN } from '../../lib/video-daten';
+import { site } from '../../config/site';
 
 export async function getStaticPaths() {
   const films = await getFilms();
@@ -83,9 +85,28 @@ const bts = await Promise.all(
     };
   }),
 );
+// Strukturierte Daten: sagt Google, dass auf dieser Seite ein Video ist (nur mit bekanntem Upload-Datum)
+const videoDaten = d.youtube ? VIDEO_DATEN[d.youtube] : undefined;
+const thumb = d.still ?? d.cover ?? d.poster;
+const jsonLd =
+  d.youtube && videoDaten && thumb
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        name: tidyTitle(d.title),
+        description: filmTeaser(film) || t.film.intro,
+        thumbnailUrl: [new URL((await responsive(thumb)).largest.url, site.url).href],
+        uploadDate: videoDaten.hochgeladen,
+        duration: videoDaten.dauer,
+        embedUrl: `https://www.youtube.com/embed/${d.youtube}`,
+        url: new URL(filmUrl(film), site.url).href,
+        inLanguage: site.lang,
+        creator: { '@type': 'Person', name: site.name, url: site.url },
+      }
+    : undefined;
 ---
 
-<BaseLayout title={d.title} textFonts={hasText ? [400] : []} description={filmTeaser(film) || t.film.intro} image={cardImage(`film/${film.id}`, filmAlt(film, 'still'))}>
+<BaseLayout title={d.title} textFonts={hasText ? [400] : []} description={filmTeaser(film) || t.film.intro} image={cardImage(`film/${film.id}`, filmAlt(film, 'still'))} jsonLd={jsonLd}>
   <article>
     <div class="g-band">
       <div class="container container--wide film">

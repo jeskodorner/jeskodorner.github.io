@@ -35,7 +35,7 @@ const jsonLd = {
 
 <BaseLayout
   textFonts={[400, 500]} title={t.about.title}
-  description={data?.lead ?? `Über ${site.name}`}
+  description={[data?.lead, `${site.name} ist Fotograf aus Berlin: Porträts, Brand-Shoots, Theater und Kurzfilme.`].filter(Boolean).join(' ')}
   image={og}
   type="profile"
   jsonLd={jsonLd}

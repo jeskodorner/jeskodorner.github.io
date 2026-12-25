@@ -14,15 +14,15 @@ portfolio:
 showExif: true
 images:
   - file: /alben/fillin-playboy-shirt/images/playboy-4-web.jpg
-    alt: Fillin Playboy-Shirt, Foto 3 – Hochformat, Juli 2026
+    alt: "Fillin Meyer im Hemd mit aufgedrucktem Oberkörper lehnt an einer blauen Tür"
     hero: false
   - file: /alben/fillin-playboy-shirt/images/playboy-3-web.jpg
-    alt: Fillin Playboy-Shirt, Foto 4 – Hochformat, Juni 2026
+    alt: "Fillin Meyer im bedruckten Hemd vor einem Waschbecken, sein Gesicht im Spiegel"
     hero: false
   - file: /alben/fillin-playboy-shirt/images/playboy-1.jpg
-    alt: "Playboy-Shirt – Fillin, Foto 3 – Querformat, Juni 2026"
+    alt: "Fillin Meyer von hinten zwischen zwei Urinalen, das Hemd mit aufgedrucktem Männerkörper"
   - file: /alben/fillin-playboy-shirt/images/playboy-2.jpg
-    alt: "Playboy-Shirt – Fillin, Foto 4 – Hochformat, Juni 2026"
+    alt: "Porträt von Fillin Meyer mit Kondom als Ohrring vor hellblauen Fliesen"
 albumRequest: false
 gross: false
 sammlung: false

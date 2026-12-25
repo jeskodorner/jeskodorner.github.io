@@ -15,10 +15,10 @@ portfolio:
 showExif: true
 images:
   - file: /alben/liv-auf-dem-dach/images/dscf5963-border.jpg
-    alt: Liv auf dem Dach, Foto 1 – quadratisch, April 2025
+    alt: "Schwarzweiß: Junge Frau sitzt barfuß auf einem Hausdach neben einem Schornstein in Berlin"
     hero: false
   - file: /alben/liv-auf-dem-dach/images/dscf5970-border.jpg
-    alt: Liv auf dem Dach, Foto 2 – quadratisch, April 2025
+    alt: "Schwarzweiß: Nahaufnahme einer jungen Frau mit großer Sonnenbrille und Leopardenoberteil"
     hero: false
 albumRequest: false
 gross: false

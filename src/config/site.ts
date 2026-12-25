@@ -8,11 +8,11 @@ export const site = {
   lang: 'de',
   ogLocale: 'de_DE',
 
-  /** Kurzer Claim: steht im Seitentitel der Startseite („Jesko Dorner – Fotografie“) und auf der Vorschaukarte.
-   *  Bis 20.11.2026 „Fotografie, Kamera und Film.“ – jetzt nur noch Fotografie */
-  claim: 'Fotografie.',
+  /** Kurzer Claim: steht im Seitentitel der Startseite („Jesko Dorner – Fotograf aus Berlin“), also bei Google und im Browser-Tab.
+   *  Bis 20.11.2026 „Fotografie, Kamera und Film.“ – danach „Fotografie.“, seit 25.12.2026 mit Berlin (für Google) */
+  claim: 'Fotograf aus Berlin',
   /** Standard-Beschreibung für Suchmaschinen */
-  description: 'Jesko Dorner – Fotograf. Portfolio, Archiv, Filme und Kontakt.',
+  description: 'Jesko Dorner, Fotograf aus Berlin: Porträts, Brand-Shoots, Reisen und Kurzfilme.',
   /** Berufsbezeichnung für strukturierte Daten (Schema.org Person) */
   jobTitle: 'Fotograf',
 
