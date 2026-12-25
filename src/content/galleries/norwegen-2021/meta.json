@@ -1,0 +1,180 @@
+{
+  "images": {
+    "dsc01485.jpg": {
+      "source": "DSC01485.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#4b5b4e",
+      "lqip": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAADQBACdASoSABgAPt1gp04opaOiKA1REBuJYwC+SBBKTbcT8JIDBt1WbTtQ96aQkAD+7q8xlWfB0Ts5JC06B+RX8YZ7+Zv3QxQZ+vCwa4Heq6CEOY9Fcz4Lp23xdwv7nW3CjURWOsjqvogwNXV5LPDk/S9hluXZJiGcW5ey8Crhiq92m1ySH4cbI+98JgKFy69vsycpqWG3UD2wMpjjmUyCOAA=",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "30mm F1.4 DC DN | Contemporary 016",
+        "aperture": 1.4,
+        "shutter": "1/640",
+        "iso": 640,
+        "focalLength": 30,
+        "date": "2021-07-24T15:47:07"
+      }
+    },
+    "dsc01496.jpg": {
+      "source": "DSC01496.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#8f877d",
+      "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASoSABgAPt1gp0yopaOiMAgBEBuJZQDKACHfq3h1bg6QXAAA/t5N4uxD0Kbehh4vtLxo4RXoZWr7PMop1nxtB9AOXGzO06pIdrtD6IUAAAA=",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "30mm F1.4 DC DN | Contemporary 016",
+        "aperture": 1.4,
+        "shutter": "1/4000",
+        "iso": 125,
+        "focalLength": 30,
+        "date": "2021-07-24T18:34:14"
+      }
+    },
+    "dsc01889.jpg": {
+      "source": "DSC01889.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#737674",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACQBACdASoSABgAPs1UoUynpKMlt/qoAPAZiWcAzYQelVtP09z0mhYDVywmSwgA/q+XM9rdnIVCw+rVEJK0AuTewDocgJAdPPkvzf1gMs7K6C3+R6442O4UycpuwbTEURf2N8bIW4AAAA==",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "30mm F1.4 DC DN | Contemporary 016",
+        "aperture": 2.2,
+        "shutter": "1/1600",
+        "iso": 100,
+        "focalLength": 30,
+        "date": "2021-07-27T12:44:27"
+      }
+    },
+    "dsc01940.jpg": {
+      "source": "DSC01940.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#51574e",
+      "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQBACdASoSABgAPt1co00opSMiMBgMARAbiWUswAAAwqXMY+ifsZNt4sAAAP7UBU/UZekVpaIkVFvJQR1v29/AAP3GtDg8M+1Vz2RlOc19I6dYAAA=",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "30mm F1.4 DC DN | Contemporary 016",
+        "aperture": 2.2,
+        "shutter": "1/1600",
+        "iso": 100,
+        "focalLength": 30,
+        "date": "2021-07-27T13:03:14"
+      }
+    },
+    "dsc02106.jpg": {
+      "source": "DSC02106.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#77787a",
+      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQBQCdASoYABIAPtlcqEyoJSQisBgMAQAbCWkAACWuZvG88vYF74N/h2iQl3oa8uYAAP6Rp4X1JcubaPxHIX00o9RmL38+kn9YCQwiV2I20Wtoh3KCDL6i1I0WSCIhfRq7QvM8AAA=",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "30mm F1.4 DC DN | Contemporary 016",
+        "aperture": 4.5,
+        "shutter": "1/1000",
+        "iso": 125,
+        "focalLength": 30,
+        "date": "2021-07-27T15:42:48"
+      }
+    },
+    "dsc02242.jpg": {
+      "source": "DSC02242.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#d2d2d2",
+      "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwAwCdASoYABAAPt1apkyopSOiMAgBEBuJaQAAVGEbRa9/2xRSW0AAAP7ql9LSmttvL5Ry/H2S4Oref2svsyXUIbCF8LvUbv0IOhg18Xr60/XMAoAEO+2O4w/cBv+awZ9AAAAA",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "E PZ 16-50mm F3.5-5.6 OSS",
+        "aperture": 3.5,
+        "shutter": "1/500",
+        "iso": 100,
+        "focalLength": 16,
+        "date": "2021-07-28T19:40:30"
+      }
+    },
+    "dsc02279.jpg": {
+      "source": "DSC02279.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#75746c",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAABQBACdASoYABIAPtlWpEyoJKOiN/VYAQAbCWUAvVgNYfMJiLlDCsSvV6sIAPzLLw+zPJa3h85iJjtM/YFXg/uDfZjzGE1KN7/GMDrr8q2OrY8YiJ0cE9fZd3jfR2irODMKYj39NpJujMEXi5ujse0W5w98LCwAAAA=",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "E PZ 16-50mm F3.5-5.6 OSS",
+        "aperture": 3.5,
+        "shutter": "1/640",
+        "iso": 100,
+        "focalLength": 16,
+        "date": "2021-07-28T20:07:55"
+      }
+    },
+    "dsc02345.jpg": {
+      "source": "DSC02345.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#5e6171",
+      "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAABwBACdASoSABgAPt1cqU6opKOjMBgIARAbiUAXyQHoLXbsZbUSrxipDBFw4AD8XIPBVolbE8kYMryBAIQjVfzhagzCfmvODmfmzTnGDSpmIWKywZ+AUh5KWGQx7/TUoajM9UfAAAA=",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "E PZ 16-50mm F3.5-5.6 OSS",
+        "aperture": 3.5,
+        "shutter": "1/60",
+        "iso": 200,
+        "focalLength": 16,
+        "date": "2021-07-28T22:24:57"
+      }
+    },
+    "dsc02420.jpg": {
+      "source": "DSC02420.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#858d9c",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABwBACdASoYABIAPtlWpEyoJKOiN/VYAQAbCWMAuwAQsZQQ/7YJwo/ft46laADgmRpN/aRWJFk9YjQuj0QvnW5VrsbSErOxY9QFqPISzmY+Ddidx1sZRIBr/7D89zCZ5CzuxqXxDhsAAA==",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "30mm F1.4 DC DN | Contemporary 016",
+        "aperture": 2,
+        "shutter": "1/4000",
+        "iso": 100,
+        "focalLength": 30,
+        "date": "2021-08-02T14:56:21"
+      }
+    },
+    "dsc02549.jpg": {
+      "source": "DSC02549.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#5d625e",
+      "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAwBACdASoSABgAPt1gp04opaOiKA1REBuJQBjPgiHCQdyZ2BOR2/eJx4AA/lLIS0+YScB/ARQyyBZT5XkPrxvyz4DbQGwv3Wr/D5catYwdm+vS1B63vEpEN42mh8GX+JrVCumzmYyDgGAAAAA=",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "E PZ 16-50mm F3.5-5.6 OSS",
+        "aperture": 3.5,
+        "shutter": "1/10",
+        "iso": 3200,
+        "focalLength": 16,
+        "date": "2021-08-03T23:21:50"
+      }
+    },
+    "dsc02872.jpg": {
+      "source": "DSC02872.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#672e32",
+      "lqip": "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAABwBQCdASoSABgAPt1eok0opSMiMBgMARAbiWwAnTKEdNAPHJ30mFfWBSrYjkBQ1RISOGmAAP2hs3XpnGT679zQ3ZVJNVgnE8Y9jhjpu7kaby+q09O/End6nA8QZMANFqB/dWQBX2wPaZzc9XTi4PT0LZKVu0rMk03S7/+9EzB1kE3FsRtuEFIHcmgjnGF7iuPGl8576ROc3tb55R7JaN0AAAA=",
+      "exif": {
+        "camera": "Sony ILCE-6000",
+        "lens": "30mm F1.4 DC DN | Contemporary 016",
+        "aperture": 1.4,
+        "shutter": "1/100",
+        "iso": 200,
+        "focalLength": 30,
+        "date": "2021-08-06T21:25:10"
+      }
+    }
+  }
+}
