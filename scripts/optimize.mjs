@@ -67,6 +67,8 @@ const missingAlt = [];
 const problems = [];
 
 for (const folder of folders) {
+  // Große Alben dürfen kleinere Fotos haben (photos.config.json → "folders"), sonst reicht der Platz bei GitHub nicht
+  const cfg = { ...config, ...config.folders?.[folder] };
   const srcDir = path.join(sourceRoot, folder);
   const targetDir = path.join(galleriesRoot, folder);
   const imagesDir = path.join(targetDir, 'images');
@@ -111,7 +113,7 @@ for (const folder of folders) {
 
     try {
       const info = await readExif(srcPath);
-      const { buffer, quality, width, height } = await renderWebVersion(srcPath, config, info);
+      const { buffer, quality, width, height } = await renderWebVersion(srcPath, cfg, info);
       await fs.writeFile(outPath, buffer);
       const { color, lqip } = await placeholder(buffer);
       meta.images[outName] = {
@@ -125,7 +127,7 @@ for (const folder of folders) {
       };
       if (info.alt || info.caption) prefill[outName] = { alt: info.alt, caption: info.caption };
       const kb = Math.round(buffer.length / 1024);
-      const warn = kb > config.targetMaxKB ? c.yellow(` (über ${config.targetMaxKB} KB)`) : '';
+      const warn = kb > cfg.targetMaxKB ? c.yellow(` (über ${cfg.targetMaxKB} KB)`) : '';
       console.log(`  ${c.green('✓')} ${file} → images/${outName} ${c.dim(`${width}×${height}, ${kb} KB, q${quality}`)}${warn}`);
       totalNew++;
     } catch (err) {

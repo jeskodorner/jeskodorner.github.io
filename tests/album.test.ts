@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parse } from 'yaml';
 import { editAlbum, readData, splitAlbum } from '../src/lib/album-yaml.ts';
-import { addToAlbum, editMeta, merge, newAlbum, readFelder, uniqueName, type Felder } from '../src/lib/album-edit.ts';
+import { addToAlbum, editMeta, merge, newAlbum, ohneFotos, readFelder, uniqueName, type Felder } from '../src/lib/album-edit.ts';
 
 const dir = new URL('../src/content/galleries/', import.meta.url);
 const albums = fs
@@ -183,6 +183,23 @@ test('Videos: hinzufügen, Position, verschieben, entfernen', () => {
   const gone = merge('berlin', b2, del, moved.text);
   assert.equal(gone.removedVideos[0]!.name, 'berlin-clip.mp4');
   assert.deepEqual((readData(gone.text) as any).videos, []);
+});
+
+test('mehrere Fotos löschen, auch das Titelbild', () => {
+  const text = get('berlin');
+  const base = readFelder(text);
+  const andere = base.items.filter((i) => i.typ === 'foto' && i.name !== base.titelbild).map((i) => i.name);
+  const weg = new Set([base.titelbild, andere[1]!, andere[2]!]);
+  const m = merge('berlin', base, ohneFotos(base, weg), text);
+  assert.deepEqual(m.konflikte, []);
+  assert.deepEqual(new Set(m.removedFotos), weg);
+  const nachher = readFelder(m.text);
+  assert.equal(nachher.items.length, base.items.length - 3);
+  assert.ok(nachher.items.some((i) => i.name === nachher.titelbild));
+  for (const name of weg) assert.ok(!m.text.includes(name), name);
+  // ohne das Titelbild bleibt es stehen, alle Fotos löschen geht nicht
+  assert.equal(ohneFotos(base, new Set([andere[0]!])).titelbild, base.titelbild);
+  assert.equal(merge('berlin', base, ohneFotos(base, new Set(base.items.map((i) => i.name))), text).konflikte.length > 0, true);
 });
 
 test('neues Album', () => {

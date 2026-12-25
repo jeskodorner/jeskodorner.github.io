@@ -16,12 +16,28 @@
       "lqip": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAACwAwCdASoYABAAPt1eqU2opSQiMAgBEBuJaQAAUh/BjoQfnfViEAD+j6CSHcDaZSx27AykbqCKlgDKaWbIecph0AAAAA==",
       "exif": {}
     },
+    "dscf1220.jpg": {
+      "source": "DSCF1220.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#919191",
+      "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACQAwCdASoYABAAPt1cpkyopSOiMAgBEBuJaQAAW9mupduwTOQAAP7x1Di1rRFFpR0lFcib16gHfsKuENVfermmY+uShKIObwNf2eHsvobTisl4wEP8ukRHSBV0R4wcDdkAAA==",
+      "exif": {}
+    },
     "dscf1227.jpg": {
       "source": "DSCF1227.jpg",
       "width": 2400,
       "height": 1600,
       "color": "#818181",
       "lqip": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAwCdASoYABAAPt1kqU2opaQiMAgBEBuJaQAAW9HWMw2tbJsFQAD+3qxE6enbUGaabAetK08GySKwiy5tNHYBljcClMJ3uNan8N4vUkawAAAA",
+      "exif": {}
+    },
+    "dscf1246.jpg": {
+      "source": "DSCF1246.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#737373",
+      "lqip": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoYABAAPt1eqU2opSQiMAgBEBuJaQAAW9A8jPs+FHy24AD+l8kQ8bxU1o8mohlFjR4uAFqIvLVL+unxbPI6xM/ie6GiJcvLpukhTWf++oqPrSCdP2xl9A4DynAAAA==",
       "exif": {}
     },
     "dscf1252.jpg": {
@@ -46,6 +62,14 @@
       "height": 1600,
       "color": "#686868",
       "lqip": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADQAwCdASoYABAAPt1kqU2opaQiMAgBEBuJaQABHtWbC5dr26rDd4AA/t/tJuWW7kesIPlbZztSexaAMEQDBEymeo9ydfyyVNDCaDJf1so3zfQZ2m8vXXZPps+3EoAA",
+      "exif": {}
+    },
+    "dscf1374.jpg": {
+      "source": "DSCF1374.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#525d54",
+      "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADwAwCdASoYABAAPt1ep00opSOiMAgBEBuJYwC7ACHOM+8BkEKInu+wAP5SmrfPD1WciUu4ispycrLmHNfHAPrNoaWXEgEgZSycspnAifxk32D3knJqW3bE6UqxKRDuMmz8xAAA",
       "exif": {}
     },
     "dscf1462.jpg": {
@@ -78,6 +102,14 @@
       "height": 1600,
       "color": "#434343",
       "lqip": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAwCdASoYABAAPt1qqU4opqQiMAgBEBuJaQAAMJoXqLrJ55bSJ6AA/Ze816b+STPL4Vn/qhyyPmItm/3al0U05IXvUZVXaLVDfjN8XoybAAAA",
+      "exif": {}
+    },
+    "dscf1556.jpg": {
+      "source": "DSCF1556.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#595959",
+      "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAACQAwCdASoYABAAPt1cpkyopSOiMAgBEBuJaQAAKoAhrmOdUxssAP7pI/KDd/4zmRa/vmPXbR5oFxH2y0Lp9Scx4Zq+nIe68zoN94wG4hu9OG41fBxB2z+iNje3MIaAAAA=",
       "exif": {}
     }
   }

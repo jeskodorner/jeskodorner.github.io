@@ -326,6 +326,7 @@ Einstellungen stehen in `photos.config.json`:
 | Feld | Bedeutung |
 |---|---|
 | `maxEdge` | lange Kante in Pixeln (Standard 2400) |
+| `folders` | eigene Werte für einzelne Alben; `flossenengel` (261 Fotos) nur 1600 px, sonst reicht das 1-GB-Limit von GitHub Pages nicht |
 | `jpegQuality` / `minJpegQuality` / `targetMaxKB` | Qualität und Zielgröße |
 | `keepGps` | `true` = GPS bleibt in den Web-Versionen (Standard: `false`) |
 | `watermark.enabled` | Wasserzeichen an oder aus |
@@ -1193,6 +1194,8 @@ Archiv und Film. Jedes Speichern ist ein Commit auf `main` (`src/data/layouts/<A
   Videos mit `src/scripts/medien/video.ts` (MP4, höchstens 40 MB). Kein Aufnahmeort, nie das Original. Alles kommt in
   einem Commit an: `images/`, `meta.json`, `index.md`, `public/videos/<name>.mp4`, Standbild
   `src/assets/videos/<name>.jpg`. Neue Alben sind immer öffentlich; private legt man im CMS an.
+- **Fotos löschen** (`src/scripts/gestalten/loeschen.ts`): Raster aller Fotos, antippen markiert, ein Commit löscht alle
+  markierten aus `index.md`, `images/` und `meta.json`. Kachel gewählt → „Foto löschen …“ öffnet das Raster mit Markierung.
 - **Album-Einstellungen:** Portfolio, Titel, Beschreibung, Datum, Themen, Titelbild mit Ausschnitt, Reihenfolge,
   Beschreibungen, Entfernen. Die `index.md` wird beim Speichern frisch gelesen; nur die selbst geänderten Zeilen werden
   neu geschrieben (`src/lib/album-yaml.ts`). Hat das CMS dasselbe Feld geändert, wird gemeldet statt überschrieben. Die

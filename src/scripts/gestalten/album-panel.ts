@@ -11,10 +11,11 @@ import { editorApi } from './editor';
 import { getToken } from './github';
 import type { Foto } from './model';
 
+export type EditorAlbum = ReturnType<typeof editorApi.albums>[number];
 const dir = (folder: string) => `src/content/galleries/${folder}`;
 let ui: ReturnType<typeof dialog> | undefined;
 
-const current = () => {
+export const current = (): EditorAlbum | undefined => {
   const a = editorApi.album();
   return a ? editorApi.albums().find((x) => x.folder === a.folder) : undefined;
 };
@@ -24,25 +25,82 @@ open.hidden = true;
 document.getElementById('ge-slot-album')!.append(open);
 editorApi.onAlbum(() => (open.hidden = !current()));
 
-async function show() {
+/** Das offene Album frisch von GitHub lesen; ohne Schlüssel erst danach fragen und dann `again` */
+export async function ladeAlbum(again: () => void): Promise<{ album: EditorAlbum; base: Felder; token: string } | undefined> {
   const album = current();
   if (!album) return;
   const token = getToken();
   if (!token) {
-    editorApi.say('Für die Album-Einstellungen fehlt noch der GitHub-Schlüssel.', 'err');
-    return editorApi.openKey(() => void show());
+    editorApi.say('Dafür fehlt noch der GitHub-Schlüssel.', 'err');
+    editorApi.openKey(again);
+    return;
   }
-  editorApi.say('Lade die Einstellungen von GitHub …');
-  let base: Felder;
+  editorApi.say('Lade das Album von GitHub …');
   try {
     const text = await connect(token).read(`${dir(album.folder)}/index.md`);
     if (text === null) throw new SaveError('Dieses Album gibt es auf GitHub nicht (mehr).');
-    base = readFelder(text);
+    editorApi.say('');
+    return { album, base: readFelder(text), token };
   } catch (err) {
-    return editorApi.say((err as Error).message, 'err', true);
+    editorApi.say((err as Error).message, 'err', true);
   }
-  editorApi.say('');
-  form(album, base, token);
+}
+
+async function show() {
+  const got = await ladeAlbum(() => void show());
+  if (got) form(got.album, got.base, got.token);
+}
+
+/** Eigene Änderungen auf den frischen Stand von GitHub übertragen, in einem Commit speichern und im Editor zeigen */
+export async function speichereAlbum(token: string, album: EditorAlbum, base: Felder, mine: Felder, message: string) {
+  const repo = connect(token);
+  const folder = album.folder;
+  const photos = new Map(album.fotos.map((f) => [f.bild, f]));
+  const videos = new Map(album.videos.map((f) => [f.bild, f]));
+  let result = '';
+  await repo.commit(message, async (head) => {
+    const theirs = await repo.read(`${dir(folder)}/index.md`, head);
+    if (theirs === null) throw new SaveError('Dieses Album gibt es auf GitHub nicht mehr.');
+    const m = merge(folder, base, mine, theirs);
+    if (m.konflikte.length) {
+      throw new SaveError(
+        `Nicht gespeichert: Inzwischen wurde auch anderswo (z. B. im CMS) geändert: ${m.konflikte.join(', ')}. Bitte schließen, neu öffnen und noch einmal ändern.`,
+      );
+    }
+    result = m.text;
+    const entries: Entry[] = [{ path: `${dir(folder)}/index.md`, text: m.text }];
+    if (m.removedFotos.length) {
+      const have = new Set((await repo.list(`${dir(folder)}/images`, head)).map((f) => f.name));
+      for (const name of m.removedFotos) if (have.has(name)) entries.push({ path: `${dir(folder)}/images/${name}`, sha: null });
+      const meta = await repo.read(`${dir(folder)}/meta.json`, head);
+      if (meta !== null) entries.push({ path: `${dir(folder)}/meta.json`, text: editMeta(meta, {}, m.removedFotos) });
+    }
+    if (m.removedVideos.length) {
+      const keep = String(readData(m.text).mappeVideo ?? '');
+      for (const [path, name] of [['public/videos', 'name'], ['src/assets/videos', 'poster']] as const) {
+        const have = new Set((await repo.list(path, head)).map((f) => f.name));
+        for (const v of m.removedVideos) {
+          const file = v[name];
+          if (file && v.name !== keep && have.has(file)) entries.push({ path: `${path}/${file}`, sha: null });
+        }
+      }
+    }
+    return entries;
+  });
+  const now = readFelder(result);
+  const fotos = now.items.flatMap((i): Foto[] => {
+    const f = i.typ === 'foto' ? photos.get(i.name) : undefined;
+    return f ? [f] : [];
+  });
+  const mappeVideo = String(readData(result).mappeVideo ?? '');
+  const kachel = [...new Set([mappeVideo, ...now.items.flatMap((i) => (i.typ === 'video' && i.portfolio ? [i.name] : []))])];
+  const left = now.items.flatMap((i) => (i.typ === 'video' && videos.has(i.name) ? [videos.get(i.name)!] : []));
+  editorApi.updateAlbum(folder, {
+    titel: now.title.replace(/\s*\n\s*/g, ' ').trim(),
+    portfolio: now.zeigen,
+    fotos: [...fotos, ...kachel.flatMap((n) => videos.get(n) ?? album.fotos.find((f) => f.bild === n) ?? [])],
+    videos: left,
+  });
 }
 
 /** Ausschnitt „x;y“ (-5 … 5) ↔ Prozent */
@@ -54,7 +112,7 @@ const toPercent = (fokus: string): [number, number] | null => {
 };
 const fromPercent = (x: number, y: number) => `${Math.round(x - 50) / 10};${Math.round(50 - y) / 10}`;
 
-function form(album: NonNullable<ReturnType<typeof current>>, base: Felder, token: string) {
+function form(album: EditorAlbum, base: Felder, token: string) {
   ui?.node.remove();
   const d = (ui = dialog('ge-album-dialog', 'Album-Einstellungen'));
   const mine: Felder = structuredClone(base);
@@ -222,57 +280,12 @@ function form(album: NonNullable<ReturnType<typeof current>>, base: Felder, toke
     if (problem) return d.say(problem, 'err');
     saving = save.disabled = true;
     d.say('Speichere …');
-    const repo = connect(token);
-    const folder = album.folder;
-    let result = '';
     try {
-      await repo.commit(`Album „${mine.title.replace(/\s+/g, ' ').trim()}“: Einstellungen (Editor)`, async (head) => {
-        const theirs = await repo.read(`${dir(folder)}/index.md`, head);
-        if (theirs === null) throw new SaveError('Dieses Album gibt es auf GitHub nicht mehr.');
-        const m = merge(folder, base, mine, theirs);
-        if (m.konflikte.length) {
-          throw new SaveError(
-            `Nicht gespeichert: Inzwischen wurde auch anderswo (z. B. im CMS) geändert: ${m.konflikte.join(', ')}. Bitte schließen, neu öffnen und noch einmal ändern.`,
-          );
-        }
-        result = m.text;
-        const entries: Entry[] = [{ path: `${dir(folder)}/index.md`, text: m.text }];
-        if (m.removedFotos.length) {
-          const have = new Set((await repo.list(`${dir(folder)}/images`, head)).map((f) => f.name));
-          for (const name of m.removedFotos) if (have.has(name)) entries.push({ path: `${dir(folder)}/images/${name}`, sha: null });
-          const meta = await repo.read(`${dir(folder)}/meta.json`, head);
-          if (meta !== null) entries.push({ path: `${dir(folder)}/meta.json`, text: editMeta(meta, {}, m.removedFotos) });
-        }
-        if (m.removedVideos.length) {
-          const keep = String(readData(m.text).mappeVideo ?? '');
-          for (const [path, name] of [['public/videos', 'name'], ['src/assets/videos', 'poster']] as const) {
-            const have = new Set((await repo.list(path, head)).map((f) => f.name));
-            for (const v of m.removedVideos) {
-              const file = v[name];
-              if (file && v.name !== keep && have.has(file)) entries.push({ path: `${path}/${file}`, sha: null });
-            }
-          }
-        }
-        return entries;
-      });
+      await speichereAlbum(token, album, base, mine, `Album „${mine.title.replace(/\s+/g, ' ').trim()}“: Einstellungen (Editor)`);
     } catch (err) {
       saving = save.disabled = false;
       return d.say((err as Error).message, 'err');
     }
-    const now = readFelder(result);
-    const fotos = now.items.flatMap((i): Foto[] => {
-      const f = i.typ === 'foto' ? photos.get(i.name) : undefined;
-      return f ? [f] : [];
-    });
-    const mappeVideo = String(readData(result).mappeVideo ?? '');
-    const kachel = [...new Set([mappeVideo, ...now.items.flatMap((i) => (i.typ === 'video' && i.portfolio ? [i.name] : []))])];
-    const left = now.items.flatMap((i) => (i.typ === 'video' && videos.has(i.name) ? [videos.get(i.name)!] : []));
-    editorApi.updateAlbum(folder, {
-      titel: now.title.replace(/\s*\n\s*/g, ' ').trim(),
-      portfolio: now.zeigen,
-      fotos: [...fotos, ...kachel.flatMap((n) => videos.get(n) ?? album.fotos.find((f) => f.bild === n) ?? [])],
-      videos: left,
-    });
     d.node.close();
     editorApi.say('Gespeichert. In etwa 3–5 Minuten ist es auf der Website zu sehen.', 'ok', true);
   }

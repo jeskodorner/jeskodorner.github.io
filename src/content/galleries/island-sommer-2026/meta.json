@@ -1,5 +1,149 @@
 {
   "images": {
+    "img-4083.jpg": {
+      "source": "IMG_4083.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#706d54",
+      "lqip": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABQBQCdASoSABgAPt1ep04opSMiMBgIARAbiUAYG4I//3/bzZe+BxO9bcHVNXfYYkQJ8AAA9r9UWvEwM6J65DahKHqFmDrwcyHRyoqffTXlCmhL4lS5MQkGzbaQEkSlrmbFrnMTqMgx44y+vcKY1I84nhb6pjcbgK1T7hbhTtedsGHRax0U/0sa33bpdCuy9GioN+8AxbDUo8aRkigAAA==",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 5.1mm f/1.6",
+        "aperture": 1.6,
+        "shutter": "1/430",
+        "iso": 50,
+        "focalLength": 5,
+        "date": "2026-08-12T17:19:42"
+      }
+    },
+    "img-4228.jpg": {
+      "source": "IMG_4228.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#72726b",
+      "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAQBQCdASoYABIAPt1cpE0opSMiMBgMARAbiWUAs4ARDNjVb1+N8EJOAFpjViBgKYoAAP619tUZBMMheRDVZExoYit5cQVqKUiwsKAbgo6yFcDURdhmcbx1P8+PMiyc4yKpejlAQZpsnJfcRfkqrQysuQmVlGloHba5hWxOuaOIM+vASAA=",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 5.1mm f/1.6",
+        "aperture": 1.6,
+        "shutter": "1/3700",
+        "iso": 50,
+        "focalLength": 5,
+        "date": "2026-08-15T15:55:39"
+      }
+    },
+    "img-4283.jpg": {
+      "source": "IMG_4283.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#647577",
+      "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAQBQCdASoSABgAPt1kqk+opaOiKAqpEBuJZQCdMw6BCcosrOhUvyISP6uSBFcR6i/AAP6vxFAgYU+LpwBkJ1y+EFEYbN9FY8AHTQM89k9fQZzRSS85STL+CD9rL6HA71WvTkfhz3Fdj8SrznKWBPqPuwJu7rjJeD3iJWMf4hkR6/8FzDSEyQAA",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 1.54mm f/2.4",
+        "aperture": 2.4,
+        "shutter": "1/1800",
+        "iso": 32,
+        "focalLength": 2,
+        "date": "2026-08-16T12:18:02"
+      }
+    },
+    "img-4324.jpg": {
+      "source": "IMG_4324.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#788287",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQBACdASoYABIAPt1aqE6opKOiMBgIARAbiWMAzNALnMIYbnUI3r9PoJbzbUZoYAD82H4OL9swwhQjB+LiBLq6GS9A4ILTt8t9XNxB8a4ZRzP72i1qDidvL81Gqzfu+yi9JZYJV5AAAA==",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 5.1mm f/1.6",
+        "aperture": 1.6,
+        "shutter": "1/4900",
+        "iso": 50,
+        "focalLength": 5,
+        "date": "2026-08-16T14:46:27"
+      }
+    },
+    "img-4355.jpg": {
+      "source": "IMG_4355.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#79848a",
+      "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADwBACdASoYABIAPtlaqEyoJSQiMBgMAQAbCWUAsR9kAVfRTzYLxzPcfyYGjZ/yeQAA/sXI0RbliU0Z2EfoR5kJaHmFQ3KTdvv4dgg0gbyUOW0SyBOKHFiX/tO2OgGUnhxvVPa4Eeo0bj7+j8CdgxGxFhfGuih3vIMWo6BvFKyalIDmAAA=",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 5.1mm f/1.6",
+        "aperture": 1.6,
+        "shutter": "1/3200",
+        "iso": 50,
+        "focalLength": 5,
+        "date": "2026-08-16T14:57:33"
+      }
+    },
+    "img-4509.jpg": {
+      "source": "IMG_4509.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#929489",
+      "lqip": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAACwBACdASoSABgAPt1ip02opaOiMBgIARAbiWMAnQAQ6VjpripNxHtHkZRxYIEwAP7vwpoov2E+ErX18RTkzZMTftkPvbkbj7QUKFIVSTAU2q1ldrdQal3NMHd1Sg3M+REZ3O6If1zhq+l8GS1qbwwNG765eXM/7lo56TsAAAA=",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 5.1mm f/1.6",
+        "aperture": 1.6,
+        "shutter": "1/2500",
+        "iso": 50,
+        "focalLength": 5,
+        "date": "2026-08-19T14:03:01"
+      }
+    },
+    "img-4562.jpg": {
+      "source": "IMG_4562.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#7a837e",
+      "lqip": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABQBQCdASoYABIAPt1gpUyopiOiMBgMARAbiWIArkuOgL3F4LXdcDylQWNo4OstKIfP6AAA/pLjyrmWbG+Kz9mHj5Sfn065KsujNeYj6DRwpQY4yIzT23QovoRTl6IV9M5pqquXs0tfuhiCFansiucIv+veUpbvVJaqTEpctf7MPbEN8GHgAAAA",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 1.54mm f/2.4",
+        "aperture": 2.4,
+        "shutter": "1/1000",
+        "iso": 32,
+        "focalLength": 2,
+        "date": "2026-08-21T09:31:36"
+      }
+    },
+    "img-4588.jpg": {
+      "source": "IMG_4588.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#a7a7a7",
+      "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAACwBACdASoYABIAPt1ipk6opaMiKA1REBuJaQAALmnWUeZGkyJYqQNuBCQf4ogAAP7q6blbJk7Huqywb2XYGZF3FoNvAxQnQ6gg5Z7+Wbbmkb8dGi1cG+eKVf+fLYUclD6jRw5HkJdZLN8WLRfRZcrNVqEPgUJfAAA=",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 5.1mm f/1.6",
+        "aperture": 1.6,
+        "shutter": "1/350",
+        "iso": 50,
+        "focalLength": 5,
+        "date": "2026-08-22T14:46:48"
+      }
+    },
+    "img-4623.jpg": {
+      "source": "IMG_4623.jpg",
+      "width": 2400,
+      "height": 1800,
+      "color": "#989898",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwBACdASoYABIAPt1ep0yopSOiMAgBEBuJaQAAW61Jvn7qqQRAFNBs8HES9bjgAP7no/CqapS5qpOM3iYp7NFQgJbY4BVcvZWBsP7BMoKUbLhAxUngCp7kaBCYR2aueuj00mmv6gAAAA==",
+      "exif": {
+        "camera": "Apple iPhone 13",
+        "lens": "iPhone 13 back camera 5.1mm f/1.6",
+        "aperture": 1.6,
+        "shutter": "1/90",
+        "iso": 125,
+        "focalLength": 5,
+        "date": "2026-08-22T18:35:10"
+      }
+    },
     "island-pics00171767.jpg": {
       "source": "Island Pics00171767.jpg",
       "width": 2400,

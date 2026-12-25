@@ -997,7 +997,8 @@ function renderSide() {
       'Pfeiltasten: 1 Schritt verschieben, mit Umschalt 10. Mit Alt: Größe ändern (mit Alt und Umschalt um 10). 120 Schritte sind die volle Breite.',
       'Ausschnitt ändern: Alt-Taste gedrückt halten und ziehen, oder oben „Ausschnitt verschieben“ einschalten.',
       'Tauschen: Kachel auf eine andere Kachel ziehen. Ein Foto aus der Leiste auf eine Kachel ziehen ersetzt deren Foto; eine Kachel auf einen Fotokreisel ziehen legt das Foto in den Kreisel.',
-      'Entfernen: Kachel anklicken und Entf drücken, oder das × auf der Kachel.',
+      'Aus dem Layout nehmen: Kachel anklicken und Entf drücken, oder das × auf der Kachel. Das Foto bleibt im Album.',
+      'Ganz löschen: oben rechts „Fotos löschen“, dort beliebig viele Fotos markieren.',
       'Fotokreisel: oben „+ Fotokreisel“, Kachel anklicken, dann Fotos hineinziehen oder anklicken.',
       '⌘Z nimmt den letzten Schritt zurück.',
     ])
@@ -1147,7 +1148,9 @@ function renderSide() {
   shape.append(select);
   side.append(shape);
   side.append(btn(t.fest ? 'Sperre lösen' : 'Sperren', () => change(() => (t.fest = !t.fest || undefined))));
-  if (!t.fest && !isArchiv()) side.append(btn('Entfernen', removeSelection));
+  if (!t.fest && !isArchiv()) side.append(btn(album?.page ? 'Entfernen' : 'Aus dem Layout nehmen', removeSelection));
+  // Ganz aus dem Album löschen: das macht loeschen.ts, das Foto ist dort schon markiert
+  if (!album?.page && !isKreisel(t) && !t.video) side.append(btn('Foto löschen …', () => document.dispatchEvent(new CustomEvent('ge-loeschen', { detail: t.bild }))));
   if (!t.fest && !isKreisel(t) && t.eigen) side.append(btn('Wieder automatisch', removeSelection));
 }
 

@@ -335,6 +335,7 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
       import '../scripts/gestalten/gate';
       import '../scripts/gestalten/editor';
       import '../scripts/gestalten/album-panel';
+      import '../scripts/gestalten/loeschen';
       import '../scripts/gestalten/upload';
     </script>
   </body>
@@ -1413,6 +1414,9 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
   .ge-album-open {
     width: 100%;
   }
+  .ge-album-open + .ge-album-open {
+    margin-top: 0.4rem;
+  }
   .ge-album-open[hidden] {
     display: none;
   }
@@ -1559,6 +1563,51 @@ const json = JSON.stringify({ built, alben, seiten }).replace(/</g, '\\u003c');
     place-items: center;
     color: var(--ink-soft);
     font-size: 0.8rem;
+  }
+  /* Fotos löschen: Raster zum Markieren */
+  #ge-loeschen-dialog .ge-btn {
+    flex: none;
+  }
+  .ge-body .ge-weg {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 0.4rem;
+  }
+  .ge-body .ge-weg-item {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: var(--wall-3);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .ge-weg-item img,
+  .ge-weg-item .ge-item-empty {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: grid;
+  }
+  .ge-weg-item[aria-pressed='true'] img {
+    opacity: 0.35;
+  }
+  .ge-weg-item[aria-pressed='true']::after {
+    content: '×';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 3px solid var(--orange);
+    border-radius: 4px;
+    color: var(--orange);
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+  .ge-weg-item:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -5px;
   }
   .ge-item-main {
     display: grid;

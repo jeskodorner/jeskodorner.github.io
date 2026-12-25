@@ -5,6 +5,9 @@
   "jpegQuality": 82,
   "minJpegQuality": 68,
   "targetMaxKB": 600,
+  "folders": {
+    "flossenengel": { "maxEdge": 1600, "targetMaxKB": 300 }
+  },
   "keepGps": false,
   "copyright": "© Jesko Dorner",
   "artist": "Jesko Dorner",

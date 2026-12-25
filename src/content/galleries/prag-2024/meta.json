@@ -1,0 +1,68 @@
+{
+  "images": {
+    "dscf8374.jpg": {
+      "source": "DSCF8374.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#283e56",
+      "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASoYABAAPt1ap0yopSOiMAgBEBuJZACdACICTWrrYvhsjHbQAPyKZHZvQkl64iQ8Fty8f9WbiyRiknBke+3u74+RKKpOhQQpybs2iCSrqGaO9bZYYY6t9hsAAAA=",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF35mmF1.4 R",
+        "aperture": 1.4,
+        "shutter": "1/50",
+        "iso": 2000,
+        "focalLength": 35,
+        "date": "2024-04-04T20:03:41"
+      }
+    },
+    "dscf8377.jpg": {
+      "source": "DSCF8377.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#2f4e6e",
+      "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAADQAwCdASoYABAAPt1cpkyopSOiMAgBEBuJZgCdOUAAkwdnArQyHEQA/qicYHI2eTm127Tx6mYgEvgdGjr17LZXzt82QS+H+mk8FnZi+kzJzsQ7gSwjiLTtmd/J1p586B7GBzAA",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF35mmF1.4 R",
+        "aperture": 1.4,
+        "shutter": "1/100",
+        "iso": 3200,
+        "focalLength": 35,
+        "date": "2024-04-04T20:05:46"
+      }
+    },
+    "dscf8419.jpg": {
+      "source": "DSCF8419.jpg",
+      "width": 1800,
+      "height": 2400,
+      "color": "#3e3a37",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAABwBACdASoSABgAPtFQo0yoJKMiN/qoAQAaCWcAzNAh8PLvZ+WKA6cZZODwAAD+8qqJHPe6mSfayQC7AYGXWz85/1/9YcUuAUGDiag2r2zYsF/zmT6AY26dypjLoKtiGqEcj2PGD0AAAA==",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF35mmF1.4 R",
+        "aperture": 1.4,
+        "shutter": "1/50",
+        "iso": 800,
+        "focalLength": 35,
+        "date": "2024-04-04T20:16:14"
+      }
+    },
+    "dscf8674.jpg": {
+      "source": "DSCF8674.jpg",
+      "width": 2400,
+      "height": 1600,
+      "color": "#919191",
+      "lqip": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoYABAAPt1cpkyopSOiMAgBEBuJaQAAXKPc96fuLJhB94AA/u4c7l7fgdv+4hcueOxDlh/YSE9KdHQTv+9Lpgm7XrqyPdwllOxs2Tw1fmQSyzlZMZdGt7eTO4sEox+57gAAAA==",
+      "exif": {
+        "camera": "Fujifilm X-T3",
+        "lens": "XF35mmF1.4 R",
+        "aperture": 1.4,
+        "shutter": "1/28000",
+        "iso": 320,
+        "focalLength": 35,
+        "date": "2024-04-05T16:17:38"
+      }
+    }
+  }
+}

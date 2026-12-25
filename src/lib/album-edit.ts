@@ -90,6 +90,13 @@ export function readFelder(text: string): Felder {
   };
 }
 
+/** Kopie ohne diese Fotos; war das Titelbild dabei, übernimmt das erste übrige Foto */
+export function ohneFotos(f: Felder, weg: ReadonlySet<string>): Felder {
+  const items = f.items.filter((i) => i.typ !== 'foto' || !weg.has(i.name));
+  if (!weg.has(f.titelbild)) return { ...f, items };
+  return { ...f, items, titelbild: items.find((i) => i.typ === 'foto')?.name ?? '', fokus: '' };
+}
+
 export function pruefen(f: Felder): string | null {
   if (!f.title.trim()) return 'Der Titel fehlt.';
   if (f.description.length > 300) return `Die Beschreibung ist zu lang (${f.description.length} von 300 Zeichen).`;
