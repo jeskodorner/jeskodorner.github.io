@@ -13,4 +13,4 @@ Vier Kurzfilme, zwei Wochen und viele tolle Menschen: „Kopfkino im Dauerlauf�
 
 Dahinter steht die Idee, dass wir alle ungemein viel können und noch mehr lernen wollen. Am Set übernimmt deshalb jeder die Rolle, die er oder sie gerne lernen möchte, und alle helfen allen.
 
-Vorgestellt haben wir das Ganze bei einem Kino-Screening mit Q&A.
+Vorgestellt haben wir das Ganze an drei Abenden im Kino, jeweils als Screening mit Q&A.
