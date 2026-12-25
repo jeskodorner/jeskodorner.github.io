@@ -112,6 +112,11 @@
       }
     ]
   },
+  "flossenengel": {
+    "slug": "flossenengel",
+    "visibility": "public",
+    "frueher": []
+  },
   "fusion-2025-keramik-julia-bulik": {
     "slug": "fusion-2025-keramik-von-julia-bulik",
     "visibility": "public",
@@ -257,8 +262,18 @@
       }
     ]
   },
+  "marseille-2025": {
+    "slug": "marseille-2025",
+    "visibility": "public",
+    "frueher": []
+  },
   "menschen": {
     "slug": "menschen",
+    "visibility": "public",
+    "frueher": []
+  },
+  "norwegen-2021": {
+    "slug": "norwegen-2021",
     "visibility": "public",
     "frueher": []
   },
@@ -276,6 +291,11 @@
         "visibility": "public"
       }
     ]
+  },
+  "prag-2024": {
+    "slug": "prag-2024",
+    "visibility": "public",
+    "frueher": []
   },
   "pyrenaeen-2024": {
     "slug": "pyrenaeen-2024",
