@@ -7,3 +7,4 @@ stillAlt: Frau in heller Jacke von hinten vor einer Backsteinfassade, weiter hin
 color: orange
 order: -1
 ---
+An einem Nachmittag für den Filmkurs an unserer Schule entstanden, mit viel Spontanität. Der Schnitt ist von mir.
