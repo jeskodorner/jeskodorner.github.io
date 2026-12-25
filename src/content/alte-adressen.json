@@ -403,6 +403,11 @@
       }
     ]
   },
+  "videogalerie": {
+    "slug": "videogalerie",
+    "visibility": "public",
+    "frueher": []
+  },
   "weye-bags": {
     "slug": "weye-bags",
     "visibility": "public",
