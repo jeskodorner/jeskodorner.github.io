@@ -291,6 +291,13 @@ content:
         pattern:
           regex: "^([A-Za-z0-9_-]{11}|.*(youtu\\.be/|[?&]v=|/shorts/|/embed/|/live/)[A-Za-z0-9_-]{11}.*)?$"
           message: Kein YouTube-Link erkannt, z. B. https://youtu.be/abc123XYZ_-
+      - name: vimeo
+        label: Vimeo-Link (statt YouTube, optional)
+        type: string
+        description: Zum Beispiel https://vimeo.com/123456789 – nur ausfüllen, wenn kein YouTube-Link drinsteht.
+        pattern:
+          regex: "^((https?://)?(www\\.|player\\.)?vimeo\\.com/(video/)?[0-9]+.*)?$"
+          message: Kein Vimeo-Link erkannt, z. B. https://vimeo.com/123456789
       - name: youtubeArt
         label: Das YouTube-Video ist …
         type: select

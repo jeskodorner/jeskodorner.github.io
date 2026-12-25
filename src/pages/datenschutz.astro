@@ -12,6 +12,7 @@ const analytics = Boolean(site.analytics.goatcounter);
 const form = Boolean(site.contactForm.endpoint);
 const hq = Boolean(site.hqAlbums.baseUrl);
 const youtube = (await getCollection('films')).some((f) => f.data.youtube);
+const vimeo = (await getCollection('films')).some((f) => f.data.vimeo && !f.data.youtube);
 const downloads = (await getCollection('galleries')).some((g) => g.data.downloadUrl);
 ---
 
@@ -84,6 +85,23 @@ const downloads = (await getCollection('galleries')).some((g) => g.data.download
   }
 
   {
+    vimeo && (
+      <>
+        <h2 id="vimeo">Vimeo-Videos</h2>
+        <p>
+          Einzelne Filme sind über Vimeo (Vimeo.com, Inc., USA) eingebettet. Auch sie werden erst geladen, wenn du auf „Abspielen“
+          klickst. Dabei werden Daten wie deine IP-Adresse an Vimeo übertragen, auch in die USA, und Vimeo kann technisch nötige
+          Cookies setzen, zum Beispiel für eine Sicherheitsabfrage. Rechtsgrundlage ist deine Einwilligung durch den Klick
+          (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG), sie gilt nur für dieses eine Video.
+          <a href="https://vimeo.com/privacy" rel="noopener noreferrer">
+            Datenschutzerklärung von Vimeo
+          </a>
+        </p>
+      </>
+    )
+  }
+
+  {
     hq && (
       <>
         <h2 id="hq-album">HQ-Alben</h2>
@@ -110,7 +128,7 @@ const downloads = (await getCollection('galleries')).some((g) => g.data.download
 
   <h2>Links zu anderen Seiten</h2>
   <p>
-    Links zu Instagram, YouTube, WhatsApp (Teilen){downloads ? ' und zu Download-Anbietern' : ''} sind einfache Links. Erst wenn du
+    Links zu Instagram, YouTube{vimeo ? ', Vimeo' : ''}, WhatsApp (Teilen){downloads ? ' und zu Download-Anbietern' : ''} sind einfache Links. Erst wenn du
     sie anklickst, verarbeiten die jeweiligen Anbieter Daten nach ihren eigenen Datenschutzerklärungen.
   </p>
 

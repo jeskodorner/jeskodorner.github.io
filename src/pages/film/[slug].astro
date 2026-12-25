@@ -62,7 +62,7 @@ const vid = d.video ? videoInfo(d.video) : undefined;
 const ratio = vid ? vid.width / vid.height : 16 / 9;
 const isTrailer = Boolean(d.youtube) && d.youtubeArt === 'trailer';
 // Ohne Video und ohne YouTube steht das Plakat (Hochformat) an der Stelle des Players, sonst das Standbild
-const posterOnly = !d.video && !d.youtube && Boolean(d.poster);
+const posterOnly = !d.video && !d.youtube && !d.vimeo && Boolean(d.poster);
 // Fotos vom Dreh: Daten für die Großansicht (wie in den Alben, src/scripts/lightbox.ts)
 const bts = await Promise.all(
   d.bts.map(async (entry, i) => {
@@ -86,19 +86,21 @@ const bts = await Promise.all(
   }),
 );
 // Strukturierte Daten: sagt Google, dass auf dieser Seite ein Video ist (nur mit bekanntem Upload-Datum)
-const videoDaten = d.youtube ? VIDEO_DATEN[d.youtube] : undefined;
+const videoId = d.youtube ?? d.vimeo;
+const videoDaten = videoId ? VIDEO_DATEN[videoId] : undefined;
+const metaText = filmTeaser(film) || `„${tidyTitle(d.title)}“, ein Film von ${site.name}, Fotograf aus Berlin.`;
 const thumb = d.still ?? d.cover ?? d.poster;
 const jsonLd =
-  d.youtube && videoDaten && thumb
+  videoDaten && thumb
     ? {
         '@context': 'https://schema.org',
         '@type': 'VideoObject',
         name: tidyTitle(d.title),
-        description: filmTeaser(film) || t.film.intro,
+        description: metaText,
         thumbnailUrl: [new URL((await responsive(thumb)).largest.url, site.url).href],
         uploadDate: videoDaten.hochgeladen,
         duration: videoDaten.dauer,
-        embedUrl: `https://www.youtube.com/embed/${d.youtube}`,
+        embedUrl: d.youtube ? `https://www.youtube.com/embed/${d.youtube}` : `https://player.vimeo.com/video/${d.vimeo!.replace('/', '?h=')}`,
         url: new URL(filmUrl(film), site.url).href,
         inLanguage: site.lang,
         creator: { '@type': 'Person', name: site.name, url: site.url },
@@ -106,7 +108,7 @@ const jsonLd =
     : undefined;
 ---
 
-<BaseLayout title={d.title} textFonts={hasText ? [400] : []} description={filmTeaser(film) || t.film.intro} image={cardImage(`film/${film.id}`, filmAlt(film, 'still'))} jsonLd={jsonLd}>
+<BaseLayout title={d.title} textFonts={hasText ? [400] : []} description={metaText} image={cardImage(`film/${film.id}`, filmAlt(film, 'still'))} jsonLd={jsonLd}>
   <article>
     <div class="g-band">
       <div class="container container--wide film">
@@ -144,6 +146,8 @@ const jsonLd =
               <LoopVideo file={d.video} poster={d.still} alt={`Film „${d.title}“, ohne Ton, läuft in Schleife`} class="still" />
             ) : d.youtube ? (
               <YouTube id={d.youtube} title={isTrailer ? `${d.title} (${t.film.trailer})` : d.title} still={d.still} stillAlt={filmAlt(film, 'still')} color={d.color} eager sizes={playerSizes} />
+            ) : d.vimeo ? (
+              <YouTube anbieter="vimeo" id={d.vimeo} title={d.title} still={d.still} stillAlt={filmAlt(film, 'still')} color={d.color} eager sizes={playerSizes} />
             ) : (
               <>
                 {posterOnly && d.poster && (

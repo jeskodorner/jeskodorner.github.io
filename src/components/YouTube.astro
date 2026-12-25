@@ -1,6 +1,6 @@
 ---
 /**
- * Datensparsames YouTube-Video (Zwei-Klick-Lösung):
+ * Datensparsames YouTube- oder Vimeo-Video (Zwei-Klick-Lösung; Vimeo seit 25.12.2026 mit `anbieter="vimeo"`):
  * - Beim Seitenaufruf wird NICHTS von YouTube/Google geladen (keine Cookies, keine Verbindung).
  * - Erst beim Klick auf „Abspielen“ wird der Player von www.youtube.com eingebettet (seit 23.12.2026; vorher
  *   youtube-nocookie.com – dort sah YouTube die Google-Anmeldung nicht und zeigte nur die Bot-Abfrage).
@@ -18,6 +18,8 @@ import type { RoomColor } from '../lib/galleries';
 
 export interface Props {
   id: string;
+  /** Woher das Video kommt; bei Vimeo ist `id` „123“ oder (nicht gelistet) „123/abc“ */
+  anbieter?: 'youtube' | 'vimeo';
   title: string;
   still?: ImageMetadata;
   stillAlt?: string;
@@ -28,12 +30,19 @@ export interface Props {
   sizes?: string;
 }
 
-const { id, title, still, stillAlt, color = 'green', eager = false, sizes = '(min-width: 1000px) 48vw, 100vw' } = Astro.props;
-const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+const { id, anbieter = 'youtube', title, still, stillAlt, color = 'green', eager = false, sizes = '(min-width: 1000px) 48vw, 100vw' } = Astro.props;
+const name = anbieter === 'vimeo' ? 'Vimeo' : 'YouTube';
+const watchUrl = anbieter === 'vimeo' ? `https://vimeo.com/${id}` : `https://www.youtube.com/watch?v=${id}`;
+const [vimeoNr, vimeoHash] = id.split('/');
+// Adresse des Players, erst beim Klick geladen (Vimeo mit dnt=1: setzt keine Cookies zum Auswerten)
+const playerUrl =
+  anbieter === 'vimeo'
+    ? `https://player.vimeo.com/video/${vimeoNr}?${vimeoHash ? `h=${vimeoHash}&` : ''}autoplay=1&dnt=1`
+    : `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
 ---
 
-<figure class:list={['yt', `c-${color}`]} data-yt={id} data-yt-title={title}>
-  <a class="yt-poster" href={watchUrl} target="_blank" rel="noopener noreferrer" aria-label={`Video „${title}“ abspielen (lädt YouTube)`}>
+<figure class:list={['yt', `c-${color}`]} data-yt={playerUrl} data-yt-title={title}>
+  <a class="yt-poster" href={watchUrl} target="_blank" rel="noopener noreferrer" aria-label={`Video „${title}“ abspielen (lädt ${name})`}>
     {
       still ? (
         <Picture src={still} alt={stillAlt ?? ''} sizes={sizes} loading={eager ? 'eager' : 'lazy'} class="yt-img" />
@@ -50,20 +59,20 @@ const watchUrl = `https://www.youtube.com/watch?v=${id}`;
     </span>
   </a>
   <p class="yt-link">
-    <a href={watchUrl} target="_blank" rel="noopener noreferrer">Auf YouTube ansehen<span class="visually-hidden"> (neuer Tab)</span></a>
+    <a href={watchUrl} target="_blank" rel="noopener noreferrer">Auf {name} ansehen<span class="visually-hidden"> (neuer Tab)</span></a>
   </p>
 </figure>
 
 <script>
-  // Zwei-Klick: Erst nach dem Klick wird der YouTube-Player (www.youtube.com) eingesetzt
+  // Zwei-Klick: Erst nach dem Klick wird der Player (YouTube oder Vimeo) eingesetzt
   document.querySelectorAll<HTMLElement>('figure.yt[data-yt]').forEach((fig) => {
     const poster = fig.querySelector<HTMLAnchorElement>('.yt-poster');
     poster?.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey) return; // Neuer Tab gewünscht → normaler Link
       e.preventDefault();
       const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube.com/embed/${fig.dataset.yt}?autoplay=1&rel=0&modestbranding=1`;
-      iframe.title = fig.dataset.ytTitle ?? 'YouTube-Video';
+      iframe.src = fig.dataset.yt!;
+      iframe.title = fig.dataset.ytTitle ?? 'Video';
       iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';

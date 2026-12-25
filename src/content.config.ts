@@ -230,6 +230,14 @@ function youtubeId(input: string): string | undefined {
   return m?.[1];
 }
 
+/** Vimeo-Link (vimeo.com/123, player.vimeo.com/video/123, nicht gelistet: vimeo.com/123/abc oder ?h=abc) → „123“ bzw. „123/abc“ */
+function vimeoId(input: string): string | undefined {
+  const m = input.trim().match(/^(?:https?:\/\/)?(?:www\.|player\.)?vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?(?:\?(.*))?$/i);
+  if (!m) return undefined;
+  const hash = m[2] ?? new URLSearchParams(m[3] ?? '').get('h') ?? '';
+  return /^[0-9a-f]+$/i.test(hash) ? `${m[1]}/${hash}` : m[1];
+}
+
 const films = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/films' }),
   schema: ({ image }) =>
@@ -250,6 +258,13 @@ const films = defineCollection({
               error: 'youtube: Link oder ID nicht erkannt (z. B. https://youtu.be/abc123XYZ_-).',
             })
             .transform((v) => youtubeId(v)!),
+        ),
+        /** Vimeo-Link statt YouTube (seit 25.12.2026), genauso per Zwei-Klick; stehen beide da, gilt YouTube */
+        vimeo: opt(
+          z
+            .string()
+            .refine((v) => Boolean(vimeoId(v)), { error: 'vimeo: Link nicht erkannt (z. B. https://vimeo.com/123456789).' })
+            .transform((v) => vimeoId(v)!),
         ),
         /** Was hinter dem YouTube-Link steckt: der ganze Film oder nur ein Trailer (seit 06.12.2026) */
         youtubeArt: z.preprocess(empty, z.enum(['film', 'trailer']).default('film')),
@@ -293,7 +308,7 @@ const films = defineCollection({
             error: 'video: nur der Dateiname einer MP4 in public/videos/, ohne Leerzeichen.',
           }),
         ),
-        /** Externer Link (z. B. Vimeo), falls kein YouTube-Video eingebettet wird */
+        /** Externer Link, falls kein Video eingebettet wird */
         link: opt(z.url()),
         linkLabel: opt(z.string()),
         festivals: z.preprocess(empty, z.array(z.string()).default([])),

@@ -181,6 +181,8 @@ Erst ein Klick auf „Abspielen“ lädt den Player von www.youtube.com (nicht m
 Google-Anmeldung nicht und zeigte nur die Bot-Abfrage). Darunter steht immer „Auf YouTube ansehen“. Ohne JavaScript führt
 der Klick zu YouTube.
 Die Datenschutzerklärung bekommt dazu automatisch einen YouTube-Abschnitt.
+**Vimeo** (seit 25.12.2026) geht genauso: Feld `vimeo:` mit dem Link statt `youtube:`. Beim direkten Aufruf
+von vimeo.com kann eine Sicherheitsabfrage kommen; eingebettet lief das Video im Test ohne.
 Für Google steht auf jeder Filmseite mit YouTube-Video eine unsichtbare Angabe (`VideoObject`). Upload-Datum und Länge stehen in
 `src/lib/video-daten.ts`; ohne Eintrag dort läuft der Film normal, nur ohne diese Angabe.
 
