@@ -76,6 +76,8 @@ export interface Gallery {
   /** Monat und Jahr zeigen (Feld `datumZeigen`) */
   showDate: boolean;
   shareText: string;
+  /** Videogalerie: ganz unten auf der Filmseite statt im Archiv */
+  beiFilm: boolean;
   entry: CollectionEntry<'galleries'>;
 }
 
@@ -235,6 +237,7 @@ async function load(): Promise<Gallery[]> {
       sammlung: d.sammlung ?? false,
       showDate: d.datumZeigen ?? true,
       shareText: d.shareText ?? site.shareText,
+      beiFilm: d.beiFilm ?? false,
       entry,
     } satisfies Gallery;
   });
@@ -244,15 +247,20 @@ async function load(): Promise<Gallery[]> {
   return galleries;
 }
 
-/** Nur öffentliche Galerien – für Übersicht, Startseite, Sitemap. */
+/** Nur öffentliche Galerien – für Übersicht, Startseite, Sitemap. Ohne Videogalerien (die stehen bei Film). */
 export async function getPublicGalleries() {
-  return (await getAllGalleries()).filter((g) => !g.isUnlisted);
+  return (await getAllGalleries()).filter((g) => !g.isUnlisted && !g.beiFilm);
+}
+
+/** Öffentliche Videogalerien (`beiFilm: true`) – letzte Kacheln der Filmseite */
+export async function getFilmGalleries() {
+  return (await getAllGalleries()).filter((g) => !g.isUnlisted && g.beiFilm);
 }
 
 /** Vorherige/nächste öffentliche Galerie (Unlisted-Galerien haben keine Nachbarn); mit `thema` nur innerhalb des Themas
  *  (ohne Umlauf: am Rand des Themas kein Nachbar). */
 export async function getNeighbours(gallery: Gallery, thema?: string) {
-  if (gallery.isUnlisted) return { prev: undefined, next: undefined };
+  if (gallery.isUnlisted || gallery.beiFilm) return { prev: undefined, next: undefined };
   const list = (await getPublicGalleries()).filter((g) => !thema || g.themen.includes(thema));
   const i = list.findIndex((g) => g.slug === gallery.slug);
   return { prev: list[i - 1], next: list[i + 1] };

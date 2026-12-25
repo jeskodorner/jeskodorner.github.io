@@ -189,6 +189,13 @@ test('neues Album', () => {
   const t = newAlbum('sommer-2026', { title: 'Sommer: 2026', date: '2026-07-01', themen: ['reisen'] }, [{ typ: 'foto', name: 'a.jpg', alt: 'Strand', w: 3, h: 2 }]);
   assert.match(t, /^---\ntitle: "Sommer: 2026"\nslug: sommer-2026\ndate: 2026-07-01\n/);
   assert.deepEqual(parse(splitAlbum(t).yaml).images, [{ file: '/alben/sommer-2026/images/a.jpg', alt: 'Strand' }]);
+  const v = newAlbum('clips', { title: 'Clips', date: '2026-12-25', themen: [], text: ' Aus: dem Leben ', beiFilm: true }, [
+    { typ: 'foto', name: 'titelbild.jpg', alt: '', w: 16, h: 9 },
+    { typ: 'video', name: 'c.mp4', poster: 'c.jpg', alt: '', ton: true, portfolio: false },
+  ]);
+  assert.match(v, /beiFilm: true\ndatumZeigen: false/);
+  assert.match(v, /description: "?Aus: dem Leben"?\n/);
+  assert.match(v, /datei: c\.mp4/);
   const d = newAlbum('x', { title: '2025-01-01', date: '2026-07-01', themen: [] }, []);
   assert.match(d, /title: "2025-01-01"/);
 });

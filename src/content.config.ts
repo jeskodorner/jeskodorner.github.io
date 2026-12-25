@@ -165,6 +165,9 @@ const galleries = defineCollection({
       /** Datum (Monat und Jahr) zeigen (seit 10.12.2026, CMS „Datum anzeigen“). Aus für Alben, die über längere Zeit
        *  entstanden sind; sortiert wird trotzdem nach dem Datum. Ohne Angabe: an */
       datumZeigen: opt(z.boolean()),
+      /** Videogalerie (seit 25.12.2026): steht als letzte Kachel auf der Filmseite statt im Archiv und Portfolio. Das
+       *  Titelbild erscheint nur dort, nicht noch einmal zwischen den Clips */
+      beiFilm: opt(z.boolean()),
       /** Eigener Teilen-Text; {title} und {url} werden ersetzt */
       shareText: opt(z.string()),
       /** Portfolio (seit 22.11.2026 im Album statt in startseite.md): Schalter „Im Portfolio anzeigen“, Vorschaufoto

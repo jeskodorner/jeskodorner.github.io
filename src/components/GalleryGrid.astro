@@ -18,7 +18,8 @@ export interface Props {
 
 const { gallery } = Astro.props;
 const items = await Promise.all(
-  gallery.images.map(async (img) => {
+  // Videogalerie: das Titelbild steht nur auf der Filmseite, hier laufen die Clips
+  gallery.images.filter((img) => !(gallery.beiFilm && gallery.entry.data.videos.length && img === gallery.cover)).map(async (img) => {
     const { set, attrs } = await photoData(gallery, img);
     const ratio = img.src.width / img.src.height;
     // Gleich hohe Reihen: die Breite wächst mit dem Seitenverhältnis
@@ -44,7 +45,7 @@ for (let n = 0; n <= items.length; n++) {
     role="list"
     data-gallery
     data-justify
-    data-count={gallery.images.length}
+    data-count={items.length}
     data-title={gallery.title}
   >
     {

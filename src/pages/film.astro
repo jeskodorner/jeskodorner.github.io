@@ -12,6 +12,7 @@ import { titleHtml } from '../lib/text';
 import JustifyNow from '../components/JustifyNow.astro';
 import { cardImage } from '../lib/og';
 import { getFilms, filmUrl, filmPreview, filmTeaser, filmTeaserHtml, filmTags } from '../lib/films';
+import { getFilmGalleries } from '../lib/galleries';
 import { getPageLayout, pageTileSizes } from '../lib/layout';
 import { ARCH_CSS } from '../lib/page-layout-assets';
 
@@ -24,6 +25,29 @@ const byId = new Map(films.map((f) => [f.id, f]));
 const pageTiles = getPageLayout('film', (id) => byId.has(id));
 const placedIds = new Set((pageTiles ?? []).map((tl) => tl.id));
 const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
+// Videogalerien (Alben mit `beiFilm: true`, seit 25.12.2026) stehen immer ganz unten, auch unter einem eigenen Layout
+const alben = (await getFilmGalleries()).map((g) => ({
+  id: `album-${g.slug}`,
+  url: g.url,
+  title: g.title,
+  vt: `gt-${g.slug}`,
+  color: g.color,
+  preview: { src: g.cover.src, alt: g.cover.alt },
+  tags: [] as string[],
+  teaser: g.descriptionHtml,
+}));
+const oben = unplaced.map((f) => ({
+  id: f.id,
+  url: filmUrl(f),
+  title: f.data.title,
+  vt: `ft-${f.id}`,
+  color: f.data.color ?? 'green',
+  preview: filmPreview(f),
+  tags: filmTags(f),
+  teaser: filmTeaser(f) ? filmTeaserHtml(f) : '',
+}));
+// Reihen über und unter dem eigenen Layout; ohne eigenes Layout stehen die Videogalerien am Ende derselben Reihen
+const reihen = pageTiles ? { oben, unten: alben } : { oben: [...oben, ...alben], unten: [] };
 ---
 
 <BaseLayout title={t.film.title} textFonts={[400, 500]} description={t.film.intro} image={cardImage('film', first?.alt)}>
@@ -35,22 +59,19 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
     {films.length === 0 && <p>{t.film.empty}</p>}
     {/* Gleich hohe Reihen wie in der Galerie (seit 06.12.2026): jedes Vorschaubild in seinem Format – Filmplakate
         hoch, Standbilder quer; vorher alle auf 16:9 beschnitten, ein Plakat hätte nicht gepasst */}
-    {(!pageTiles || unplaced.length > 0) && (
+    {reihen.oben.length > 0 && (
     <ol class="films" role="list" data-justify>
       {
-        unplaced.map((film, i) => {
-          const preview = filmPreview(film);
-          const url = filmUrl(film);
-          const r = preview ? preview.src.width / preview.src.height : 16 / 9;
-          const tags = filmTags(film);
+        reihen.oben.map((k, i) => {
+          const r = k.preview ? k.preview.src.width / k.preview.src.height : 16 / 9;
           return (
-            <li class:list={['film', `c-${film.data.color ?? 'green'}`]} id={film.id} style={`--r:${r.toFixed(4)}`}>
-              <a class="film-link" href={url}>
+            <li class:list={['film', `c-${k.color}`]} id={k.id} style={`--r:${r.toFixed(4)}`}>
+              <a class="film-link" href={k.url}>
                 <span class="frame">
-                  {preview ? (
+                  {k.preview ? (
                     <Picture
-                      src={preview.src}
-                      alt={preview.alt}
+                      src={k.preview.src}
+                      alt={k.preview.alt}
                       sizes={`(min-width: 700px) ${Math.round(r * 380)}px, ${r < 1 ? 60 : 92}vw`}
                       loading={i < 3 ? 'eager' : 'lazy'}
                       fetchpriority={i === 0 ? 'high' : undefined}
@@ -61,10 +82,10 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
                     <span class="frame-fill" aria-hidden="true" />
                   )}
                 </span>
-                <h2 class="film-title" style={`view-transition-name: ft-${film.id}`} set:html={titleHtml(film.data.title)} />
+                <h2 class="film-title" style={`view-transition-name: ${k.vt}`} set:html={titleHtml(k.title)} />
               </a>
-              {tags.length > 0 && <p class="label film-tags">{tags.join(' · ')}</p>}
-              {filmTeaser(film) && <p class="teaser" set:html={filmTeaserHtml(film)} />}
+              {k.tags.length > 0 && <p class="label film-tags">{k.tags.join(' · ')}</p>}
+              {k.teaser && <p class="teaser" set:html={k.teaser} />}
             </li>
           );
         })
@@ -116,6 +137,38 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
         </div>
       )
     }
+    {reihen.unten.length > 0 && (
+    <ol class="films films-unten" role="list" data-justify>
+      {
+        reihen.unten.map((k) => {
+          const r = k.preview ? k.preview.src.width / k.preview.src.height : 16 / 9;
+          return (
+            <li class:list={['film', `c-${k.color}`]} id={k.id} style={`--r:${r.toFixed(4)}`}>
+              <a class="film-link" href={k.url}>
+                <span class="frame">
+                  {k.preview ? (
+                    <Picture
+                      src={k.preview.src}
+                      alt={k.preview.alt}
+                      sizes={`(min-width: 700px) ${Math.round(r * 380)}px, ${r < 1 ? 60 : 92}vw`}
+                      loading={'lazy'}
+                      maxWidth={1400}
+                      class="frame-img"
+                    />
+                  ) : (
+                    <span class="frame-fill" aria-hidden="true" />
+                  )}
+                </span>
+                <h2 class="film-title" style={`view-transition-name: ${k.vt}`} set:html={titleHtml(k.title)} />
+              </a>
+              {k.tags.length > 0 && <p class="label film-tags">{k.tags.join(' · ')}</p>}
+              {k.teaser && <p class="teaser" set:html={k.teaser} />}
+            </li>
+          );
+        })
+      }
+    </ol>
+    )}
     <JustifyNow />
   </section>
 </BaseLayout>
@@ -147,6 +200,9 @@ const unplaced = pageTiles ? films.filter((f) => !placedIds.has(f.id)) : films;
     display: flex;
     flex-wrap: wrap;
     gap: clamp(2rem, 4vw, 3.5rem) clamp(0.75rem, 1.5vw, 1.5rem);
+  }
+  .films-unten {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
   }
   .films::after {
     content: '';

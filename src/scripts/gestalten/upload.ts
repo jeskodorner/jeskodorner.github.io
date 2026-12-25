@@ -21,6 +21,7 @@ import type { Foto } from './model';
 
 const VIDEO_MB = 40;
 const GALLERIES = 'src/content/galleries';
+const TITELBILD = 'titelbild.jpg';
 
 interface Upload {
   file: File;
@@ -41,6 +42,8 @@ interface Done {
   meta?: Data;
   caption?: string;
   posterSha?: string;
+  /** Farbe und Platzhalter des Standbilds, falls es Titelbild einer Videogalerie wird */
+  posterMeta?: Data;
   ton?: boolean;
 }
 
@@ -97,7 +100,7 @@ function show(neu: boolean) {
   ui?.node.remove();
   const d = (ui = dialog('ge-upload-dialog', neu ? 'Neues Album' : `Hochladen in „${album!.titel}“`));
   const items: Upload[] = [];
-  const form = { title: '', date: new Date().toLocaleDateString('sv-SE'), themen: [] as string[] };
+  const form = { title: '', date: new Date().toLocaleDateString('sv-SE'), themen: [] as string[], text: '', beiFilm: false };
   let abort: AbortController | undefined;
   let busy = false;
 
@@ -181,10 +184,14 @@ function show(neu: boolean) {
     };
     const date = el('input', { type: 'date', value: form.date });
     date.onchange = () => (form.date = date.value);
+    const text = el('input', { type: 'text', autocomplete: 'off' });
+    text.oninput = () => (form.text = text.value);
     d.body.append(
       el('p', { cls: 'ge-note-strong', textContent: 'Ein neues Album ist sofort öffentlich und steht im Archiv. Private Alben (nur mit Link) legst du über das CMS an.' }),
       field('Titel', title, address),
+      field('Kurzer Text (freiwillig)', text),
       field('Datum', date),
+      check('Videogalerie: ganz unten bei Film zeigen statt im Archiv', false, (v) => (form.beiFilm = v)),
       el(
         'fieldset',
         { cls: 'ge-fieldset' },
@@ -235,7 +242,9 @@ function show(neu: boolean) {
     const folder = neu ? slugify(form.title) : album!.folder;
     if (neu && !folder) return d.say('Bitte einen Titel mit Buchstaben oder Zahlen angeben.', 'err');
     if (neu && !form.date) return d.say('Das Datum fehlt.', 'err');
-    if (neu && !items.some((i) => !i.video)) return d.say('Ein neues Album braucht mindestens ein Foto.', 'err');
+    // Videogalerie: ohne Foto wird das Standbild des ersten Clips zum Titelbild
+    if (neu && form.beiFilm && !items.some((i) => i.video)) return d.say('Eine Videogalerie braucht mindestens ein Video.', 'err');
+    if (neu && !form.beiFilm && !items.some((i) => !i.video)) return d.say('Ein neues Album braucht mindestens ein Foto.', 'err');
 
     abort = new AbortController();
     const signal = abort.signal;
@@ -293,7 +302,7 @@ function show(neu: boolean) {
         throw new SaveError(`„${item.file.name}“ nicht hochgeladen: Der Ton ließ sich nicht übernehmen.`);
       }
       step('hochladen …');
-      return { sha: await repo.blob(v.video), posterSha: await repo.blob(v.poster), w: v.w, h: v.h, ton: v.hasAudio, preview: URL.createObjectURL(v.poster), full: URL.createObjectURL(v.video) };
+      return { sha: await repo.blob(v.video), posterSha: await repo.blob(v.poster), posterMeta: { width: v.w, height: v.h, ...(await placeholder(v.poster)) }, w: v.w, h: v.h, ton: v.hasAudio, preview: URL.createObjectURL(v.poster), full: URL.createObjectURL(v.video) };
     }
     step('verkleinern …');
     const p = await preparePhoto(item.file);
@@ -321,6 +330,9 @@ function show(neu: boolean) {
     if (taken.has(folder)) throw new SaveError(`Die Adresse „${folder}“ ist schon vergeben. Bitte einen anderen Titel wählen.`);
   }
 
+  /** Videogalerie ohne Foto: der erste Clip, dessen Standbild Titelbild wird */
+  const standbild = () => (neu && form.beiFilm && !items.some((i) => !i.video) ? items[0]?.done : undefined);
+
   /** Dateinamen vergeben und alle Änderungen auf dem Stand `head` zusammenstellen */
   async function entriesFor(repo: Repo, head: string, folder: string) {
     const dir = `${GALLERIES}/${folder}`;
@@ -347,6 +359,12 @@ function show(neu: boolean) {
     const added: NewItem[] = [];
     const meta: Record<string, Data> = {};
     const names: string[] = [];
+    const clip = standbild();
+    if (clip) {
+      entries.push({ path: `${dir}/images/${TITELBILD}`, sha: clip.posterSha! });
+      meta[TITELBILD] = clip.posterMeta!;
+      added.push({ typ: 'foto', name: TITELBILD, alt: '', w: clip.w, h: clip.h });
+    }
     for (const item of items) {
       const done = item.done!;
       if (item.video) {
@@ -371,6 +389,8 @@ function show(neu: boolean) {
   function finish(folder: string, title: string, names: string[]) {
     const fotos: Foto[] = [];
     const videos: Foto[] = [];
+    const clip = standbild();
+    if (clip) fotos.push({ bild: TITELBILD, thumb: clip.preview, gross: clip.preview, ratio: Math.round((clip.w / clip.h) * 1000) / 1000 });
     items.forEach((item, n) => {
       const done = item.done!;
       const ratio = Math.round((done.w / done.h) * 1000) / 1000;

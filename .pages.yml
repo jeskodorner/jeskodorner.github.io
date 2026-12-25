@@ -123,6 +123,10 @@ content:
           regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
           message: Nur Kleinbuchstaben, Ziffern und Bindestriche (keine Leerzeichen, keine Umlaute).
       - { name: date, label: Datum, type: date, required: true }
+      - name: beiFilm
+        label: Videogalerie (bei Film zeigen)
+        type: boolean
+        description: An = das Album steht ganz unten auf der Filmseite statt im Archiv und Portfolio. Für Alben mit Videos.
       - name: datumZeigen
         label: Datum anzeigen
         type: boolean

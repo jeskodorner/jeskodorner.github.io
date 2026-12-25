@@ -28,7 +28,7 @@ const { prev, next } = await getNeighbours(gallery);
 // unten zeigt die passenden (ohne gültiges Thema bleibt die normale Reihenfolge)
 const withThema = (url: string, th: string) => (th ? `${url}?thema=${th}` : url);
 const navs = [{ thema: '', prev, next }];
-if (!gallery.isUnlisted) {
+if (!gallery.isUnlisted && !gallery.beiFilm) {
   for (const { slug } of THEMEN.filter((th) => gallery.themen.includes(th.slug))) {
     navs.push({ thema: slug, ...(await getNeighbours(gallery, slug)) });
   }
@@ -97,7 +97,7 @@ const jsonLd = gallery.isUnlisted
         !gallery.isUnlisted && (
           /* „Zurück“ dorthin, wo man herkam; ohne Vorgeschichte an die Stelle dieses Albums in der Übersicht
              (src/scripts/back-link.ts) */
-          <a class="back btn btn--small" href={`/galerien/#album-${gallery.slug}`} data-back>
+          <a class="back btn btn--small" href={gallery.beiFilm ? `/film/#album-${gallery.slug}` : `/galerien/#album-${gallery.slug}`} data-back>
             <Icon name="arrow-left" /> {t.back}
           </a>
         )
@@ -146,7 +146,7 @@ const jsonLd = gallery.isUnlisted
 
     <section
       class="grid-wrap"
-      aria-label={t.galleries.images(gallery.images.length)}
+      aria-label={gallery.beiFilm ? 'Videos' : t.galleries.images(gallery.images.length)}
     >
       <GalleryGrid gallery={gallery} />
     </section>

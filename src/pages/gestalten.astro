@@ -9,7 +9,7 @@ import '../styles/fonts.css';
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
-import { getPublicGalleries } from '../lib/galleries';
+import { getFilmGalleries, getPublicGalleries } from '../lib/galleries';
 import { getSelectedWorks } from '../lib/showroom';
 import { mappeUrl } from '../lib/mappe';
 import { autoMappen } from '../lib/auto-layout';
@@ -62,6 +62,7 @@ const bySlug = new Map(galleries.map((g) => [g.slug, g]));
 const ordered = [
   ...inPortfolio.map((s) => bySlug.get(s)).filter((g): g is NonNullable<typeof g> => Boolean(g)),
   ...galleries.filter((g) => !mappeSlugs.has(g.slug)),
+  ...(await getFilmGalleries()),
 ];
 
 // Vorschaubilder in denselben Größen/Qualitäten wie auf der Website (480 und 1200 px, WebP 78) → keine Extra-Arbeit im Build

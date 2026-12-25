@@ -1,9 +1,9 @@
 ---
 import GalleryPage from '../../../components/GalleryPage.astro';
-import { getPublicGalleries, type Gallery } from '../../../lib/galleries';
+import { getFilmGalleries, getPublicGalleries, type Gallery } from '../../../lib/galleries';
 
 export async function getStaticPaths() {
-  const galleries = await getPublicGalleries();
+  const galleries = [...(await getPublicGalleries()), ...(await getFilmGalleries())];
   return galleries.map((gallery) => ({ params: { slug: gallery.slug }, props: { gallery } }));
 }
 

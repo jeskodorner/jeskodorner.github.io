@@ -278,7 +278,7 @@ export function addToAlbum(folder: string, text: string, neu: NewItem[]): string
 }
 
 /** index.md eines neuen, öffentlichen Albums */
-export function newAlbum(folder: string, album: { title: string; date: string; themen: string[] }, neu: NewItem[]): string {
+export function newAlbum(folder: string, album: { title: string; date: string; themen: string[]; text?: string; beiFilm?: boolean }, neu: NewItem[]): string {
   const { images, videos } = entries(folder, album, neu, 0);
   const yaml = (o: Data) => stringify(o, { lineWidth: 0, version: '1.1' });
   return (
@@ -286,7 +286,8 @@ export function newAlbum(folder: string, album: { title: string; date: string; t
     yaml({ title: album.title, slug: folder }) +
     `date: ${album.date}\n` +
     yaml({
-      description: '',
+      description: album.text?.trim() ?? '',
+      ...(album.beiFilm ? { beiFilm: true, datumZeigen: false } : {}),
       ...(album.themen.length ? { themen: album.themen } : {}),
       visibility: 'public',
       showExif: true,

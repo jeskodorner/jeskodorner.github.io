@@ -424,6 +424,10 @@ videos:
     portfolio: true            # auch im Portfolio als Videokachel
 ```
 
+**Videogalerie** (seit 25.12.2026): Ein Album mit `beiFilm: true` steht als letzte Kachel auf der Filmseite (auch unter einem
+eigenen Layout) statt im Archiv und Portfolio. Anlegen: /gestalten/ → „Neues Album“ → Haken „Videogalerie“. Ohne Foto wird das
+Standbild des ersten Clips zum Titelbild; auf der Albumseite selbst stehen nur die Clips.
+
 Auf der Album-Seite stehen sie in der Fotoreihe (Standbild, lädt erst beim Antippen); sie zählen nicht als Foto und sind
 nicht Teil der Großansicht.
 
