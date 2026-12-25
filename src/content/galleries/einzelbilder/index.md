@@ -5,7 +5,7 @@ date: 2025-02-10
 datumZeigen: true
 description: >-
   Museumsbesuch mit Hilda, Anouk, Amrei und Yael auf der Museumsinsel, Berlin
-  Oktober 2025.
+  Februar 2025.
 themen:
   - street
 visibility: public

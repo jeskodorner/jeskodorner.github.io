@@ -152,7 +152,7 @@
     ]
   },
   "hiddensee-mit-yael": {
-    "slug": "hiddensee-maerz-2024",
+    "slug": "hiddensee-april-2026",
     "visibility": "public",
     "frueher": [
       {
@@ -165,6 +165,10 @@
       },
       {
         "slug": "hiddensee-maerz-24",
+        "visibility": "public"
+      },
+      {
+        "slug": "hiddensee-maerz-2024",
         "visibility": "public"
       }
     ]

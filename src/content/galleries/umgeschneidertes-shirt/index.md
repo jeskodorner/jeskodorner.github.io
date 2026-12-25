@@ -1,7 +1,7 @@
 ---
 title: umgeschneidertes Dirndl
 slug: umgeschneidertes-dirndl
-date: 2026-07-18
+date: 2026-09-18
 description: "Modeshoot mit Hilda und Yael. Kostüm: Yael Bulik, Model: Hilda Kuhn. "
 visibility: public
 themen:

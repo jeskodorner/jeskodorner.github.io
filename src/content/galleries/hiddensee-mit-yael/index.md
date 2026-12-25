@@ -1,10 +1,10 @@
 ---
-title: Hiddensee März 2024
-slug: hiddensee-maerz-2024
+title: Hiddensee April 2026
+slug: hiddensee-april-2026
 date: 2026-04-01
 datumZeigen: true
 location: Hiddensee
-description: Hiddensee mit [Yael](https://www.instagram.com/yalkalu/), März 2024.
+description: Hiddensee mit [Yael](https://www.instagram.com/yalkalu/), April 2026.
 themen:
   - reisen
 visibility: public
