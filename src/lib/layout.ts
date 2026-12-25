@@ -301,14 +301,25 @@ export interface ArchivTile<T> {
   phone: { order: number; anteil: number; ar: number };
   sizes: string;
 }
-/** Archiv: alle Alben (in ihrer Reihenfolge) um die eigenen Einstellungen aus _archiv.json herum angeordnet */
-export function getArchivLayout<T extends Gallery>(galleries: T[]): ArchivTile<T>[] {
-  const own = leseArchiv(read('_archiv', (msg) => console.warn(`[layout] _archiv.json: ${msg}`), 'alles bleibt automatisch angeordnet'));
-  const cards = new Map(
+const archivEigene = () => leseArchiv(read('_archiv', (msg) => console.warn(`[layout] _archiv.json: ${msg}`), 'alles bleibt automatisch angeordnet'));
+/** Bild und Ausschnitt jedes Albums, wie das Archiv sie zeigt (eigene Wahl aus _archiv.json, sonst das Titelbild) – auch fürs Teilen */
+export function archivBilder(galleries: Gallery[], own = archivEigene()): Map<string, { img: GalleryImage; pos: string }> {
+  return new Map(
     galleries.map((g) => {
       const e = own.get(g.folder);
       const img = (e?.bild && g.images.find((im) => im.file.toLowerCase() === e.bild!.trim().toLowerCase())) || g.cover;
       const pos = e?.fokus ? `${e.fokus[0]}% ${e.fokus[1]}%` : img === g.cover ? g.cover.focus : '50% 50%';
+      return [g.folder, { img, pos }];
+    }),
+  );
+}
+/** Archiv: alle Alben (in ihrer Reihenfolge) um die eigenen Einstellungen aus _archiv.json herum angeordnet */
+export function getArchivLayout<T extends Gallery>(galleries: T[]): ArchivTile<T>[] {
+  const own = archivEigene();
+  const bilder = archivBilder(galleries, own);
+  const cards = new Map(
+    galleries.map((g) => {
+      const { img, pos } = bilder.get(g.folder)!;
       return [g.folder, { item: g, img, pos, id: g.folder, ratio: img.src.width / img.src.height, gross: g.featured }] as const;
     }),
   );

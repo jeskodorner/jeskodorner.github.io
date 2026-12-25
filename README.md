@@ -949,16 +949,15 @@ Orange nie als Schriftfarbe auf White Chocolate (2,5 : 1), nur als Fläche oder 
   Weg zum Archiv.
 
 **Vorschau beim Teilen** (WhatsApp, iMessage, Instagram, …, seit 12.12.2026 im dunklen Schema): Jede Seite und jedes Album hat eine eigene
-Vorschaukarte (1200 × 630 px), die beim Bauen automatisch entsteht (`src/lib/og.ts`, Dateien unter `/og/…`). Links ein
-fast schwarzes Feld mit „JESKO DORNER“ (Off-White) und dem Titel der Seite (Zinnober), beides in Climate Crisis
-(scharfe Grundform – die „geschmolzene“ Form lässt sich beim Bildbau nicht einstellen), rechts das Foto,
-zugeschnitten auf seinen Bildschwerpunkt (Feld `focus` beim Bild; ohne Angabe bei Hochformaten etwas über der Mitte).
-Startseite und Portfolio zeigen das erste Foto aus `showroom`, Galerie das neueste Album, Film das erste Standbild,
-Über mich das Porträt, jedes Album sein Vorschaubild (`cover`). Kontakt, Impressum, Datenschutz und die Albumseite mit
+Vorschaukarte (1200 × 630 px), die beim Bauen automatisch entsteht (Aussehen `src/lib/og.ts`, welches Foto wohin `src/lib/og-cards.ts`, Dateien unter `/og/…`): das Foto
+füllt die Karte, unten klein Name und Titel. **Seit 25.12.2026 zeigt die Karte immer das Vorschaubild, das auch auf der Website zu
+sehen ist:** bei Alben Bild und Ausschnitt aus dem Archiv (eigene Wahl unter /gestalten/ → Archiv, sonst das Titelbild), bei Filmen
+das Bild der Filmübersicht. Startseite und Portfolio zeigen das erste Foto aus dem Portfolio, Archiv das neueste Album, Film den
+ersten Film, Über mich das Porträt. Kontakt, Impressum, Datenschutz und die Albumseite mit
 Code bekommen eine Karte ohne Foto (nur dunkel, Name groß). Der Titel beim Teilen enthält immer den Namen, z. B.
 „Hilda – Setcard · Jesko Dorner“. Hinweis: Ein geteilter Link auf ein einzelnes Foto (`#bild-3`) zeigt die Karte des
-Albums – mehr gibt eine statische Seite nicht her. WhatsApp und Co. merken sich alte Vorschauen eine Weile; neue
-Karten erscheinen dort manchmal erst nach Tagen.
+Albums – mehr gibt eine statische Seite nicht her. An der Bildadresse hängt eine Kennung (`?v=…`), die sich mit Foto, Ausschnitt oder
+Titel ändert. WhatsApp und Co. merken sich eine schon geteilte Seite trotzdem eine Weile; bereits verschickte Nachrichten ändern sich nie.
 
 **Browser-Symbol** (Favicon): seit 21.11.2026 ein „J“ in Portland Orange aus Migha Black (der Schrift des Namens)
 auf White Chocolate, ganz sichtbar und mittig nach seinem Umriss gesetzt, als `public/favicon.svg`, dazu

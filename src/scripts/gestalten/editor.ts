@@ -1064,7 +1064,7 @@ function renderSide() {
       // Anderes Titelbild aus diesem Album wählen (setzt `bild`; das normale Titelbild steht wieder als „Standard“)
       const own = alben.find((a) => a.folder === t.bild);
       if (own) {
-        side.append(el('h2', 'Titelbild'));
+        side.append(el('h2', 'Titelbild'), el('p', 'Gilt auch für die Vorschau beim Teilen (WhatsApp, Instagram …).', 'ge-muted'));
         const grid = el('div', undefined, 'ge-pick');
         const cur = t.titelbild ?? karte?.cover;
         for (const p of own.fotos.filter((f) => !f.video)) {

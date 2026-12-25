@@ -10,7 +10,7 @@ import Picture from '../components/Picture.astro';
 import { useTranslations } from '../i18n';
 import { titleHtml } from '../lib/text';
 import JustifyNow from '../components/JustifyNow.astro';
-import { cardImage } from '../lib/og';
+import { cardImage } from '../lib/og-cards';
 import { getFilms, filmUrl, filmPreview, filmTeaser, filmTeaserHtml, filmTags } from '../lib/films';
 import { getFilmGalleries } from '../lib/galleries';
 import { getPageLayout, pageTileSizes } from '../lib/layout';
@@ -18,7 +18,6 @@ import { ARCH_CSS } from '../lib/page-layout-assets';
 
 const t = useTranslations();
 const films = await getFilms();
-const first = films.map(filmPreview).find(Boolean);
 // Eigenes Layout (src/data/layouts/_film.json, Editor /gestalten/, seit 16.12.2026): Filme, die nicht darin stehen
 // (neu hochgeladen), stehen automatisch wie bisher oberhalb. Ohne Datei bleibt alles wie gehabt.
 const byId = new Map(films.map((f) => [f.id, f]));
@@ -50,7 +49,7 @@ const oben = unplaced.map((f) => ({
 const reihen = pageTiles ? { oben, unten: alben } : { oben: [...oben, ...alben], unten: [] };
 ---
 
-<BaseLayout title={t.film.title} textFonts={[400, 500]} description={t.film.intro} image={cardImage('film', first?.alt)}>
+<BaseLayout title={t.film.title} textFonts={[400, 500]} description={t.film.intro} image={await cardImage('film')}>
   <section class="container container--wide head">
     <h1 class="display display-1">{t.film.title}</h1>
   </section>

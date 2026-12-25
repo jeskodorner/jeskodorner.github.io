@@ -11,7 +11,7 @@ import BlueMenu from '../components/BlueMenu.astro';
 import HomeSlides from '../components/HomeSlides.astro';
 import { site } from '../config/site';
 import { getSelectedWorks } from '../lib/showroom';
-import { cardImage } from '../lib/og';
+import { cardImage } from '../lib/og-cards';
 import { preloadImage } from '../lib/images';
 import { HOME_SIZES, HOME_MAX_WIDTH } from '../lib/sizes';
 
@@ -20,7 +20,7 @@ const works = await getSelectedWorks();
 // erstes Foto der Startseite schon im Kopf ankündigen (das erste, das in der Diashow steht)
 const firstShown = works.find((w) => w.startseite !== false) ?? works[0];
 const hero = firstShown ? await preloadImage(firstShown.image.src, HOME_SIZES, HOME_MAX_WIDTH) : undefined;
-const og = cardImage('start', `${site.name} – Fotografie`);
+const og = await cardImage('start', `${site.name} – Fotografie`);
 
 const jsonLd = {
   '@context': 'https://schema.org',

@@ -19,7 +19,7 @@ import { autoMappen } from '../lib/auto-layout';
 import { photoData } from '../lib/lightbox-data';
 import { firstSizes, getLayout } from '../lib/layout';
 import LayoutGrid from '../components/LayoutGrid.astro';
-import { cardImage } from '../lib/og';
+import { cardImage } from '../lib/og-cards';
 import { preloadImage } from '../lib/images';
 import '../styles/strip.css';
 import { titleHtml } from '../lib/text';
@@ -28,7 +28,7 @@ import { THEMEN } from '../lib/themen';
 
 const t = useTranslations();
 const works = await getSelectedWorks();
-const og = cardImage('portfolio', works[0]?.image.alt);
+const og = await cardImage('portfolio');
 
 const MAX_WIDTH = 1600;
 

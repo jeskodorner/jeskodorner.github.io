@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Picture from '../../components/Picture.astro';
 import JustifyNow from '../../components/JustifyNow.astro';
 import { getPublicGalleries } from '../../lib/galleries';
-import { cardImage } from '../../lib/og';
+import { cardImage } from '../../lib/og-cards';
 import { preloadImage } from '../../lib/images';
 import { cardSizes } from '../../lib/sizes';
 import { useTranslations, formatMonth } from '../../i18n';
@@ -45,7 +45,7 @@ const themenCss = `@media (max-width:699.98px){[data-arch-auto][data-t] .cards{c
       .join('');
   })
   .join('')}}`;
-const og = cardImage('galerie', galleries[0]?.cover.alt);
+const og = await cardImage('galerie');
 // erstes Titelbild schon im Kopf ankündigen (gleiche Größenangabe und Höchstbreite wie in der Kachel)
 const hero = tiles[0] ? await preloadImage(tiles[0].img.src, tiles[0].sizes, 1800) : undefined;
 ---

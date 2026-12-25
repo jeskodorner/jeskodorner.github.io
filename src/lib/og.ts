@@ -48,9 +48,6 @@ export interface Card {
   photo?: CardPhoto;
 }
 
-/** Adresse der Karte (für og:image) */
-export const cardImage = (key: string, alt?: string) => ({ url: `/og/${key}.jpg`, width: OG_W, height: OG_H, alt });
-
 // ---------- Schrift (Climate Crisis) ----------
 let font: KFont | undefined;
 const getFont = (): KFont =>

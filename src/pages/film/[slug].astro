@@ -20,7 +20,7 @@ import { responsive } from '../../lib/images';
 import { useTranslations } from '../../i18n';
 import { hasHighLetters, noPlaceholder, richHtml, tidyTitle } from '../../lib/text';
 import { filmNeighbourLw, filmNeighbourRatio, pageTitleLw } from '../../lib/titlewidths';
-import { cardImage } from '../../lib/og';
+import { cardImage } from '../../lib/og-cards';
 import { getFilms, filmTeaser, filmUrl, filmPreview, filmAlt, type Film } from '../../lib/films';
 import { videoInfo } from '../../lib/video';
 import { VIDEO_DATEN } from '../../lib/video-daten';
@@ -108,7 +108,7 @@ const jsonLd =
     : undefined;
 ---
 
-<BaseLayout title={d.title} textFonts={hasText ? [400] : []} description={metaText} image={cardImage(`film/${film.id}`, filmAlt(film, 'still'))} jsonLd={jsonLd}>
+<BaseLayout title={d.title} textFonts={hasText ? [400] : []} description={metaText} image={await cardImage(`film/${film.id}`)} jsonLd={jsonLd}>
   <article>
     <div class="g-band">
       <div class="container container--wide film">

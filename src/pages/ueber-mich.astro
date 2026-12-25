@@ -7,7 +7,7 @@ import Icon from '../components/Icon.astro';
 import portrait from '../assets/portrait.jpg';
 import { site } from '../config/site';
 import { useTranslations } from '../i18n';
-import { cardImage } from '../lib/og';
+import { cardImage } from '../lib/og-cards';
 import { preloadImage } from '../lib/images';
 import { PORTRAIT_SIZES } from '../lib/sizes';
 import { inlineMd, noPlaceholder, richHtml } from '../lib/text';
@@ -22,7 +22,7 @@ const textHtml = entry?.rendered && !entry.rendered.html.includes('__ASTRO_IMAGE
 const stations = data?.stations ?? [];
 const gear = data?.gear ?? [];
 const portraitAlt = data?.portraitAlt ?? `Porträt von ${site.name}`;
-const og = cardImage('ueber-mich', portraitAlt);
+const og = await cardImage('ueber-mich', portraitAlt);
 // Porträt schon im Kopf ankündigen
 const hero = await preloadImage(portrait, PORTRAIT_SIZES);
 
