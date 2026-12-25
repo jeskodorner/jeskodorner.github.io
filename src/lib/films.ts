@@ -7,10 +7,10 @@ import { linkHtml, noPlaceholder, plainText, repairMdLinks } from './text';
 
 export type Film = CollectionEntry<'films'>;
 
-/** Alle Filme in der Reihenfolge der Seite (Feld `order`, dann neuere zuerst) */
+/** Alle Filme nach Jahren, neueste zuerst (seit 25.12.2026); im selben Jahr zählt das Feld `order`. Ohne Jahr: ganz vorne */
 export async function getFilms(): Promise<Film[]> {
   return (await getCollection('films')).sort(
-    (a, b) => a.data.order - b.data.order || (b.data.year ?? 0) - (a.data.year ?? 0),
+    (a, b) => (b.data.year ?? 9999) - (a.data.year ?? 9999) || a.data.order - b.data.order,
   );
 }
 

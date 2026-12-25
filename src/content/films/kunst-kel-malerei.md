@@ -3,7 +3,7 @@
 title: "Kunst KEL – Malerei"
 youtube: "https://youtu.be/BGQW-PVmkUM"
 # format: nur angeben, wenn es mehr sagt als „Video“ (z. B. "Kurzfilm", "Musikvideo")
-# year: 2026
+year: 2026
 # roles: ["Kamera", "Schnitt"]
 # Vorschaubild (lokal gespeichert, damit beim Seitenaufruf nichts von YouTube geladen wird)
 still: ./images/kunst-kel.jpg

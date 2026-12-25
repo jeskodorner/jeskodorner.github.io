@@ -131,7 +131,7 @@ year: 2025                                 # nur für die Reihenfolge, wird nich
 # still: ./images/innehalten.jpg           # eigenes Vorschaubild (optional)
 # stillAlt: "Beschreibung des Standbilds"
 color: green                               # Farbe der Vorschau ohne Standbild (blue | orange | green | cream)
-order: 2                                   # Reihenfolge auf der Seite
+order: 2                                   # Reihenfolge im selben Jahr (sonst: neueste zuerst)
 ---
 
 Kurzer Text zum Video.

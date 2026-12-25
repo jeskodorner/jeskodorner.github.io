@@ -337,7 +337,7 @@ content:
       - { name: link, label: Externer Link statt YouTube (optional), type: string, pattern: { regex: "^(https?://\\S+)?$", message: "Bitte die ganze Adresse mit https:// angeben." } }
       - { name: linkLabel, label: Beschriftung des Links, type: string }
       - { name: video, label: "Eigenes Video (Dateiname in public/videos/, optional)", type: string, pattern: { regex: "^([a-zA-Z0-9_.-]+\\.mp4)?$", message: "Nur der Dateiname einer MP4, ohne Leerzeichen, z. B. mein-film.mp4." } }
-      - { name: order, label: Reihenfolge (kleiner = weiter vorne), type: number }
+      - { name: order, label: Reihenfolge im selben Jahr (kleiner = weiter vorne), type: number }
       - { name: color, type: string, hidden: true }
       - { name: roles, type: string, list: true, hidden: true }
       - { name: runtime, type: string, hidden: true }
