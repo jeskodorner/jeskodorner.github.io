@@ -326,7 +326,7 @@ Einstellungen stehen in `photos.config.json`:
 | Feld | Bedeutung |
 |---|---|
 | `maxEdge` | lange Kante in Pixeln (Standard 2400) |
-| `folders` | eigene Werte für einzelne Alben; `flossenengel` (261 Fotos) nur 1600 px, sonst reicht das 1-GB-Limit von GitHub Pages nicht |
+| `folders` | eigene Werte für einzelne Alben; z. B. `flossenengel` nur 1600 px, spart Platz beim 1-GB-Limit von GitHub Pages |
 | `jpegQuality` / `minJpegQuality` / `targetMaxKB` | Qualität und Zielgröße |
 | `keepGps` | `true` = GPS bleibt in den Web-Versionen (Standard: `false`) |
 | `watermark.enabled` | Wasserzeichen an oder aus |
