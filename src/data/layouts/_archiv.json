@@ -3,9 +3,12 @@
   "spalten": 120,
   "automatik": true,
   "kacheln": [
+    { "album": "snapshots-ecuador", "bild": "p1120148.jpg" },
+    { "album": "fillin-playboy-shirt", "bild": "playboy-1.jpg" },
     { "album": "fusion-2025-keramik-julia-bulik", "bild": "dscf0198.jpg" },
     { "album": "liv-auf-dem-dach", "bild": "dscf5970-border.jpg" },
-    { "album": "flossenengel", "bild": "2024-09-08-dscf7112.jpg" },
-    { "album": "norwegen-2021", "bild": "dsc01940.jpg" }
+    { "album": "flossenengel", "bild": "2024-09-01-dscf6785.jpg" },
+    { "album": "aia", "bild": "dscf1185.jpg" },
+    { "album": "norwegen-2021", "bild": "dsc02872.jpg" }
   ]
 }
